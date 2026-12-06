@@ -419,7 +419,7 @@ WHERE NOT EXISTS (
     WHERE p.project_type = v.project_type AND p.title = v.title
 );
 
--- 11f. Mini Projects (All 7 Mini Projects)
+-- 11f. Mini Projects (All 8 Mini Projects)
 INSERT INTO projects (slug, title, description, category, image_url, project_type, url, display_order)
 SELECT v.slug, v.title, v.description, v.category, v.image_url, v.project_type, v.url, v.display_order
 FROM (VALUES
@@ -429,7 +429,8 @@ FROM (VALUES
     ('css-playground', 'CSS Playground', 'A collection of 31 pure CSS animations — buttons, cards, loaders, motion, text effects, and backgrounds. Copy any snippet and use it anywhere.', '["HTML","CSS","JavaScript"]'::jsonb, '/assets/previews/css-playground.webp', 'mini', '../Projects/Mini-Project/css-playground-project/', 4),
     ('netbridge', 'NetBridge', 'Share your phone internet to PC with the phone''s VPN applied to the shared connection — free, open source, and under your control. Features Hotspot and USB tethering modes.', '[]'::jsonb, '', 'mini', 'https://github.com/MohammadMehdiSadeghi/NetBridge', 5),
     ('cachecleaner', 'CacheCleaner', 'A Windows cache cleaner desktop GUI app. Scans ~490 cache locations across applications, reports sizes, and safely deletes contents while preserving crucial profiles and keys.', '[]'::jsonb, '', 'mini', 'https://github.com/MohammadMehdiSadeghi/CacheCleaner', 6),
-    ('work-buddy-rtl', 'WorkBuddy RTL', 'A Persian font and right-to-left layer for the WorkBuddy desktop app. Injects Vazir typography, automatic per-message direction, and RTL composer alignment at runtime, while the app''s own files stay byte-for-byte untouched. Works on Windows, macOS and Linux.', '[]'::jsonb, '', 'mini', 'https://github.com/MohammadMehdiSadeghi/work-buddy-rtl', 7)
+    ('work-buddy-rtl', 'WorkBuddy RTL', 'A Persian font and right-to-left layer for the WorkBuddy desktop app. Injects Vazir typography, automatic per-message direction, and RTL composer alignment at runtime, while the app''s own files stay byte-for-byte untouched. Works on Windows, macOS and Linux.', '[]'::jsonb, '', 'mini', 'https://github.com/MohammadMehdiSadeghi/work-buddy-rtl', 7),
+    ('food-menu', 'Food Menu', 'A recipe and food menu app built with React, Vite, and Tailwind CSS. Features live search filtering, detailed ingredient breakdowns, and a favorites collection.', '["React","Tailwind"]'::jsonb, '', 'mini', '../Projects/Mini-Project/food-menu/', 8)
 ) AS v(slug, title, description, category, image_url, project_type, url, display_order)
 WHERE NOT EXISTS (SELECT 1 FROM projects p WHERE p.slug = v.slug);
 

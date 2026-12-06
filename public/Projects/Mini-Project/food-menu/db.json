@@ -1,0 +1,420 @@
+{
+  "recipes": [
+    {
+      "id": "1",
+      "title": "Grilled Herb Chicken Breast",
+      "publisher": "BBC Good Food",
+      "image_url": "/images/chicken-1.webp",
+      "ingredients": [
+        {
+          "quantity": 500,
+          "unit": "g",
+          "description": "boneless chicken breasts"
+        },
+        {
+          "quantity": 2,
+          "unit": "tbsp",
+          "description": "extra virgin olive oil"
+        },
+        {
+          "quantity": 2,
+          "unit": "cloves",
+          "description": "minced garlic"
+        },
+        {
+          "quantity": 1,
+          "unit": "tsp",
+          "description": "dried oregano and rosemary"
+        },
+        {
+          "quantity": 1,
+          "unit": "tbsp",
+          "description": "fresh lemon juice"
+        },
+        {
+          "quantity": 0.5,
+          "unit": "tsp",
+          "description": "sea salt and black pepper"
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "title": "Crispy Southern Fried Chicken",
+      "publisher": "AllRecipes",
+      "image_url": "/images/chicken-2.webp",
+      "ingredients": [
+        {
+          "quantity": 1,
+          "unit": "kg",
+          "description": "chicken drumsticks and thighs"
+        },
+        {
+          "quantity": 2,
+          "unit": "cups",
+          "description": "buttermilk"
+        },
+        {
+          "quantity": 2,
+          "unit": "cups",
+          "description": "all-purpose flour"
+        },
+        {
+          "quantity": 1,
+          "unit": "tbsp",
+          "description": "paprika and garlic powder"
+        },
+        {
+          "quantity": 1,
+          "unit": "tsp",
+          "description": "cayenne pepper"
+        },
+        {
+          "quantity": 4,
+          "unit": "cups",
+          "description": "vegetable oil for frying"
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "title": "Creamy Butter Chicken Curry",
+      "publisher": "Epicurious",
+      "image_url": "/images/chicken-3.webp",
+      "ingredients": [
+        {
+          "quantity": 600,
+          "unit": "g",
+          "description": "diced chicken thighs"
+        },
+        {
+          "quantity": 1,
+          "unit": "cup",
+          "description": "plain Greek yogurt"
+        },
+        {
+          "quantity": 2,
+          "unit": "tbsp",
+          "description": "garam masala"
+        },
+        {
+          "quantity": 1,
+          "unit": "can",
+          "description": "tomato puree (400g)"
+        },
+        {
+          "quantity": 100,
+          "unit": "ml",
+          "description": "heavy cream"
+        },
+        {
+          "quantity": 50,
+          "unit": "g",
+          "description": "unsalted butter"
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "title": "Classic Neapolitan Margherita Pizza",
+      "publisher": "Bon Appetit",
+      "image_url": "/images/pizza-1.webp",
+      "ingredients": [
+        {
+          "quantity": 300,
+          "unit": "g",
+          "description": "pizza dough ball"
+        },
+        {
+          "quantity": 100,
+          "unit": "g",
+          "description": "San Marzano crushed tomato sauce"
+        },
+        {
+          "quantity": 150,
+          "unit": "g",
+          "description": "fresh buffalo mozzarella"
+        },
+        {
+          "quantity": 6,
+          "unit": "leaves",
+          "description": "fresh sweet basil"
+        },
+        {
+          "quantity": 1,
+          "unit": "tbsp",
+          "description": "extra virgin olive oil"
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "title": "Spicy Pepperoni & Jalapeno Pizza",
+      "publisher": "Food Network",
+      "image_url": "/images/pizza-2.webp",
+      "ingredients": [
+        {
+          "quantity": 300,
+          "unit": "g",
+          "description": "thin crust pizza dough"
+        },
+        {
+          "quantity": 120,
+          "unit": "g",
+          "description": "sliced pepperoni sausage"
+        },
+        {
+          "quantity": 200,
+          "unit": "g",
+          "description": "shredded mozzarella cheese"
+        },
+        {
+          "quantity": 2,
+          "unit": "tbsp",
+          "description": "sliced pickled jalapenos"
+        },
+        {
+          "quantity": 0.5,
+          "unit": "cup",
+          "description": "spicy marinara sauce"
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "title": "Creamy Garlic Fettuccine Alfredo",
+      "publisher": "The Spruce Eats",
+      "image_url": "/images/pasta-1.webp",
+      "ingredients": [
+        {
+          "quantity": 350,
+          "unit": "g",
+          "description": "fettuccine pasta"
+        },
+        {
+          "quantity": 1,
+          "unit": "cup",
+          "description": "heavy whipping cream"
+        },
+        {
+          "quantity": 50,
+          "unit": "g",
+          "description": "butter"
+        },
+        {
+          "quantity": 1,
+          "unit": "cup",
+          "description": "freshly grated Parmesan cheese"
+        },
+        {
+          "quantity": 3,
+          "unit": "cloves",
+          "description": "garlic minced"
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "title": "Authentic Spaghetti Bolognese",
+      "publisher": "Jamie Oliver",
+      "image_url": "/images/pasta-2.webp",
+      "ingredients": [
+        {
+          "quantity": 400,
+          "unit": "g",
+          "description": "spaghetti"
+        },
+        {
+          "quantity": 400,
+          "unit": "g",
+          "description": "ground beef mince"
+        },
+        {
+          "quantity": 1,
+          "unit": "large",
+          "description": "onion finely chopped"
+        },
+        {
+          "quantity": 2,
+          "unit": "cans",
+          "description": "chopped tomatoes"
+        },
+        {
+          "quantity": 2,
+          "unit": "tbsp",
+          "description": "tomato paste"
+        },
+        {
+          "quantity": 1,
+          "unit": "glass",
+          "description": "red cooking wine or beef stock"
+        }
+      ]
+    },
+    {
+      "id": "8",
+      "title": "Double Cheese Smash Burger",
+      "publisher": "Tasty",
+      "image_url": "/images/burger-1.webp",
+      "ingredients": [
+        {
+          "quantity": 2,
+          "unit": "patties",
+          "description": "ground chuck beef (100g each)"
+        },
+        {
+          "quantity": 2,
+          "unit": "slices",
+          "description": "American cheddar cheese"
+        },
+        {
+          "quantity": 1,
+          "unit": "piece",
+          "description": "toasted brioche bun"
+        },
+        {
+          "quantity": 2,
+          "unit": "tbsp",
+          "description": "special burger secret sauce"
+        },
+        {
+          "quantity": 3,
+          "unit": "slices",
+          "description": "crunchy dill pickles"
+        }
+      ]
+    },
+    {
+      "id": "9",
+      "title": "Mediterranean Greek Salad with Feta",
+      "publisher": "Simply Recipes",
+      "image_url": "/images/salad-1.webp",
+      "ingredients": [
+        {
+          "quantity": 3,
+          "unit": "large",
+          "description": "ripe vine tomatoes sliced"
+        },
+        {
+          "quantity": 1,
+          "unit": "large",
+          "description": "English cucumber sliced"
+        },
+        {
+          "quantity": 150,
+          "unit": "g",
+          "description": "Greek feta cheese block"
+        },
+        {
+          "quantity": 0.5,
+          "unit": "cup",
+          "description": "Kalamata black olives"
+        },
+        {
+          "quantity": 3,
+          "unit": "tbsp",
+          "description": "extra virgin olive oil and oregano"
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "title": "Warm Molten Chocolate Lava Cake",
+      "publisher": "Sally's Baking",
+      "image_url": "/images/dessert-1.webp",
+      "ingredients": [
+        {
+          "quantity": 120,
+          "unit": "g",
+          "description": "high quality dark chocolate 70%"
+        },
+        {
+          "quantity": 100,
+          "unit": "g",
+          "description": "unsalted butter"
+        },
+        {
+          "quantity": 2,
+          "unit": "large",
+          "description": "eggs plus 2 egg yolks"
+        },
+        {
+          "quantity": 50,
+          "unit": "g",
+          "description": "caster sugar"
+        },
+        {
+          "quantity": 2,
+          "unit": "tbsp",
+          "description": "all-purpose flour"
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "title": "Roasted Tomato Basil Soup",
+      "publisher": "Cookie and Kate",
+      "image_url": "/images/soup-1.webp",
+      "ingredients": [
+        {
+          "quantity": 1,
+          "unit": "kg",
+          "description": "fresh ripe plum tomatoes"
+        },
+        {
+          "quantity": 1,
+          "unit": "bunch",
+          "description": "fresh basil leaves"
+        },
+        {
+          "quantity": 1,
+          "unit": "cup",
+          "description": "vegetable broth"
+        },
+        {
+          "quantity": 0.5,
+          "unit": "cup",
+          "description": "heavy cream"
+        },
+        {
+          "quantity": 4,
+          "unit": "cloves",
+          "description": "roasted garlic"
+        }
+      ]
+    },
+    {
+      "id": "12",
+      "title": "Garlic Butter Pan-Seared Ribeye Steak",
+      "publisher": "Gordon Ramsay",
+      "image_url": "/images/steak-1.webp",
+      "ingredients": [
+        {
+          "quantity": 1,
+          "unit": "piece",
+          "description": "prime ribeye steak (350g)"
+        },
+        {
+          "quantity": 3,
+          "unit": "tbsp",
+          "description": "unsalted butter"
+        },
+        {
+          "quantity": 3,
+          "unit": "sprigs",
+          "description": "fresh rosemary and thyme"
+        },
+        {
+          "quantity": 4,
+          "unit": "cloves",
+          "description": "crushed garlic"
+        },
+        {
+          "quantity": 1,
+          "unit": "tsp",
+          "description": "coarse kosher salt and cracked black pepper"
+        }
+      ]
+    }
+  ]
+}

@@ -74,5 +74,17 @@
     "category": [],
     "image": null,
     "githubUrl": "https://github.com/MohammadMehdiSadeghi/work-buddy-rtl"
+  },
+  {
+    "id": 8,
+    "url": "../Projects/Mini-Project/food-menu/",
+    "title": "Food Menu",
+    "description": "A recipe and food menu app built with React, Vite, and Tailwind CSS. Features live search filtering, detailed ingredient breakdowns, and a favorites collection.",
+    "category": [
+      "React",
+      "Tailwind"
+    ],
+    "image": null,
+    "githubUrl": null
   }
 ]

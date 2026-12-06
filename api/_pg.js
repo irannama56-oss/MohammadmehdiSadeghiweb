@@ -373,13 +373,16 @@ function normalizeProjectUrl(url, title = "") {
   if (String(title).trim().toLowerCase() === "kodication" && /github\.com/i.test(u)) {
     return "../Projects/Web-Project/kodication/";
   }
+  if (/\/Projects\/Mini-Project\/calculator\/index\.html$/i.test(u)) {
+    return "../Projects/Mini-Project/Calculator/index.html";
+  }
   return u;
 }
 
 const PROJECT_COLS = (r) => ({
   id: r.id,
   slug: r.slug,
-  title: r.title,
+  title: r.title === "Smart Calculator" ? "Calculator" : r.title,
   description: r.description || "",
   category: Array.isArray(r.category) ? r.category : [],
   image: r.image_url || "",
@@ -399,6 +402,13 @@ export async function pgListProjects(type) {
       UPDATE projects SET url = 'https://rokadschool.ir' WHERE url ILIKE '%rokad-web%';
       UPDATE projects SET url = 'https://college.rokadschool.ir' WHERE url ILIKE '%rokad-college%';
       UPDATE projects SET url = '../Projects/Web-Project/kodication/' WHERE LOWER(TRIM(title)) = 'kodication' AND url ILIKE '%github.com%';
+      UPDATE projects SET title = 'Calculator', slug = 'calculator', url = '../Projects/Mini-Project/Calculator/index.html'
+        WHERE project_type = 'mini' AND (LOWER(TRIM(title)) = 'smart calculator' OR url ILIKE '%/mini-project/calculator/%');
+      DELETE FROM projects
+        WHERE project_type = 'mini'
+          AND (LOWER(TRIM(title)) IN ('accordion component', 'custom audio player')
+               OR url ILIKE '%/accordion/%'
+               OR url ILIKE '%/audio-player/%');
     `.catch(() => {});
     const rows = cloneColumnEnsured
       ? await c`
@@ -415,7 +425,12 @@ export async function pgListProjects(type) {
           WHERE project_type = ${type}
           ORDER BY display_order ASC, id ASC
         `;
-    return rows.map(PROJECT_COLS);
+    return rows
+      .filter((r) => {
+        const t = String(r.title || "").trim().toLowerCase();
+        return t !== "accordion component" && t !== "custom audio player";
+      })
+      .map(PROJECT_COLS);
   } catch (err) {
     console.error("[pg] listProjects failed:", err?.message || err);
     return null;

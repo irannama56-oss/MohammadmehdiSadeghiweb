@@ -366,10 +366,13 @@ async function ensureProjectsCloneColumn(client) {
   }
 }
 
-function normalizeProjectUrl(url) {
+function normalizeProjectUrl(url, title = "") {
   const u = String(url || "").trim();
   if (/rokad-web/i.test(u)) return "https://rokadschool.ir";
   if (/rokad-college/i.test(u)) return "https://college.rokadschool.ir";
+  if (String(title).trim().toLowerCase() === "kodication" && /github\.com/i.test(u)) {
+    return "../Projects/Web-Project/kodication/";
+  }
   return u;
 }
 
@@ -380,7 +383,7 @@ const PROJECT_COLS = (r) => ({
   description: r.description || "",
   category: Array.isArray(r.category) ? r.category : [],
   image: r.image_url || "",
-  url: normalizeProjectUrl(r.url),
+  url: normalizeProjectUrl(r.url, r.title),
   githubUrl: r.github_url || null,
   projectType: r.project_type,
   clone: Boolean(r.clone),
@@ -395,6 +398,7 @@ export async function pgListProjects(type) {
     await c`
       UPDATE projects SET url = 'https://rokadschool.ir' WHERE url ILIKE '%rokad-web%';
       UPDATE projects SET url = 'https://college.rokadschool.ir' WHERE url ILIKE '%rokad-college%';
+      UPDATE projects SET url = '../Projects/Web-Project/kodication/' WHERE LOWER(TRIM(title)) = 'kodication' AND url ILIKE '%github.com%';
     `.catch(() => {});
     const rows = cloneColumnEnsured
       ? await c`

@@ -1,0 +1,10 @@
+:HL["/Projects/Web-Project/kodication/_next/static/chunks/325be-_c-pbvs.css","style"]
+:HL["/Projects/Web-Project/kodication/_next/static/chunks/3ffh98rw6dx53.css","style"]
+:HL["/Projects/Web-Project/kodication/_next/static/media/mybaby_cheeky-s.p.1ewtozf0chs_m.ttf","font",{"crossOrigin":"","type":"font/ttf"}]
+:HL["/Projects/Web-Project/kodication/_next/static/media/mybaby_chubby-s.p.20jb6m_qtgrm5.ttf","font",{"crossOrigin":"","type":"font/ttf"}]
+:HL["/Projects/Web-Project/kodication/_next/static/media/mybaby_cutie-s.p.3xeag-qmqthjd.ttf","font",{"crossOrigin":"","type":"font/ttf"}]
+:HL["/Projects/Web-Project/kodication/_next/static/media/mybaby_mini-s.p.1g-tvjcn9dqhq.ttf","font",{"crossOrigin":"","type":"font/ttf"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":{"n":"slug","t":"d","k":"body-boundaries-137","s":[]},"h":96,"c":"$Q3"}]]
+1:[["children",{"s":"watch","h":64,"c":"$Q2"}]]
+0:{"b":"fJPGpz0UuYUQGTXFi6w9a","t":{"t":{"s":"","h":16,"c":"$Q1"}}}

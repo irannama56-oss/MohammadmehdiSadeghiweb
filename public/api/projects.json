@@ -137,5 +137,44 @@
     ],
     "image": "/assets/previews/Todo-App.webp",
     "githubUrl": null
+  },
+  {
+    "id": 12,
+    "url": "https://github.com/MohammadMehdiSadeghi/Kodication",
+    "title": "Kodication",
+    "description": "Kodication — a full-stack educational animation & parenting platform built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, and Supabase. Features secure session auth, admin dashboard, video streaming, and guided exercises.",
+    "category": [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind"
+    ],
+    "image": null,
+    "githubUrl": "https://github.com/MohammadMehdiSadeghi/Kodication"
+  },
+  {
+    "id": 13,
+    "url": "../Projects/Web-Project/teemi/",
+    "title": "Teemi",
+    "description": "Teemi — an enterprise SaaS organization & team performance platform built with React, Vite, Recharts, and Supabase. Includes attendance, task management, org chart, AI analytics, and dark/light themes.",
+    "category": [
+      "React",
+      "JavaScript"
+    ],
+    "image": null,
+    "githubUrl": "https://github.com/MohammadMehdiSadeghi/Teemi"
+  },
+  {
+    "id": 14,
+    "url": "../Projects/Web-Project/Fit-Pro/index.html",
+    "title": "Fit-Pro",
+    "description": "Fit-Pro — an interactive Persian athletic fitness & exercise guide featuring 25 exercises with 60 FPS 2D biomechanical HTML5 Canvas animations, workout interval timer, muscle anatomy, and dark/light themes.",
+    "category": [
+      "HTML",
+      "CSS",
+      "JavaScript"
+    ],
+    "image": null,
+    "githubUrl": "https://github.com/MohammadMehdiSadeghi/Fit-Pro"
   }
 ]

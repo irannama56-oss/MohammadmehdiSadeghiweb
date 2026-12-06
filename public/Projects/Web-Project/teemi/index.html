@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/Projects/Web-Project/teemi/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#4F46E5" />
+    <meta
+      name="description"
+      content="تیمی (Teemi) — پلتفرم یکپارچه مدیریت اعضا، حضور و غیاب، تسک‌ها و ساختار سازمانی"
+    />
+    <title>تیمی (Teemi) - پلتفرم مدیریت سازمانی | Teemi Enterprise SaaS</title>
+
+    <!--
+      CRITICAL: Blocking theme bootstrap.
+      Without this the first paint happens with no [data-theme] attribute,
+      every --bg-* / --text-* token resolves to nothing and the whole UI
+      flashes unstyled (FOUC) until React mounts. Keeping the theme in
+      localStorage also stops the dark/light choice resetting on reload.
+    -->
+    <script>
+      (function () {
+        try {
+          var stored = localStorage.getItem('teemi_theme');
+          var theme =
+            stored === 'dark' || stored === 'light'
+              ? stored
+              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.setAttribute('data-theme', theme);
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+
+    <!-- Peyda Persian Font Primary Font Stack -->
+    <link rel="stylesheet" href="/Projects/Web-Project/teemi/fonts/peyda/PeydaWeb-Regular.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" crossorigin src="/Projects/Web-Project/teemi/assets/index-CQdtP4gR.js"></script>
+    <link rel="stylesheet" crossorigin href="/Projects/Web-Project/teemi/assets/index-Bq1BFXRs.css">
+  </head>
+  <body>
+    <div id="root"></div>
+  </body>
+</html>

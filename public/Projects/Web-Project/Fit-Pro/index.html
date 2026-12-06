@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>فیت‌پرو | بانک جامع حرکات ورزشی و بدنسازی</title>
+  <meta name="description" content="مرجع جامع آموزش ویدیویی و انیمیشنی حرکات ورزشی، تناسب اندام، شنا، پلانک، اسکات با فواید، عضلات درگیر و تایمر هوشمند">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Glowing Orbs -->
+  <div class="bg-glow bg-glow-1"></div>
+  <div class="bg-glow bg-glow-2"></div>
+  <div class="bg-glow bg-glow-3"></div>
+
+  <!-- Header / Navigation -->
+  <header class="site-header">
+    <div class="container header-content">
+      <div class="brand">
+        <div class="brand-icon">
+          <i data-lucide="dumbbell"></i>
+        </div>
+        <div class="brand-text-wrap">
+          <h1 class="brand-title">فیت<span>‌پرو</span></h1>
+          <p class="brand-subtitle">بانک حرکات و آموزش تمرینات ورزشی</p>
+        </div>
+      </div>
+
+      <nav class="header-nav">
+        <!-- Theme Toggle (Light / Dark) -->
+        <button id="theme-toggle-btn" class="nav-btn nav-icon-btn" title="تغییر تم روشن / تاریک" aria-label="تغییر تم">
+          <i data-lucide="moon" id="theme-icon"></i>
+        </button>
+        <button id="favorite-toggle-btn" class="nav-btn" title="حرکات نشان‌شده">
+          <i data-lucide="bookmark"></i>
+          <span class="fav-btn-text">نشان‌شده‌ها</span>
+          <span class="badge" id="fav-count">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero Section (Cleaned, without stats box) -->
+  <section class="hero-section">
+    <div class="container hero-container">
+      <div class="hero-badge">
+        <i data-lucide="sparkles"></i>
+        <span>مرجع انیمیشنی و اختصاصی ۲۵ حرکت ورزشی با وزن بدن</span>
+      </div>
+      <h2 class="hero-title">آموزش صحیح و اصولی <span>حرکات ورزشی</span></h2>
+      <p class="hero-desc">حرکت مورد نظر خود را جستجو کنید، نحوه اجرای صحیح آن را با انیمیشن یکپارچه و آناتومی عضلات ببینید و با تایمر هوشمند تمرین کنید.</p>
+
+      <!-- Search & Filters Container (Integrated Responsive Selects) -->
+      <div class="search-filter-card">
+        <div class="search-box-wrapper">
+          <i data-lucide="search" class="search-icon"></i>
+          <input type="text" id="exercise-search" placeholder="جستجوی حرکت (شنا، پلانک، اسکات، کرانچ...)" autocomplete="off">
+          <button id="clear-search-btn" class="clear-btn" style="display: none;" title="پاک کردن جستجو">
+            <i data-lucide="x"></i>
+          </button>
+        </div>
+
+        <!-- Filters Row with Sleek Custom Selects & Pills -->
+        <div class="filters-row">
+          <!-- Category Filter Select (Responsive) -->
+          <div class="custom-select-wrapper category-select-wrap">
+            <i data-lucide="layout-grid" class="select-prefix-icon"></i>
+            <select id="category-filter-select" class="custom-select">
+              <option value="all">همه دسته‌بندی‌ها</option>
+              <option value="chest-arms">سینه و دست‌ها</option>
+              <option value="core-abs">شکم و میان‌تنه</option>
+              <option value="legs-glutes">پا و باسن</option>
+              <option value="cardio-hiit">هوازی و چربی‌سوزی</option>
+              <option value="back-posture">پشت و فیله کمر</option>
+            </select>
+            <i data-lucide="chevron-down" class="select-arrow-icon"></i>
+          </div>
+
+          <!-- Difficulty Filter Select -->
+          <div class="custom-select-wrapper diff-select-wrap">
+            <i data-lucide="sliders" class="select-prefix-icon"></i>
+            <select id="difficulty-filter" class="custom-select">
+              <option value="all">تمام سطوح سختی</option>
+              <option value="مبتدی">سطح: مبتدی</option>
+              <option value="متوسط">سطح: متوسط</option>
+              <option value="پیشرفته">سطح: پیشرفته</option>
+            </select>
+            <i data-lucide="chevron-down" class="select-arrow-icon"></i>
+          </div>
+
+          <!-- Quick Random Tool -->
+          <button id="random-exercise-btn" class="tool-btn" title="پیشنهاد رندوم">
+            <i data-lucide="shuffle"></i>
+            <span>حرکت تصادفی</span>
+          </button>
+        </div>
+
+        <!-- Category Pills for Desktop -->
+        <div class="categories-pills-bar" id="categories-container">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Exercises Grid Section -->
+  <main class="main-content">
+    <div class="container">
+      <div class="section-header">
+        <div class="section-title-wrap">
+          <h3 class="section-title" id="grid-heading">همه حرکات ورزشی</h3>
+          <span class="count-pill" id="shown-count">۲۵ حرکت</span>
+        </div>
+      </div>
+
+      <!-- Cards Grid -->
+      <div class="exercises-grid" id="exercises-grid">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div class="empty-state" id="empty-state" style="display: none;">
+        <div class="empty-icon"><i data-lucide="search-x"></i></div>
+        <h4>حرکتی با این مشخصات یافت نشد</h4>
+        <p>لطفاً عبارت دیگری را جستجو کرده یا فیلترها را ریست کنید.</p>
+        <button id="reset-filters-btn" class="btn-primary-outline">
+          <i data-lucide="rotate-ccw"></i>
+          <span>نمایش همه حرکات</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Exercise Detail Modal -->
+  <div class="modal-overlay" id="exercise-modal" aria-hidden="true">
+    <div class="modal-card">
+      <button class="modal-close-btn" id="modal-close-btn" aria-label="بستن">
+        <i data-lucide="x"></i>
+      </button>
+
+      <div class="modal-body-wrapper">
+        <!-- Left / Top: Interactive Visualizer & Live Animation -->
+        <div class="modal-media-col">
+          <div class="animation-stage">
+            <div class="stage-badges-wrap">
+              <span class="stage-badge" id="modal-category-badge">سینه و دست‌ها</span>
+              <span class="stage-intensity" id="modal-difficulty-badge">متوسط</span>
+            </div>
+            
+            <!-- Canvas Dynamic Animation Loop Player -->
+            <div class="canvas-wrapper">
+              <canvas id="exercise-canvas" width="480" height="340"></canvas>
+              <div class="canvas-speed-controls">
+                <button id="anim-pause-btn" class="speed-btn" title="توقف/پخش انیمیشن">
+                  <i data-lucide="pause"></i>
+                </button>
+                <span class="tempo-indicator">لوپ انیمیشن ۶۰ فریم</span>
+              </div>
+            </div>
+
+            <!-- Target Muscles Highlight Bar -->
+            <div class="muscles-highlight-box">
+              <div class="muscles-title">
+                <i data-lucide="activity"></i>
+                <span>عضلات تحت فشار:</span>
+              </div>
+              <div class="muscles-tags" id="modal-muscles-tags">
+                <!-- Injected via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Built-in Exercise Timer -->
+          <div class="workout-timer-card">
+            <div class="timer-header">
+              <span class="timer-title"><i data-lucide="timer"></i> تایمر هوشمند حرکت</span>
+              <div class="timer-mode-selector">
+                <button class="timer-preset-btn active" data-time="30">۳۰ ثانیه</button>
+                <button class="timer-preset-btn" data-time="45">۴۵ ثانیه</button>
+                <button class="timer-preset-btn" data-time="60">۶۰ ثانیه</button>
+              </div>
+            </div>
+            
+            <div class="timer-display-box">
+              <div class="timer-digits" id="timer-display">00:30</div>
+              <div class="timer-progress-bar">
+                <div class="timer-progress-fill" id="timer-fill"></div>
+              </div>
+            </div>
+
+            <div class="timer-actions">
+              <button id="timer-start-btn" class="timer-btn-primary">
+                <i data-lucide="play"></i>
+                <span>شروع تایمر</span>
+              </button>
+              <button id="timer-reset-btn" class="timer-btn-secondary">
+                <i data-lucide="rotate-ccw"></i>
+                <span>بازنشانی</span>
+              </button>
+              <button id="timer-sound-btn" class="timer-btn-icon" title="صدای اعلان">
+                <i data-lucide="volume-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right / Bottom: Detailed Info, Steps, Benefits, Pro Tips -->
+        <div class="modal-info-col">
+          <div class="modal-header-info">
+            <div class="modal-titles">
+              <h2 id="modal-title-fa">شنا سوئدی</h2>
+              <span class="modal-subtitle-en" id="modal-title-en">Standard Push-Up</span>
+            </div>
+            <button class="modal-fav-btn" id="modal-fav-btn" title="افزودن به نشان‌ها">
+              <i data-lucide="bookmark"></i>
+            </button>
+          </div>
+
+          <!-- Quick Metrics Bar -->
+          <div class="quick-metrics-row">
+            <div class="metric-chip">
+              <i data-lucide="flame"></i>
+              <div>
+                <span class="metric-val" id="modal-calories">۸-۱۰</span>
+                <span class="metric-lbl">کالری/دقیقه</span>
+              </div>
+            </div>
+            <div class="metric-chip">
+              <i data-lucide="layers"></i>
+              <div>
+                <span class="metric-val" id="modal-reps">۳ ست × ۱۲ تکرار</span>
+                <span class="metric-lbl">توصیه استاندارد</span>
+              </div>
+            </div>
+            <div class="metric-chip">
+              <i data-lucide="shield-check"></i>
+              <div>
+                <span class="metric-val" id="modal-equipment">بدون وزنه</span>
+                <span class="metric-lbl">تجهیزات موردنیاز</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Description -->
+          <div class="info-block">
+            <h4 class="block-title"><i data-lucide="info"></i> معرفی و شرح حرکت</h4>
+            <p class="block-text" id="modal-description"></p>
+          </div>
+
+          <!-- Steps -->
+          <div class="info-block">
+            <h4 class="block-title"><i data-lucide="list-ordered"></i> راهنمای گام‌به‌گام اجرای صحیح</h4>
+            <ol class="steps-list" id="modal-steps-list">
+              <!-- Injected via JS -->
+            </ol>
+          </div>
+
+          <!-- Benefits -->
+          <div class="info-block">
+            <h4 class="block-title"><i data-lucide="award"></i> فواید و مزایای برجسته</h4>
+            <div class="benefits-grid" id="modal-benefits-list">
+              <!-- Injected via JS -->
+            </div>
+          </div>
+
+          <!-- Common Mistakes & Pro Tips -->
+          <div class="info-block warning-block">
+            <h4 class="block-title"><i data-lucide="alert-triangle"></i> اشتباهات رایج و نکات کلیدی مربی</h4>
+            <ul class="mistakes-list" id="modal-mistakes-list">
+              <!-- Injected via JS -->
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- Toast Notification -->
+  <div class="toast-notification" id="toast">
+    <i data-lucide="check-circle" id="toast-icon"></i>
+    <span id="toast-message">به نشان‌شده‌ها اضافه شد</span>
+  </div>
+
+  <!-- Footer with Dedication -->
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <div class="footer-brand">
+        <div class="brand-icon-sm">
+          <i data-lucide="dumbbell"></i>
+        </div>
+        <div class="footer-brand-text">
+          <span class="footer-title">فیت‌پرو</span>
+          <span class="footer-sep">|</span>
+          <span class="footer-desc">بانک تخصصی آموزش حرکات ورزشی و تندرستی</span>
+        </div>
+      </div>
+      <div class="footer-dedication">
+        <span class="dedication-badge">تقدیم به r.2007</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Scripts -->
+  <script src="data.js"></script>
+  <script src="animator.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

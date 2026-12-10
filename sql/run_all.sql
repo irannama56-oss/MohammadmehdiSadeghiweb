@@ -398,7 +398,7 @@ UPDATE skills SET icon_url = '/assets/Images/typescript.webp' WHERE LOWER(name) 
 UPDATE skills SET icon_url = '/assets/Images/wordpress_174881.webp' WHERE LOWER(name) = 'wordpress' OR icon_url ILIKE '%wordpress%';
 DELETE FROM skills a USING skills b WHERE a.id > b.id AND LOWER(TRIM(a.name)) = LOWER(TRIM(b.name));
 
--- 11e. Web Projects (All 14 Web Projects)
+-- 11e. Web Projects (All 16 Web Projects)
 INSERT INTO projects (title, description, category, image_url, project_type, url, display_order, clone)
 SELECT v.title, v.description, v.category, v.image_url, v.project_type, v.url, v.display_order, v.clone
 FROM (VALUES
@@ -415,7 +415,9 @@ FROM (VALUES
     ('Todo App', 'A task management application built with React and Tailwind CSS, allowing users to create, organize, edit, and track daily tasks through a clean and responsive interface.', '["React","Tailwind"]'::jsonb, '/assets/previews/Todo-App.webp', 'web', '../Projects/Web-Project/Todo-App/index.html', 11, FALSE),
     ('Kodication', 'Kodication — a full-stack educational animation & parenting platform built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, and Supabase. Features secure session auth, admin dashboard, video streaming, and guided exercises.', '["Next.js","React","TypeScript","Tailwind"]'::jsonb, '', 'web', '../Projects/Web-Project/kodication/', 12, FALSE),
     ('Teemi', 'Teemi — an enterprise SaaS organization & team performance platform built with React, Vite, Recharts, and Supabase. Includes attendance, task management, org chart, AI analytics, and dark/light themes.', '["React","JavaScript"]'::jsonb, '', 'web', '../Projects/Web-Project/teemi/', 13, FALSE),
-    ('Fit-Pro', 'Fit-Pro — an interactive Persian athletic fitness & exercise guide featuring 25 exercises with 60 FPS 2D biomechanical HTML5 Canvas animations, workout interval timer, muscle anatomy, and dark/light themes.', '["HTML","CSS","JavaScript"]'::jsonb, '', 'web', '../Projects/Web-Project/Fit-Pro/index.html', 14, FALSE)
+    ('Fit-Pro', 'Fit-Pro — an interactive Persian athletic fitness & exercise guide featuring 25 exercises with 60 FPS 2D biomechanical HTML5 Canvas animations, workout interval timer, muscle anatomy, and dark/light themes.', '["HTML","CSS","JavaScript"]'::jsonb, '', 'web', '../Projects/Web-Project/Fit-Pro/index.html', 14, FALSE),
+    ('Moblshoi Shahrvand', 'A Persian corporate service website for specialized sofa, mattress, and carpet cleaning in Tehran and Karaj. Built with Next.js, React, and Tailwind CSS, featuring RTL layout, service showcase, and local SEO.', '["Next.js","React","Tailwind"]'::jsonb, '', 'web', 'https://moblshoi-shahrvand.com/', 15, FALSE),
+    ('Moblshoi Soltani', 'A modern Persian service platform for specialized sofa and upholstery cleaning across Tehran and Karaj. Built with Next.js, React, and Tailwind CSS, featuring full RTL design, fast performance, and local SEO.', '["Next.js","React","Tailwind"]'::jsonb, '', 'web', 'https://moblshoi-soltani.com/', 16, FALSE)
 ) AS v(title, description, category, image_url, project_type, url, display_order, clone)
 WHERE NOT EXISTS (
     SELECT 1 FROM projects p

@@ -1,10 +1,27 @@
 import { requireAuth } from "../_lib.js";
-import { listData, saveData } from "../_data.js";
+import { BUNDLED, listData, saveData } from "../_data.js";
 import {
   dbConfigured,
   pgListProjects,
   pgReplaceProjects,
 } from "../_pg.js";
+
+/* Union bundled stack tags into DB rows by title (same rule as the public
+   endpoint) so a stack correction shipped in the repo also shows up here. */
+function mergeBundledStacks(rows, bundled) {
+  if (!Array.isArray(rows) || !Array.isArray(bundled)) return rows;
+  const byTitle = new Map(
+    bundled.map((p) => [String(p?.title || "").trim().toLowerCase(), p])
+  );
+  return rows.map((row) => {
+    const b = byTitle.get(String(row?.title || "").trim().toLowerCase());
+    if (!b || !Array.isArray(b.category)) return row;
+    const current = Array.isArray(row.category) ? row.category : [];
+    const merged = [...current];
+    for (const tag of b.category) if (!merged.includes(tag)) merged.push(tag);
+    return merged.length === current.length ? row : { ...row, category: merged };
+  });
+}
 
 /* Projects live in the `projects` table (project_type = 'web' | 'mini')
    when Postgres is configured — a real row per project, ordered by
@@ -22,7 +39,7 @@ export default async function handler(req, res) {
     if (dbConfigured()) {
       const rows = await pgListProjects(type);
       if (rows && rows.length > 0) {
-        return rows;
+        return mergeBundledStacks(rows, BUNDLED[name]);
       } else if (bundledProjects.length > 0) {
         await pgReplaceProjects(type, bundledProjects).catch(() => {});
         return bundledProjects;

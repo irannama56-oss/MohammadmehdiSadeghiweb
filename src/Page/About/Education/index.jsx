@@ -34,12 +34,12 @@ const timeline = [
   },
   {
     id: "04",
-    type: "upcoming",
+    type: "course",
     title: "Back-End Development",
-    field: "Coming Soon",
-    status: "Upcoming",
+    field: "Node.js · Express · REST APIs · PostgreSQL",
+    status: "In Progress",
     grade: null,
-    color: "#3d4f6b",
+    color: purple,
   },
 ];
 

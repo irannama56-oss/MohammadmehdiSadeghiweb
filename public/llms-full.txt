@@ -1,12 +1,12 @@
-# Mohammad Mehdi Sadeghi — Full Developer Dossier & Portfolio Context
+# Mohammad Mehdi Sadeghi — Full-Stack Developer Dossier & Portfolio Context
 
 ## Entity Overview
 - **Name**: Mohammad Mehdi Sadeghi
 - **Persian Name**: محمد مهدی صادقی (محمد‌مهدی صادقی)
-- **Role**: Frontend Developer
+- **Role**: Full-Stack Developer (React · Next.js · Node.js · Express · PostgreSQL)
 - **Education**: Rokad Startup School
 - **Location**: Mashhad, Razavi Khorasan, Iran
-- **Services**: طراحی سایت شرکتی در مشهد — corporate website design with React, TypeScript and WordPress
+- **Services**: طراحی سایت شرکتی در مشهد — corporate website design and full-stack web development with React, Next.js, Node.js and WordPress
 - **Primary Website**: https://mohammad-mehdi-sadeghi.vercel.app/
 - **Email**: mohammad.m.sadeghi09@gmail.com
 - **Telegram**: https://t.me/Mohammad_sadeghi34
@@ -17,22 +17,31 @@
 ## Core Technical Stack & Proficiencies
 1. **HTML & CSS**: Semantic HTML5 markup, responsive layouts, CSS Grid, Flexbox, CSS animations, monospace terminal design systems.
 2. **JavaScript (ES6+)**: Modern asynchronous programming, DOM APIs, Web Audio API, Canvas rendering, Web APIs.
-3. **TypeScript**: Type-safe component props, interface design, strict typing for frontend state management.
+3. **TypeScript**: Type-safe component props, interface design, strict typing for state management and API contracts.
 4. **React**: Hooks, React 19, custom hook design (`usePageSEO`, `useClickTrack`), component composition, StrictMode lifecycles.
-5. **Tailwind CSS**: Tailwind CSS v3 and v4, responsive utility classes, custom design tokens, theme palettes.
-6. **WordPress**: Theme customization, CMS integrations.
-7. **Tooling & Build**: Vite, npm, Git, Chrome DevTools Protocol, Node.js.
+5. **Next.js**: App Router, server-side rendering, route handlers, API routes, metadata and SEO.
+6. **Tailwind CSS**: Tailwind CSS v3 and v4, responsive utility classes, custom design tokens, theme palettes.
+7. **Node.js & Express**: REST APIs, authentication (JWT / sessions), rate limiting, file uploads, server-rendered/static delivery, Vercel serverless functions.
+8. **Databases**: PostgreSQL, Supabase (auth, storage, realtime), schema design and migrations.
+9. **WordPress**: Theme customization, CMS integrations.
+10. **Tooling & Build**: Vite, npm, Git, GitHub, Vercel, Chrome DevTools Protocol, Node.js.
 
 ## Project Portfolio Catalog
-- **CacheCleaner**: Utility application for auditing and clearing application caches on Windows.
-- **NetBridge**: Network connectivity and routing helper tool for developers.
-- **Rokad Web**: Studio landing page and portfolio showcasing typography, Bento grid layout, responsive design, and smooth interactions.
-- **Porskad**: Survey and form builder application with interactive dashboard and embeddable widgets.
-- **Study Timer**: Countdown and focus tracker app built with clean UI.
-- **Sabz Learn**: Interactive web interface clone of learning management portal.
-- **Ubisoft**: Interactive web clone featuring game sliders and hero sections.
-- **DigiKala**: E-commerce clone with product carousels and filtering.
+- **Rokad Web**: multi-page platform built with Next.js 14, Tailwind CSS, Framer Motion and a Node.js API (news, events, alumni, honors, blog) — live in production.
+- **Rokad College**: online learning platform built with React 18, Tailwind CSS, Swiper and a Node.js back-end API.
+- **Porskad**: form and survey management system with a React front end, Node.js serverless API routes and Supabase.
+- **Kodication**: full-stack educational animation and parenting platform built with Next.js 16, React 19, TypeScript, Node.js, Express and Supabase.
+- **Teemi**: enterprise SaaS organization and team performance platform built with React, Vite, Recharts, Supabase and Node.js serverless API routes.
+- **Study Timer**: study tracker and exam countdown app built with Next.js, React, Supabase and the Node.js runtime.
+- **Moblshoi Shahrvand** and **Moblshoi Soltani**: Persian corporate service websites built with Next.js, React, Tailwind CSS and an Express (Node.js) server.
+- **NovaBank**: modern banking and payments landing page built with React, Vite and Tailwind CSS.
+- **Crypto Market**: cryptocurrency dashboard built with React, Vite, Tailwind CSS and live CoinGecko data.
+- **Sabz Learn**: online learning platform interface built with React and Tailwind CSS.
+- **Fit-Pro**: interactive Persian athletic fitness guide with HTML5 Canvas animations.
+- **NetBridge**: Kotlin + Python tool that shares a phone's internet (with VPN) to Windows.
+- **CacheCleaner**: Python desktop GUI that audits and clears application caches on Windows.
+- **WorkBuddy RTL**: JavaScript + Node.js tooling that adds Persian typography and RTL support to the WorkBuddy desktop app.
 
 ## Technical Writing
-- **"Stop guessing at responsive bugs. Measure them."**: Detailed investigation into responsive viewport overflows, boundary ownership in CSS, and automating layout verification across multiple viewport widths.
-- **"The React StrictMode bug that looked like a browser glitch"**: Root cause analysis of effect cleanup bugs under React StrictMode double-mounting.
+- **"Benefits of a professional website for small businesses"**: what a professional website changes for a small business — search visibility, trust, enquiries, and the real cost of a cheap build.
+- **"Why website speed matters for SEO and conversions"**: how Core Web Vitals, WebP images, WOFF2 fonts, and clean architecture affect Google rankings and client enquiries.

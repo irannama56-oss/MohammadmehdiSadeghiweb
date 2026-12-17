@@ -198,15 +198,15 @@ function PostCard({ post, index }) {
 
 export default function Blog() {
   usePageSEO({
-    title: "Blog & Frontend Insights | Mohammad Mehdi Sadeghi",
-    description: "Read frontend development insights, React architectural patterns, debugging stories, and UI engineering case studies by Mohammad Mehdi Sadeghi.",
+    title: "Blog & Full-Stack Insights | Mohammad Mehdi Sadeghi",
+    description: "Read full-stack development insights, React and Next.js patterns, Node.js backend notes, debugging stories, and UI engineering case studies by Mohammad Mehdi Sadeghi.",
     canonical: "https://mohammad-mehdi-sadeghi.vercel.app/blog",
     image: "/og-preview.png",
     schema: {
       "@context": "https://schema.org",
       "@type": "Blog",
       "name": "Engineering Blog by Mohammad Mehdi Sadeghi",
-      "description": "Technical insights on React, CSS debugging, and frontend engineering.",
+      "description": "Technical insights on React, Node.js, CSS debugging, and full-stack engineering.",
       "url": "https://mohammad-mehdi-sadeghi.vercel.app/blog",
       "author": {
         "@type": "Person",
@@ -274,7 +274,7 @@ export default function Blog() {
   return (
     <section className="bg-[#0F172B] min-h-[calc(100vh-116px)] flex flex-col md:flex-row md:h-[calc(100vh-116px)] md:overflow-hidden">
       <h1 className="sr-only">
-        Blog &amp; Frontend Insights — Mohammad Mehdi Sadeghi (محمد مهدی صادقی)
+        Blog &amp; Full-Stack Insights — Mohammad Mehdi Sadeghi (محمد مهدی صادقی)
       </h1>
       <style>{`
         @keyframes fadeSlideUp {
@@ -431,7 +431,7 @@ export default function Blog() {
         {/* Information note */}
         <div className="p-6 text-[12px] text-[#68768C] leading-5">
           <p className="text-[#90A1B9] mb-1">// articles &amp; insights</p>
-          <p>Technical writing on web development, UI engineering, and modern frontend tools.</p>
+          <p>Technical writing on web development, UI engineering, and modern full-stack tools.</p>
         </div>
       </nav>
 

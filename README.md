@@ -1,19 +1,20 @@
 # Hey, I'm Mohammad Mehdi Sadeghi 👋
 
-> **Front-end developer**
+> **Full-Stack developer** · React · Next.js · Node.js · Express · PostgreSQL
 
-Front-end developer with experience in building modern, responsive, and high-performance websites and web applications.
+Full-stack developer with experience in building modern, responsive, and high-performance websites and web applications — from the interface down to the API and database.
 
 ---
 
 ### 👨‍💻 About Me
 
-- 💻 Experienced in building modern and responsive web applications using **HTML, CSS, JavaScript, React, and WordPress**.
+- 💻 Experienced in building modern, responsive web applications with **HTML, CSS, JavaScript, TypeScript, React, Next.js, Node.js, Express and WordPress**.
+- 🛠️ Build REST APIs, authentication and database schemas with **Node.js, Express, PostgreSQL and Supabase**.
 - 🚀 Worked on educational platforms, startup projects, and business websites, focusing on **clean design, user experience, and performance optimization**.
 - 🎯 Focus on delivering real-world projects that improve user experience and solve practical problems.
 - 🤖 Work with AI-powered tools for digital solutions and developer workflows.
 - 🎓 Student at **Rokad Startup School** (Web Design & Development).
-- 📈 Currently expanding knowledge in backend development and software architecture to grow towards full-stack engineering.
+- 📈 Currently expanding knowledge in software architecture and DevOps to ship reliable end-to-end products.
 
 ---
 
@@ -21,14 +22,15 @@ Front-end developer with experience in building modern, responsive, and high-per
 
 <p align="left">
   <a href="https://skillicons.dev">
-    <img src="https://skillicons.dev/icons?i=html,css,js,ts,react,tailwind,wordpress,vite,git,github,vercel,figma" />
+    <img src="https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind,nodejs,express,postgres,supabase,wordpress,vite,git,github,vercel" />
   </a>
 </p>
 
 | Category | Technologies |
 | :--- | :--- |
-| **Core & Languages** | `HTML5` · `CSS3` · `JavaScript (ES6+)` · `TypeScript` |
-| **Frameworks & UI** | `React.js` · `Tailwind CSS` · `Responsive Design` · `Framer Motion` |
+| **Core & Languages** | `HTML5` · `CSS3` · `JavaScript (ES6+)` · `TypeScript` · `SQL` |
+| **Front-end** | `React.js` · `Next.js` · `Tailwind CSS` · `Responsive Design` · `Framer Motion` |
+| **Back-end** | `Node.js` · `Express` · `REST APIs` · `Authentication` · `PostgreSQL` · `Supabase` |
 | **CMS & Tools** | `WordPress` · `Vite` · `Git` · `GitHub` · `Vercel` · `Figma` |
 
 ---
@@ -58,8 +60,10 @@ Front-end developer with experience in building modern, responsive, and high-per
 ```javascript
 const developer = {
     name: "Mohammad Mehdi Sadeghi",
-    role: "Front-end developer",
-    skills: ["HTML", "CSS", "JavaScript", "React", "Tailwind CSS", "TypeScript", "WordPress"],
-    focus: "Clean design, UI/UX & performance optimization"
+    role: "Full-Stack developer",
+    frontend: ["HTML", "CSS", "JavaScript", "TypeScript", "React", "Next.js", "Tailwind CSS"],
+    backend: ["Node.js", "Express", "REST APIs", "PostgreSQL", "Supabase"],
+    cms: ["WordPress"],
+    focus: "Clean design, UI/UX, API design & performance optimization"
 };
 ```

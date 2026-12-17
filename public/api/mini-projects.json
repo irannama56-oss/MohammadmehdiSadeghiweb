@@ -53,7 +53,10 @@
     "url": "https://github.com/MohammadMehdiSadeghi/NetBridge",
     "title": "NetBridge",
     "description": "Share your phone internet to PC with the phone's VPN applied to the shared connection — free, open source, and under your control. Features Hotspot and USB tethering modes.",
-    "category": [],
+    "category": [
+      "Kotlin",
+      "Python"
+    ],
     "image": null,
     "githubUrl": "https://github.com/MohammadMehdiSadeghi/NetBridge"
   },
@@ -62,7 +65,9 @@
     "url": "https://github.com/MohammadMehdiSadeghi/CacheCleaner",
     "title": "CacheCleaner",
     "description": "A Windows cache cleaner desktop GUI app. Scans ~490 cache locations across applications, reports sizes, and safely deletes contents while preserving crucial profiles and keys.",
-    "category": [],
+    "category": [
+      "Python"
+    ],
     "image": null,
     "githubUrl": "https://github.com/MohammadMehdiSadeghi/CacheCleaner"
   },
@@ -70,8 +75,11 @@
     "id": 7,
     "url": "https://github.com/MohammadMehdiSadeghi/work-buddy-rtl",
     "title": "WorkBuddy RTL",
-    "description": "A Persian font and right-to-left layer for the WorkBuddy desktop app. Injects Vazir typography, automatic per-message direction, and RTL composer alignment at runtime, while the app's own files stay byte-for-byte untouched. Works on Windows, macOS and Linux.",
-    "category": [],
+    "description": "A Persian font and right-to-left layer for the WorkBuddy desktop app, built with Node.js tooling. Injects Vazir typography, automatic per-message direction, and RTL composer alignment at runtime, while the app's own files stay byte-for-byte untouched. Works on Windows, macOS and Linux.",
+    "category": [
+      "JavaScript",
+      "Node.js"
+    ],
     "image": null,
     "githubUrl": "https://github.com/MohammadMehdiSadeghi/work-buddy-rtl"
   },

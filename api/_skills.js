@@ -1,22 +1,22 @@
 import { listData } from "./_data.js";
-import { dbConfigured, pgListSkills } from "./_pg.js";
-
-const isExcludedSkill = (s) =>
-  /^(node(\.js)?|express(\.js)?)$/i.test(String(s?.name || "").trim());
+import { dbConfigured, pgListSkills, pgEnsureSkills } from "./_pg.js";
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
     return res.status(405).json({ error: "method not allowed" });
   }
+  const bundled = (await listData("skills.json")) || [];
+  const defaults = Array.isArray(bundled) ? bundled : [];
+
   let skills = [];
   if (dbConfigured()) {
+    // make sure default skills (Node.js, …) exist before reading the table
+    await pgEnsureSkills(defaults).catch(() => {});
     const dbRows = await pgListSkills();
     if (dbRows) skills = dbRows;
   }
   if (!skills.length) {
-    const list = (await listData("skills.json")) || [];
-    skills = Array.isArray(list) ? list : [];
+    skills = defaults;
   }
-  const cleanSkills = skills.filter((s) => !isExcludedSkill(s));
-  res.json({ skills: cleanSkills });
+  res.json({ skills: Array.isArray(skills) ? skills : [] });
 }

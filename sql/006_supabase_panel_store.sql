@@ -202,8 +202,10 @@ FROM (VALUES
 ) AS v(name, icon_url, display_order)
 WHERE NOT EXISTS (SELECT 1 FROM skills s WHERE s.name = v.name);
 
--- Purge any legacy Node / Express skill rows if present
-DELETE FROM skills WHERE LOWER(TRIM(name)) IN ('node', 'node.js', 'nodejs', 'express', 'express.js');
+-- Node.js is a first-class skill (full-stack profile)
+INSERT INTO skills (name, icon_url, display_order)
+SELECT 'Node.js', '/assets/Images/nodejs.webp', 9
+WHERE NOT EXISTS (SELECT 1 FROM skills WHERE LOWER(TRIM(name)) IN ('node', 'node.js', 'nodejs'));
 
 -- 6e. Web projects (from public/api/projects.json - all 11 projects)
 INSERT INTO projects (title, description, category, image_url, project_type, url, display_order)

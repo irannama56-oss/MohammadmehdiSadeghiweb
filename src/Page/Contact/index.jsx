@@ -28,7 +28,7 @@ const CONTACT_SCHEMA = {
 export default function Contact() {
   usePageSEO({
     title: "Contact | Mohammad Mehdi Sadeghi — محمد مهدی صادقی",
-    description: "Contact Mohammad Mehdi Sadeghi (محمد مهدی صادقی) for frontend development and corporate website design in Mashhad — by email, Telegram or LinkedIn.",
+    description: "Contact Mohammad Mehdi Sadeghi (محمد مهدی صادقی) for full-stack development and corporate website design in Mashhad — by email, Telegram or LinkedIn.",
     canonical: "https://mohammad-mehdi-sadeghi.vercel.app/contact",
     image: "/og-preview.png",
     schema: CONTACT_SCHEMA,

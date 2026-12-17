@@ -139,7 +139,7 @@ export default function BlogPost() {
         "@type": "WebPage",
         "@id": `https://mohammad-mehdi-sadeghi.vercel.app/blog/${post.slug}`
       },
-      "keywords": Array.isArray(post.tags) ? post.tags.join(", ") : "Frontend, React, Web Development"
+      "keywords": Array.isArray(post.tags) ? post.tags.join(", ") : "Full-Stack, React, Node.js, Web Development"
     };
   }, [post]);
 
@@ -147,7 +147,7 @@ export default function BlogPost() {
     title: post?.title
       ? `${post.title} | Mohammad Mehdi Sadeghi`
       : "Article | Mohammad Mehdi Sadeghi Blog",
-    description: post?.excerpt || "Technical article by Mohammad Mehdi Sadeghi exploring frontend architecture, JavaScript, and modern web development.",
+    description: post?.excerpt || "Technical article by Mohammad Mehdi Sadeghi exploring full-stack architecture, JavaScript, Node.js, and modern web development.",
     canonical: `https://mohammad-mehdi-sadeghi.vercel.app/blog/${slug}`,
     image: post?.cover || "/og-preview.png",
     type: "article",

@@ -14,7 +14,10 @@ INSERT INTO skills (name, icon_url, display_order) VALUES
 ('TypeScript', '/assets/icon/skills/typescript.svg', 8)
 ON CONFLICT DO NOTHING;
 
-DELETE FROM skills WHERE LOWER(TRIM(name)) IN ('node', 'node.js', 'nodejs', 'express', 'express.js');
+-- Node.js is a first-class skill (full-stack profile)
+INSERT INTO skills (name, icon_url, display_order)
+SELECT 'Node.js', '/assets/Images/nodejs.webp', 9
+WHERE NOT EXISTS (SELECT 1 FROM skills WHERE LOWER(TRIM(name)) IN ('node', 'node.js', 'nodejs'));
 
 -- 2. Insert Web Projects
 INSERT INTO projects (slug, title, description, category, image_url, project_type, url, display_order) VALUES

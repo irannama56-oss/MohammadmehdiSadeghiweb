@@ -21,6 +21,11 @@ const SKILL_ICONS = {
   typescript: "/assets/Images/typescript.webp",
   ts: "/assets/Images/typescript.webp",
   wordpress: "/assets/Images/wordpress_174881.webp",
+  "node.js": "/assets/Images/nodejs.webp",
+  nodejs: "/assets/Images/nodejs.webp",
+  node: "/assets/Images/nodejs.webp",
+  express: "/assets/Images/nodejs.webp",
+  "express.js": "/assets/Images/nodejs.webp",
   git: "/assets/Images/MdiGithub.webp",
   "git & github": "/assets/Images/MdiGithub.webp",
 };
@@ -47,6 +52,7 @@ const fallbackSkills = [
   { name: "Next.js", img: "/assets/Images/nextjs.webp" },
   { name: "Tailwind CSS", img: "/assets/Images/tailwind.webp" },
   { name: "TypeScript", img: "/assets/Images/typescript.webp" },
+  { name: "Node.js", img: "/assets/Images/nodejs.webp" },
   { name: "WordPress", img: "/assets/Images/wordpress_174881.webp" },
 ];
 

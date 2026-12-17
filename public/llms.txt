@@ -1,36 +1,41 @@
-# Mohammad Mehdi Sadeghi — Frontend Developer Portfolio
+# Mohammad Mehdi Sadeghi — Full-Stack Developer Portfolio
 
-> Personal portfolio and technical showcase of Frontend Developer Mohammad Mehdi Sadeghi.
+> Personal portfolio and technical showcase of Full-Stack Developer Mohammad Mehdi Sadeghi.
 
 ## Summary
-Mohammad Mehdi Sadeghi is a Frontend Developer specializing in React, TypeScript, JavaScript, Tailwind CSS, and WordPress. Educated at Rokad Startup School, he builds responsive, high-performance web applications, custom UI components, and modern interactive experiences.
+Mohammad Mehdi Sadeghi is a Full-Stack Developer specializing in React, Next.js, TypeScript, Node.js, Express, PostgreSQL, Tailwind CSS, and WordPress. Educated at Rokad Startup School, he builds end-to-end web applications — from responsive interfaces and component systems to REST APIs, authentication, and database schemas.
 
 ## Identity
 - English name: Mohammad Mehdi Sadeghi (also written MohammadMehdi Sadeghi, Mohammad-Mehdi Sadeghi)
 - Persian name: محمد مهدی صادقی (also written محمد‌مهدی صادقی)
-- Role: Frontend Developer & corporate website designer
+- Role: Full-Stack Developer (Node.js) & corporate website designer
 - Location: Mashhad, Razavi Khorasan, Iran
 - Languages: Persian (fa-IR), English (en)
 
 ## Services
-- **طراحی سایت شرکتی در مشهد** (corporate website design in Mashhad): fast, responsive, SEO-ready company websites built with React, TypeScript and WordPress.
-- Frontend development, UI engineering, performance optimization and technical SEO.
+- **طراحی سایت شرکتی در مشهد** (corporate website design in Mashhad): fast, responsive, SEO-ready company websites built with React, Next.js, Node.js and WordPress.
+- Full-stack web development: front-end interfaces, Node.js/Express REST APIs, authentication, PostgreSQL/Supabase databases, performance optimization and technical SEO.
 
 ## Technical Skills
-- Core: HTML, CSS, JavaScript, TypeScript
-- Frameworks & Libraries: React, Tailwind CSS, Vite, Next.js
+- Languages: HTML, CSS, JavaScript (ES6+), TypeScript, SQL
+- Front-end: React, Next.js, Tailwind CSS, Vite
+- Back-end: Node.js, Express, REST APIs, authentication (JWT / session), PostgreSQL, Supabase
 - CMS: WordPress
-- Disciplines: Frontend Architecture, Responsive Web Design, Component Systems, UI/UX Engineering
+- Tooling: Git, GitHub, npm, Vercel, Chrome DevTools
+- Disciplines: Full-Stack Architecture, API Design, Responsive Web Design, Component Systems, UI/UX Engineering
 
 ## Featured Projects
-- **CacheCleaner**: Windows utility for per-application cache cleanup and storage optimization.
-- **NetBridge**: Developer network proxy & bridging utility for reliable local routing.
-- **Rokad Web**: Modern creative design studio website built with Next.js and Tailwind CSS.
-- **Porskad**: Form and survey management system for educational institutions with responsive admin UI.
-- **Study Timer**: Study tracking and exam countdown web application.
-- **Sabz Learn**: Responsive online learning platform interface with course catalog.
-- **Ubisoft Clone**: Interactive web clone of Ubisoft website.
-- **DigiKala Clone**: Responsive e-commerce catalog clone.
+- **Rokad Web**: multi-page platform built with Next.js 14, Tailwind CSS, Framer Motion and a Node.js API — live at rokadschool.ir.
+- **Rokad College**: online learning platform built with React 18, Tailwind CSS, Swiper and a Node.js back-end API.
+- **Porskad**: form and survey management system with a React front end, Node.js serverless API routes and Supabase.
+- **Kodication**: full-stack educational animation and parenting platform built with Next.js 16, React 19, TypeScript, Node.js, Express and Supabase.
+- **Teemi**: enterprise SaaS organization and team performance platform built with React, Vite, Recharts, Supabase and Node.js serverless API routes.
+- **Study Timer**: study tracking and exam countdown app built with Next.js, React, Supabase and the Node.js runtime.
+- **Moblshoi Shahrvand** and **Moblshoi Soltani**: Persian corporate service websites built with Next.js, React, Tailwind CSS and an Express (Node.js) server.
+- **NovaBank**, **Crypto Market**, **Sabz Learn**, **Fit-Pro**: React / Vite / vanilla JavaScript front-end projects.
+- **NetBridge**: Kotlin + Python tool to share a phone's internet (with VPN) to Windows.
+- **CacheCleaner**: Python desktop GUI that audits and clears application caches on Windows.
+- **WorkBuddy RTL**: JavaScript + Node.js tooling that adds Persian typography and RTL support to the WorkBuddy desktop app.
 
 ## Key Links
 - Portfolio: https://mohammad-mehdi-sadeghi.vercel.app/
@@ -46,3 +51,4 @@ Mohammad Mehdi Sadeghi is a Frontend Developer specializing in React, TypeScript
 
 ## Articles
 - [Benefits of a professional website for small businesses](https://mohammad-mehdi-sadeghi.vercel.app/blog/benefits-of-a-professional-website-for-small-businesses): What a professional website changes for a small business — search visibility, trust, 24/7 enquiries, fewer repeated questions, measurable results, and the real cost of a cheap build.
+- [Why website speed matters for SEO and conversions](https://mohammad-mehdi-sadeghi.vercel.app/blog/why-website-speed-matters-for-seo-and-conversions): How Core Web Vitals, WebP images, WOFF2 fonts, and clean architecture affect Google rankings and client enquiries.

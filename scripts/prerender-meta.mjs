@@ -27,27 +27,27 @@ const TEMPLATE = path.join(DIST, "index.html");
 const ROUTES = [
   {
     path: "/about",
-    title: "About Mohammad Mehdi Sadeghi | محمد مهدی صادقی — Frontend Developer",
+    title: "About Mohammad Mehdi Sadeghi | محمد مهدی صادقی — Full-Stack Developer",
     description:
-      "About Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — frontend developer and corporate website designer in Mashhad, working with React, TypeScript, Tailwind CSS and WordPress.",
+      "About Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — full-stack developer and corporate website designer in Mashhad, working with React, Next.js, TypeScript, Node.js, Express, PostgreSQL and WordPress.",
   },
   {
     path: "/project",
     title: "Projects & Portfolio | Mohammad Mehdi Sadeghi — محمد مهدی صادقی",
     description:
-      "Frontend web projects, corporate websites and interactive UI demos by Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — built with React, Next.js, Tailwind CSS and JavaScript.",
+      "Full-stack web projects, corporate websites and interactive UI demos by Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — built with React, Next.js, Node.js, Express, Tailwind CSS and JavaScript.",
   },
   {
     path: "/blog",
-    title: "Blog & Frontend Insights | Mohammad Mehdi Sadeghi",
+    title: "Blog & Full-Stack Insights | Mohammad Mehdi Sadeghi",
     description:
-      "Read frontend development insights, React architectural patterns, debugging stories, and UI engineering case studies by Mohammad Mehdi Sadeghi.",
+      "Read full-stack development insights, React and Next.js patterns, Node.js backend notes, debugging stories, and UI engineering case studies by Mohammad Mehdi Sadeghi.",
   },
   {
     path: "/contact",
     title: "Contact | Mohammad Mehdi Sadeghi — محمد مهدی صادقی",
     description:
-      "Contact Mohammad Mehdi Sadeghi (محمد مهدی صادقی) for frontend development and corporate website design in Mashhad — by email, Telegram or LinkedIn.",
+      "Contact Mohammad Mehdi Sadeghi (محمد مهدی صادقی) for full-stack development and corporate website design in Mashhad — by email, Telegram or LinkedIn.",
   },
 ];
 

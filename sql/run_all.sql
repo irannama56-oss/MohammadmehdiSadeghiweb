@@ -369,7 +369,7 @@ INSERT INTO admin_settings (key, value) VALUES (
     }'::jsonb
 ) ON CONFLICT (key) DO NOTHING;
 
--- 11d. Developer Skills (8 Frontend Skills)
+-- 11d. Developer Skills (front-end + Node.js)
 INSERT INTO skills (name, icon_url, display_order)
 SELECT v.name, v.icon_url, v.display_order
 FROM (VALUES
@@ -380,17 +380,22 @@ FROM (VALUES
     ('Next.js',      '/assets/Images/nextjs.webp',       5),
     ('Tailwind CSS', '/assets/Images/tailwind.webp',     6),
     ('TypeScript',   '/assets/Images/typescript.webp',   7),
-    ('WordPress',    '/assets/Images/wordpress_174881.webp', 8)
+    ('WordPress',    '/assets/Images/wordpress_174881.webp', 8),
+    ('Node.js',      '/assets/Images/nodejs.webp',        9)
 ) AS v(name, icon_url, display_order)
 WHERE NOT EXISTS (SELECT 1 FROM skills s WHERE s.name = v.name);
 
--- Ensure legacy Node.js / Express skills are permanently purged
-DELETE FROM skills WHERE LOWER(TRIM(name)) IN ('node', 'node.js', 'nodejs', 'express', 'express.js');
+-- Node.js / Express are supported skills again (full-stack profile)
+-- Node.js is a first-class skill (full-stack profile)
+INSERT INTO skills (name, icon_url, display_order)
+SELECT 'Node.js', '/assets/Images/nodejs.webp', 9
+WHERE NOT EXISTS (SELECT 1 FROM skills WHERE LOWER(TRIM(name)) IN ('node', 'node.js', 'nodejs'));
 
 -- Fix legacy .png or .svg icon URLs and deduplicate skills
 UPDATE skills SET icon_url = '/assets/Images/html_1051277.webp', name = 'HTML' WHERE LOWER(name) IN ('html', 'html5') OR icon_url ILIKE '%html%';
 UPDATE skills SET icon_url = '/assets/Images/css_919826.webp', name = 'CSS' WHERE LOWER(name) IN ('css', 'css3') OR icon_url ILIKE '%css%';
-UPDATE skills SET icon_url = '/assets/Images/js_5968292.webp' WHERE LOWER(name) = 'javascript' OR icon_url ILIKE '%javascript%';
+UPDATE skills SET icon_url = '/assets/Images/js_5968292.webp' WHERE (LOWER(name) = 'javascript' OR icon_url ILIKE '%javascript%') AND LOWER(TRIM(name)) NOT IN ('node', 'node.js', 'nodejs');
+UPDATE skills SET icon_url = '/assets/Images/nodejs.webp' WHERE LOWER(TRIM(name)) IN ('node', 'node.js', 'nodejs', 'express', 'express.js');
 UPDATE skills SET icon_url = '/assets/Images/react.webp' WHERE LOWER(name) = 'react' OR icon_url ILIKE '%react%';
 UPDATE skills SET icon_url = '/assets/Images/nextjs.webp' WHERE LOWER(name) IN ('next.js', 'nextjs') OR icon_url ILIKE '%next%';
 UPDATE skills SET icon_url = '/assets/Images/tailwind.webp' WHERE LOWER(name) IN ('tailwind', 'tailwind css') OR icon_url ILIKE '%tailwind%';

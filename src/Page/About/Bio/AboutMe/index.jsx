@@ -3,8 +3,9 @@ import React from "react";
 const lines = [
   "/**",
   "* About me",
-  "* I'm a Front-end developer with experience in building modern and",
-  "* responsive websites using HTML, CSS, JavaScript, React and WordPress.",
+  "* I'm a Full-stack developer building modern, responsive web applications",
+  "* from front-end to back-end — React, Next.js, TypeScript, Node.js,",
+  "* Express and PostgreSQL.",
   "*",
   "* I have worked on educational platforms, startup projects and business",
   "* websites, focusing on clean design, user experience and performance optimization.",
@@ -12,10 +13,12 @@ const lines = [
   "* I focus on delivering real-world projects that improve user experience",
   "* and solve practical problems.",
   "*",
-  "* I also work with AI-powered tools for content production and digital solutions.",
+  "* On the server side I design REST APIs, authentication and database",
+  "* schemas with Node.js and Express, and I use AI-powered tools for",
+  "* content production and digital solutions.",
   "*",
-  "* Currently, I am expanding my knowledge in backend development and",
-  "* software architecture to become a full-stack developer in the future.",
+  "* Currently, I am expanding my knowledge in software architecture and",
+  "* DevOps to ship reliable end-to-end products.",
   "*/",
 ];
 
@@ -42,9 +45,10 @@ export default function AboutMe() {
       <div dir="rtl" lang="fa" className="sr-only">
         <h2>طراحی سایت شرکتی در مشهد</h2>
         <p>
-          محمد مهدی صادقی، توسعه‌دهنده فرانت‌اند و طراح سایت در مشهد است.
+          محمد مهدی صادقی، توسعه‌دهنده فول‌استک (فرانت‌اند و بک‌اند) و طراح سایت در مشهد است.
           طراحی سایت شرکتی در مشهد با تمرکز بر سرعت بارگذاری، سئوی فنی و رابط
-          کاربری فارسی انجام می‌شود — با React، TypeScript و وردپرس. اگر به دنبال
+          کاربری فارسی انجام می‌شود — با React، Next.js، TypeScript، Node.js،
+          Express، PostgreSQL و وردپرس. اگر به دنبال
           یک سایت شرکتی سریع، ریسپانسیو و آماده‌ی گوگل در مشهد هستید، از صفحه‌ی
           تماس پیام بدهید.
         </p>

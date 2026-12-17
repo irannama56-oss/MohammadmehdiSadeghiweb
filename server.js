@@ -29,8 +29,26 @@ import {
   pgListProjects,
   pgReplaceProjects,
   pgListSkills,
+  pgEnsureSkills,
   pgReplaceSkills,
 } from "./api/_pg.js";
+
+/* Union bundled stack tags into DB rows by title (same rule as the Vercel
+   API) so a stack correction shipped in the repo also reaches the live data. */
+function mergeBundledStacks(rows, bundled) {
+  if (!Array.isArray(rows) || !Array.isArray(bundled)) return rows;
+  const byTitle = new Map(
+    bundled.map((p) => [String(p?.title || "").trim().toLowerCase(), p])
+  );
+  return rows.map((row) => {
+    const b = byTitle.get(String(row?.title || "").trim().toLowerCase());
+    if (!b || !Array.isArray(b.category)) return row;
+    const current = Array.isArray(row.category) ? row.category : [];
+    const merged = [...current];
+    for (const tag of b.category) if (!merged.includes(tag)) merged.push(tag);
+    return merged.length === current.length ? row : { ...row, category: merged };
+  });
+}
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -283,9 +301,6 @@ const wrap = (fn) => (req, res) =>
 
 /* ── public data APIs (was projects.php / mini-projects.php / skills.php) ── */
 
-const isExcludedSkill = (s) =>
-  /^(node(\.js)?|express(\.js)?)$/i.test(String(s?.name || "").trim());
-
 function listEndpoint(jsonFile, key, projectType) {
   return wrap(async (req, res) => {
     let items = [];
@@ -294,7 +309,7 @@ function listEndpoint(jsonFile, key, projectType) {
     if (projectType && dbConfigured()) {
       const dbRows = await pgListProjects(projectType);
       if (dbRows && dbRows.length > 0) {
-        items = dbRows;
+        items = mergeBundledStacks(dbRows, fileItems);
       } else if (fileItems.length > 0) {
         items = fileItems;
         await pgReplaceProjects(projectType, items).catch(() => {});
@@ -311,16 +326,18 @@ function listEndpoint(jsonFile, key, projectType) {
 app.get("/api/projects", listEndpoint(PUBLIC_JSON.projects, "projects", "web"));
 app.get("/api/mini-projects", listEndpoint(PUBLIC_JSON["mini-projects"], "projects", "mini"));
 app.get("/api/skills", wrap(async (req, res) => {
+  const fileData = await readJSON(PUBLIC_JSON.skills, []);
+  const defaults = Array.isArray(fileData) ? fileData : [];
   let skills = [];
   if (dbConfigured()) {
+    await pgEnsureSkills(defaults).catch(() => {});
     const dbRows = await pgListSkills();
     if (dbRows) skills = dbRows;
   }
   if (!skills.length) {
-    const fileData = await readJSON(PUBLIC_JSON.skills, []);
-    skills = Array.isArray(fileData) ? fileData : [];
+    skills = defaults;
   }
-  res.json({ skills: skills.filter((s) => !isExcludedSkill(s)) });
+  res.json({ skills: Array.isArray(skills) ? skills : [] });
 }));
 
 /* site-wide identity / contact / social links, edited in the admin panel.
@@ -990,19 +1007,22 @@ app.all("/api/admin/skills-admin", wrap(async (req, res) => {
   const file = PUBLIC_JSON.skills;
 
   const load = async () => {
+    const fileList = (await readJSON(file, [])) || [];
+    const defaults = Array.isArray(fileList) ? fileList : [];
     let list = [];
     if (dbConfigured()) {
+      await pgEnsureSkills(defaults).catch(() => {});
       const rows = await pgListSkills();
       if (rows) list = rows;
     }
     if (!list.length) {
-      list = (await readJSON(file, [])) || [];
+      list = defaults;
     }
-    return (Array.isArray(list) ? list : []).filter((s) => !isExcludedSkill(s));
+    return Array.isArray(list) ? list : [];
   };
 
   const persist = async (list) => {
-    const cleanList = (Array.isArray(list) ? list : []).filter((s) => !isExcludedSkill(s));
+    const cleanList = Array.isArray(list) ? list : [];
     await writeJSON(file, cleanList);
     if (dbConfigured()) await pgReplaceSkills(cleanList);
   };

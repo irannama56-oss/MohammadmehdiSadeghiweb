@@ -5,9 +5,9 @@ import usePageSEO from "../../Hooks/usePageSEO";
 
 export default function About() {
   usePageSEO({
-    title: "About Mohammad Mehdi Sadeghi | محمد مهدی صادقی — Frontend Developer",
+    title: "About Mohammad Mehdi Sadeghi | محمد مهدی صادقی — Full-Stack Developer",
     description:
-      "About Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — frontend developer and corporate website designer in Mashhad, working with React, TypeScript, Tailwind CSS and WordPress.",
+      "About Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — full-stack developer and corporate website designer in Mashhad, working with React, Next.js, TypeScript, Node.js, Express, PostgreSQL and WordPress.",
     canonical: "https://mohammad-mehdi-sadeghi.vercel.app/about",
     image: "/og-preview.png",
     schema: [
@@ -26,7 +26,7 @@ export default function About() {
             "MohammadMehdi Sadeghi",
             "Mohammad-Mehdi Sadeghi"
           ],
-          "jobTitle": "Frontend Developer",
+          "jobTitle": "Full-Stack Developer",
           "alumniOf": "Rokad Startup School",
           "url": "https://mohammad-mehdi-sadeghi.vercel.app",
           "address": {
@@ -44,6 +44,11 @@ export default function About() {
             "Tailwind CSS",
             "TypeScript",
             "WordPress",
+            "Node.js",
+            "Express",
+            "PostgreSQL",
+            "REST APIs",
+            "Full-Stack Development",
             "Corporate Website Design",
             "Technical SEO"
           ]
@@ -56,7 +61,7 @@ export default function About() {
         "alternateName": "Corporate Website Design in Mashhad",
         "serviceType": "طراحی سایت شرکتی",
         "description":
-          "طراحی و پیاده‌سازی سایت شرکتی سریع، ریسپانسیو و سئو‌شده در مشهد با React، TypeScript و وردپرس.",
+          "طراحی و پیاده‌سازی سایت شرکتی سریع، ریسپانسیو و سئو‌شده در مشهد با React، Next.js، Node.js و وردپرس.",
         "provider": {
           "@type": "Person",
           "name": "Mohammad Mehdi Sadeghi",
@@ -77,7 +82,7 @@ export default function About() {
   return (
     <section className="bg-[#0F172B] min-h-[calc(100vh-116px)] flex flex-col md:flex-row md:h-[calc(100vh-116px)] md:overflow-hidden">
       <h1 className="sr-only">
-        About Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — Frontend Developer &amp;
+        About Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — Full-Stack Developer &amp;
         Corporate Website Designer in Mashhad
       </h1>
       <SubjectBox

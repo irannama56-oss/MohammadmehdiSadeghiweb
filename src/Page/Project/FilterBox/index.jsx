@@ -14,6 +14,10 @@ const categories = [
     img: "/assets/Images/nextjs.webp",
   },
   {
+    name: "Node.js",
+    img: "/assets/Images/nodejs.webp",
+  },
+  {
     name: "JavaScript",
     img: "/assets/Images/js filter (2).webp",
   },

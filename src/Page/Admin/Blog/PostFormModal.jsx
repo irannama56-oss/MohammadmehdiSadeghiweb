@@ -563,7 +563,7 @@ export default function PostFormModal({ mode, post, busy, onClose, onSave, authF
               <p className="text-[#90A1B9] text-[12px]">_Tags (comma-separated)</p>
               <input
                 type="text"
-                placeholder="React, Frontend, Web"
+                placeholder="React, Node.js, Web"
                 value={tagsText}
                 onChange={(e) => setTagsText(e.target.value)}
                 className={inputClass}

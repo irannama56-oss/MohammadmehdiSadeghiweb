@@ -565,6 +565,7 @@ export function normalizeSkillIcon(url, name = "") {
   if (u.includes("/assets/icon/skills/") || !u || u.includes(".svg")) {
     if (n.includes("html")) return "/assets/Images/html_1051277.webp";
     if (n.includes("css")) return "/assets/Images/css_919826.webp";
+    if (n.includes("node") || n.includes("express")) return "/assets/Images/nodejs.webp";
     if (n.includes("js") || n.includes("javascript")) return "/assets/Images/js_5968292.webp";
     if (n.includes("react")) return "/assets/Images/react.webp";
     if (n.includes("next")) return "/assets/Images/nextjs.webp";
@@ -580,16 +581,12 @@ export async function pgListSkills() {
   const c = await pg();
   if (!c) return null;
   try {
-    await c`
-      DELETE FROM skills
-      WHERE LOWER(TRIM(name)) IN ('node', 'node.js', 'nodejs', 'express', 'express.js')
-    `.catch(() => {});
-
     // Proactively fix legacy paths in the database if write permissions exist
     await c`
       UPDATE skills SET icon_url = '/assets/Images/html_1051277.webp' WHERE icon_url ILIKE '%html%' AND (icon_url ILIKE '%.png' OR icon_url ILIKE '%.svg');
       UPDATE skills SET icon_url = '/assets/Images/css_919826.webp' WHERE icon_url ILIKE '%css%' AND (icon_url ILIKE '%.png' OR icon_url ILIKE '%.svg');
-      UPDATE skills SET icon_url = '/assets/Images/js_5968292.webp' WHERE icon_url ILIKE '%javascript%' OR icon_url ILIKE '%js%';
+      UPDATE skills SET icon_url = '/assets/Images/js_5968292.webp' WHERE (icon_url ILIKE '%javascript%' OR icon_url ILIKE '%js%') AND icon_url NOT ILIKE '%node%';
+      UPDATE skills SET icon_url = '/assets/Images/nodejs.webp' WHERE icon_url ILIKE '%node%' OR LOWER(TRIM(name)) IN ('node', 'node.js', 'nodejs', 'express', 'express.js');
       UPDATE skills SET icon_url = '/assets/Images/react.webp' WHERE icon_url ILIKE '%react%';
       UPDATE skills SET icon_url = '/assets/Images/nextjs.webp' WHERE icon_url ILIKE '%next%';
       UPDATE skills SET icon_url = '/assets/Images/tailwind.webp' WHERE icon_url ILIKE '%tailwind%';
@@ -601,7 +598,6 @@ export async function pgListSkills() {
     const rows = await c`
       SELECT id, name, icon_url, display_order
       FROM skills
-      WHERE LOWER(TRIM(name)) NOT IN ('node', 'node.js', 'nodejs', 'express', 'express.js')
       ORDER BY display_order ASC, id ASC
     `;
 
@@ -628,13 +624,38 @@ export async function pgListSkills() {
   }
 }
 
+/* Idempotent seed: makes sure every default skill shipped in the bundled
+   JSON (e.g. Node.js) exists in the `skills` table. Rows the admin deleted on
+   purpose stay deleted only if they are not part of the bundled defaults. */
+export async function pgEnsureSkills(defaults) {
+  const c = await pg();
+  if (!c || !Array.isArray(defaults) || defaults.length === 0) return false;
+  try {
+    for (let i = 0; i < defaults.length; i++) {
+      const s = defaults[i];
+      const name = String(s?.name || "").trim();
+      if (!name) continue;
+      const icon = normalizeSkillIcon(s.img || "", name);
+      const order = Number.isFinite(Number(s.order)) ? Number(s.order) : i + 1;
+      await c`
+        INSERT INTO skills (name, icon_url, display_order)
+        SELECT ${name}, ${icon}, ${order}
+        WHERE NOT EXISTS (
+          SELECT 1 FROM skills WHERE LOWER(TRIM(name)) = LOWER(TRIM(${name}))
+        )
+      `;
+    }
+    return true;
+  } catch (err) {
+    console.error("[pg] ensureSkills failed:", err?.message || err);
+    return false;
+  }
+}
+
 export async function pgReplaceSkills(list) {
   const c = await pg();
   if (!c) return false;
-  const rawRows = Array.isArray(list) ? list : [];
-  const rows = rawRows.filter(
-    (s) => !/^(node(\.js)?|express(\.js)?)$/i.test(String(s.name || "").trim())
-  );
+  const rows = Array.isArray(list) ? list : [];
   try {
     await c.begin(async (tx) => {
       await tx`DELETE FROM skills`;

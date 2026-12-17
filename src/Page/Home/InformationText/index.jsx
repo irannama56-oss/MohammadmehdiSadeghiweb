@@ -83,7 +83,7 @@ export default function InformationText() {
             >
               {step >= 3 && (
                 <Typewriter
-                  text="> Front-end developer"
+                  text="> Full-stack developer"
                   speed={45}
                   cursor={true}
                 />

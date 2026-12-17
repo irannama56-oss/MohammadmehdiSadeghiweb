@@ -3,28 +3,29 @@ import { listData, saveData } from "../_data.js";
 import {
   dbConfigured,
   pgListSkills,
+  pgEnsureSkills,
   pgReplaceSkills,
 } from "../_pg.js";
-
-const isExcludedSkill = (s) =>
-  /^(node(\.js)?|express(\.js)?)$/i.test(String(s?.name || "").trim());
 
 /* Skills live in the `skills` table when Postgres is configured (survives
    cold starts), and fall back to the JSON overlay otherwise. */
 async function loadSkills() {
+  const bundled = (await listData("skills.json")) || [];
+  const defaults = Array.isArray(bundled) ? bundled : [];
   let list = [];
   if (dbConfigured()) {
+    await pgEnsureSkills(defaults).catch(() => {});
     const rows = await pgListSkills();
     if (rows) list = rows;
   }
   if (!list.length) {
-    list = (await listData("skills.json")) || [];
+    list = defaults;
   }
-  return (Array.isArray(list) ? list : []).filter((s) => !isExcludedSkill(s));
+  return Array.isArray(list) ? list : [];
 }
 
 async function persistSkills(list) {
-  const cleanList = (Array.isArray(list) ? list : []).filter((s) => !isExcludedSkill(s));
+  const cleanList = Array.isArray(list) ? list : [];
   /* file/overlay always written: it is the fallback and the local dev store */
   await saveData("skills.json", cleanList);
   if (dbConfigured()) await pgReplaceSkills(cleanList);

@@ -3,11 +3,12 @@
     "id": 8,
     "url": "https://rokadschool.ir",
     "title": "Rokad Web",
-    "description": "Rokad — a modern multi-page platform built with Next.js 14, Tailwind CSS, and Framer Motion. Features news, events, alumni, honors, blog, and fully responsive pages, now live in production.",
+    "description": "Rokad — a modern multi-page platform built with Next.js 14, Tailwind CSS, and Framer Motion, backed by a Node.js API. Features news, events, alumni, honors, blog, and fully responsive pages, now live in production.",
     "category": [
       "Next.js",
       "React",
-      "Tailwind"
+      "Tailwind",
+      "Node.js"
     ],
     "image": null,
     "githubUrl": null
@@ -30,11 +31,12 @@
     "id": 6,
     "url": "https://porskad.vercel.app",
     "title": "Porskad",
-    "description": "Porskad — a dedicated form and survey management system for educational institutes. Built with React, Tailwind CSS, and Framer Motion, featuring an interactive admin dashboard, embeddable forms, and a responsive UI.",
+    "description": "Porskad — a dedicated form and survey management system for educational institutes. Built with React, Tailwind CSS, and Framer Motion on the front end, with Node.js serverless API routes and Supabase behind it — an interactive admin dashboard, embeddable forms, and a responsive UI.",
     "category": [
       "React",
       "Tailwind",
-      "JavaScript"
+      "JavaScript",
+      "Node.js"
     ],
     "image": "/assets/previews/porskad.webp",
     "githubUrl": null
@@ -43,11 +45,12 @@
     "id": 7,
     "url": "https://college.rokadschool.ir",
     "title": "Rokad College",
-    "description": "Rokad College — a modern online learning platform built with React 18, Tailwind CSS, and Swiper. Features hero sections, course pillars, statistics, and fully responsive pages, now live in production.",
+    "description": "Rokad College — a modern online learning platform built with React 18, Tailwind CSS, and Swiper, powered by a Node.js back-end API. Features hero sections, course pillars, statistics, and fully responsive pages, now live in production.",
     "category": [
       "React",
       "Tailwind",
-      "JavaScript"
+      "JavaScript",
+      "Node.js"
     ],
     "image": null,
     "githubUrl": null
@@ -104,11 +107,12 @@
     "id": 5,
     "url": "../Projects/Web-Project/konkortimer-dist/",
     "title": "Study Timer",
-    "description": "A study tracker and exam countdown app built with Next.js, React, and Supabase. Features task management, study session tracking, and a clean modern interface.",
+    "description": "A study tracker and exam countdown app built with Next.js, React, Supabase, and the Node.js runtime. Features task management, study session tracking, and a clean modern interface.",
     "category": [
       "Next.js",
       "React",
-      "Supabase"
+      "Supabase",
+      "Node.js"
     ],
     "image": "/assets/previews/konkortimer.webp",
     "githubUrl": null
@@ -142,12 +146,13 @@
     "id": 12,
     "url": "../Projects/Web-Project/kodication/",
     "title": "Kodication",
-    "description": "Kodication — a full-stack educational animation & parenting platform built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, and Supabase. Features secure session auth, admin dashboard, video streaming, and guided exercises.",
+    "description": "Kodication — a full-stack educational animation & parenting platform built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, Node.js, Express, and Supabase. Features secure session auth, admin dashboard, video streaming, and guided exercises.",
     "category": [
       "Next.js",
       "React",
       "TypeScript",
-      "Tailwind"
+      "Tailwind",
+      "Node.js"
     ],
     "image": null,
     "githubUrl": "https://github.com/MohammadMehdiSadeghi/Kodication"
@@ -156,10 +161,12 @@
     "id": 13,
     "url": "../Projects/Web-Project/teemi/",
     "title": "Teemi",
-    "description": "Teemi — an enterprise SaaS organization & team performance platform built with React, Vite, Recharts, and Supabase. Includes attendance, task management, org chart, AI analytics, and dark/light themes.",
+    "description": "Teemi — an enterprise SaaS organization & team performance platform built with React, Vite, Recharts, Supabase, and Node.js serverless API routes. Includes attendance, task management, org chart, AI analytics, and dark/light themes.",
     "category": [
       "React",
-      "JavaScript"
+      "JavaScript",
+      "Node.js",
+      "Supabase"
     ],
     "image": null,
     "githubUrl": "https://github.com/MohammadMehdiSadeghi/Teemi"
@@ -181,11 +188,12 @@
     "id": 15,
     "url": "https://moblshoi-shahrvand.com/",
     "title": "Moblshoi Shahrvand",
-    "description": "A Persian corporate service website for specialized sofa, mattress, and carpet cleaning in Tehran and Karaj. Built with Next.js, React, and Tailwind CSS, featuring RTL layout, service showcase, and local SEO.",
+    "description": "A Persian corporate service website for specialized sofa, mattress, and carpet cleaning in Tehran and Karaj. Built with Next.js, React, Tailwind CSS, and an Express (Node.js) server, featuring RTL layout, service showcase, and local SEO.",
     "category": [
       "Next.js",
       "React",
-      "Tailwind"
+      "Tailwind",
+      "Node.js"
     ],
     "image": null,
     "githubUrl": null
@@ -194,11 +202,12 @@
     "id": 16,
     "url": "https://moblshoi-soltani.com/",
     "title": "Moblshoi Soltani",
-    "description": "A modern Persian service platform for specialized sofa and upholstery cleaning across Tehran and Karaj. Built with Next.js, React, and Tailwind CSS, featuring full RTL design, fast performance, and local SEO.",
+    "description": "A modern Persian service platform for specialized sofa and upholstery cleaning across Tehran and Karaj. Built with Next.js, React, Tailwind CSS, and an Express (Node.js) server, featuring full RTL design, fast performance, and local SEO.",
     "category": [
       "Next.js",
       "React",
-      "Tailwind"
+      "Tailwind",
+      "Node.js"
     ],
     "image": null,
     "githubUrl": null

@@ -6,14 +6,14 @@ import usePageSEO from "../../Hooks/usePageSEO";
 export default function Project() {
   usePageSEO({
     title: "Projects & Portfolio | Mohammad Mehdi Sadeghi — محمد مهدی صادقی",
-    description: "Frontend web projects, corporate websites and interactive UI demos by Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — built with React, Next.js, Tailwind CSS and JavaScript.",
+    description: "Full-stack web projects, corporate websites and interactive UI demos by Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — built with React, Next.js, Node.js, Express, Tailwind CSS and JavaScript.",
     canonical: "https://mohammad-mehdi-sadeghi.vercel.app/project",
     image: "/og-preview.png",
     schema: {
       "@context": "https://schema.org",
       "@type": "CollectionPage",
       "name": "Projects by Mohammad Mehdi Sadeghi",
-      "description": "Showcase of frontend development projects, web applications, and interactive user interfaces.",
+      "description": "Showcase of full-stack development projects, web applications, Node.js APIs, and interactive user interfaces.",
       "url": "https://mohammad-mehdi-sadeghi.vercel.app/project",
       "author": {
         "@type": "Person",

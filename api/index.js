@@ -47,11 +47,28 @@ import {
   pgListProjects,
   pgReplaceProjects,
   pgListSkills,
+  pgEnsureSkills,
   pgListBlogPosts,
 } from "./_pg.js";
 
-const isExcludedSkill = (s) =>
-  /^(node(\.js)?|express(\.js)?)$/i.test(String(s?.name || "").trim());
+/* The `projects` table can predate stack corrections made in the bundled
+   JSON (e.g. a Node.js badge added to a project). Union the bundled stack
+   tags into the DB rows by title so both stay in sync without touching the
+   stored display order or any admin-managed field. */
+function mergeBundledStacks(rows, bundled) {
+  if (!Array.isArray(rows) || !Array.isArray(bundled)) return rows;
+  const byTitle = new Map(
+    bundled.map((p) => [String(p?.title || "").trim().toLowerCase(), p])
+  );
+  return rows.map((row) => {
+    const b = byTitle.get(String(row?.title || "").trim().toLowerCase());
+    if (!b || !Array.isArray(b.category)) return row;
+    const current = Array.isArray(row.category) ? row.category : [];
+    const merged = [...current];
+    for (const tag of b.category) if (!merged.includes(tag)) merged.push(tag);
+    return merged.length === current.length ? row : { ...row, category: merged };
+  });
+}
 
 async function getProjectList(name, type) {
   const bundled = (await listData(name)) || [];
@@ -59,7 +76,7 @@ async function getProjectList(name, type) {
   if (dbConfigured()) {
     const rows = await pgListProjects(type);
     if (rows && rows.length > 0) {
-      return rows;
+      return mergeBundledStacks(rows, BUNDLED[name]);
     } else if (fileProjects.length > 0) {
       await pgReplaceProjects(type, fileProjects).catch(() => {});
       return fileProjects;
@@ -120,15 +137,18 @@ const STATIC_JSON = {
     return { projects: list };
   },
   "skills.json": async () => {
+    const bundled = (await listData("skills.json")) || [];
+    const defaults = Array.isArray(bundled) ? bundled : [];
     let list = [];
     if (dbConfigured()) {
+      await pgEnsureSkills(defaults).catch(() => {});
       const rows = await pgListSkills();
       if (rows) list = rows;
     }
     if (!list.length) {
-      list = (await listData("skills.json")) || [];
+      list = defaults;
     }
-    return (Array.isArray(list) ? list : []).filter((s) => !isExcludedSkill(s));
+    return Array.isArray(list) ? list : [];
   },
   "music-analysis.json": () => listData("music-analysis.json"),
   "blog.json": async () => {

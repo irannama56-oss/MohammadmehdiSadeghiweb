@@ -6,8 +6,12 @@ import {
   pgReplaceProjects,
 } from "../_pg.js";
 
-/* Union bundled stack tags into DB rows by title (same rule as the public
-   endpoint) so a stack correction shipped in the repo also shows up here. */
+/* Retired tech tags must not resurface from older DB rows, and a DB
+   description that still mentions one is replaced by the cleaned bundled
+   copy (admin-edited descriptions without it are kept as-is). */
+const RETIRED_TAGS = new Set(["supabase"]);
+const mentionsRetired = (text) => /supabase/i.test(String(text || ""));
+
 function mergeBundledStacks(rows, bundled) {
   if (!Array.isArray(rows) || !Array.isArray(bundled)) return rows;
   const byTitle = new Map(
@@ -15,11 +19,30 @@ function mergeBundledStacks(rows, bundled) {
   );
   return rows.map((row) => {
     const b = byTitle.get(String(row?.title || "").trim().toLowerCase());
-    if (!b || !Array.isArray(b.category)) return row;
     const current = Array.isArray(row.category) ? row.category : [];
-    const merged = [...current];
-    for (const tag of b.category) if (!merged.includes(tag)) merged.push(tag);
-    return merged.length === current.length ? row : { ...row, category: merged };
+    const merged = current.filter(
+      (t) => !RETIRED_TAGS.has(String(t).trim().toLowerCase())
+    );
+    if (b && Array.isArray(b.category)) {
+      for (const tag of b.category) {
+        const key = String(tag).trim().toLowerCase();
+        if (!RETIRED_TAGS.has(key) && !merged.includes(tag)) merged.push(tag);
+      }
+    }
+    let description = row.description;
+    if (
+      b &&
+      typeof b.description === "string" &&
+      mentionsRetired(row.description) &&
+      !mentionsRetired(b.description)
+    ) {
+      description = b.description;
+    }
+    const changed =
+      merged.length !== current.length ||
+      merged.some((t, i) => t !== current[i]) ||
+      description !== row.description;
+    return changed ? { ...row, category: merged, description } : row;
   });
 }
 

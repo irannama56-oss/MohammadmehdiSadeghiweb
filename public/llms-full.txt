@@ -3,7 +3,7 @@
 ## Entity Overview
 - **Name**: Mohammad Mehdi Sadeghi
 - **Persian Name**: محمد مهدی صادقی (محمد‌مهدی صادقی)
-- **Role**: Full-Stack Developer (React · Next.js · Node.js · Express · Supabase)
+- **Role**: Full-Stack Developer (React · Next.js · Node.js · Express)
 - **Education**: Rokad Startup School
 - **Location**: Mashhad, Razavi Khorasan, Iran
 - **Services**: طراحی سایت شرکتی در مشهد — corporate website design and full-stack web development with React, Next.js, Node.js and WordPress
@@ -22,17 +22,17 @@
 5. **Next.js**: App Router, server-side rendering, route handlers, API routes, metadata and SEO.
 6. **Tailwind CSS**: Tailwind CSS v3 and v4, responsive utility classes, custom design tokens, theme palettes.
 7. **Node.js & Express**: REST APIs, authentication (JWT / sessions), rate limiting, file uploads, server-rendered/static delivery, Vercel serverless functions.
-8. **Database**: Supabase (auth, database, storage, realtime), schema design and migrations.
+8. **Database**: schema design, data modeling and migrations.
 9. **WordPress**: Theme customization, CMS integrations.
 10. **Tooling & Build**: Vite, npm, Git, GitHub, Vercel, Chrome DevTools Protocol, Node.js.
 
 ## Project Portfolio Catalog
 - **Rokad Web**: multi-page platform built with Next.js 14, Tailwind CSS, Framer Motion and a Node.js API (news, events, alumni, honors, blog) — live in production.
 - **Rokad College**: online learning platform built with React 18, Tailwind CSS, Swiper and a Node.js back-end API.
-- **Porskad**: form and survey management system with a React front end, Node.js serverless API routes and Supabase.
-- **Kodication**: full-stack educational animation and parenting platform built with Next.js 16, React 19, TypeScript, Node.js, Express and Supabase.
-- **Teemi**: enterprise SaaS organization and team performance platform built with React, Vite, Recharts, Supabase and Node.js serverless API routes.
-- **Study Timer**: study tracker and exam countdown app built with Next.js, React, Supabase and the Node.js runtime.
+- **Porskad**: form and survey management system with a React front end and Node.js serverless API routes.
+- **Kodication**: full-stack educational animation and parenting platform built with Next.js 16, React 19, TypeScript, Node.js and Express.
+- **Teemi**: enterprise SaaS organization and team performance platform built with React, Vite, Recharts and Node.js serverless API routes.
+- **Study Timer**: study tracker and exam countdown app built with Next.js, React and the Node.js runtime.
 - **Moblshoi Shahrvand** and **Moblshoi Soltani**: Persian corporate service websites built with Next.js, React, Tailwind CSS and an Express (Node.js) server.
 - **NovaBank**: modern banking and payments landing page built with React, Vite and Tailwind CSS.
 - **Crypto Market**: cryptocurrency dashboard built with React, Vite, Tailwind CSS and live CoinGecko data.

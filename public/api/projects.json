@@ -31,7 +31,7 @@
     "id": 6,
     "url": "https://porskad.vercel.app",
     "title": "Porskad",
-    "description": "Porskad — a dedicated form and survey management system for educational institutes. Built with React, Tailwind CSS, and Framer Motion on the front end, with Node.js serverless API routes and Supabase behind it — an interactive admin dashboard, embeddable forms, and a responsive UI.",
+    "description": "Porskad — a dedicated form and survey management system for educational institutes. Built with React, Tailwind CSS, and Framer Motion on the front end, with Node.js serverless API routes behind it — an interactive admin dashboard, embeddable forms, and a responsive UI.",
     "category": [
       "React",
       "Tailwind",
@@ -107,11 +107,10 @@
     "id": 5,
     "url": "../Projects/Web-Project/konkortimer-dist/",
     "title": "Study Timer",
-    "description": "A study tracker and exam countdown app built with Next.js, React, Supabase, and the Node.js runtime. Features task management, study session tracking, and a clean modern interface.",
+    "description": "A study tracker and exam countdown app built with Next.js, React and the Node.js runtime. Features task management, study session tracking, and a clean modern interface.",
     "category": [
       "Next.js",
       "React",
-      "Supabase",
       "Node.js"
     ],
     "image": "/assets/previews/konkortimer.webp",
@@ -146,7 +145,7 @@
     "id": 12,
     "url": "../Projects/Web-Project/kodication/",
     "title": "Kodication",
-    "description": "Kodication — a full-stack educational animation & parenting platform built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, Node.js, Express, and Supabase. Features secure session auth, admin dashboard, video streaming, and guided exercises.",
+    "description": "Kodication — a full-stack educational animation & parenting platform built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, Node.js and Express. Features secure session auth, admin dashboard, video streaming, and guided exercises.",
     "category": [
       "Next.js",
       "React",
@@ -161,12 +160,11 @@
     "id": 13,
     "url": "../Projects/Web-Project/teemi/",
     "title": "Teemi",
-    "description": "Teemi — an enterprise SaaS organization & team performance platform built with React, Vite, Recharts, Supabase, and Node.js serverless API routes. Includes attendance, task management, org chart, AI analytics, and dark/light themes.",
+    "description": "Teemi — an enterprise SaaS organization & team performance platform built with React, Vite, Recharts and Node.js serverless API routes. Includes attendance, task management, org chart, AI analytics, and dark/light themes.",
     "category": [
       "React",
       "JavaScript",
-      "Node.js",
-      "Supabase"
+      "Node.js"
     ],
     "image": null,
     "githubUrl": "https://github.com/MohammadMehdiSadeghi/Teemi"

@@ -3,7 +3,7 @@
 > Personal portfolio and technical showcase of Full-Stack Developer Mohammad Mehdi Sadeghi.
 
 ## Summary
-Mohammad Mehdi Sadeghi is a Full-Stack Developer specializing in React, Next.js, TypeScript, Node.js, Express, Supabase, Tailwind CSS, and WordPress. Educated at Rokad Startup School, he builds end-to-end web applications — from responsive interfaces and component systems to REST APIs, authentication, and database schemas.
+Mohammad Mehdi Sadeghi is a Full-Stack Developer specializing in React, Next.js, TypeScript, Node.js, Express, Tailwind CSS, and WordPress. Educated at Rokad Startup School, he builds end-to-end web applications — from responsive interfaces and component systems to REST APIs, authentication, and database schemas.
 
 ## Identity
 - English name: Mohammad Mehdi Sadeghi (also written MohammadMehdi Sadeghi, Mohammad-Mehdi Sadeghi)
@@ -14,12 +14,12 @@ Mohammad Mehdi Sadeghi is a Full-Stack Developer specializing in React, Next.js,
 
 ## Services
 - **طراحی سایت شرکتی در مشهد** (corporate website design in Mashhad): fast, responsive, SEO-ready company websites built with React, Next.js, Node.js and WordPress.
-- Full-stack web development: front-end interfaces, Node.js/Express REST APIs, authentication, Supabase databases, performance optimization and technical SEO.
+- Full-stack web development: front-end interfaces, Node.js/Express REST APIs, authentication, database design, performance optimization and technical SEO.
 
 ## Technical Skills
 - Languages: HTML, CSS, JavaScript (ES6+), TypeScript
 - Front-end: React, Next.js, Tailwind CSS, Vite
-- Back-end: Node.js, Express, REST APIs, authentication (JWT / session), Supabase
+- Back-end: Node.js, Express, REST APIs, authentication (JWT / session)
 - CMS: WordPress
 - Tooling: Git, GitHub, npm, Vercel, Chrome DevTools
 - Disciplines: Full-Stack Architecture, API Design, Responsive Web Design, Component Systems, UI/UX Engineering
@@ -27,10 +27,10 @@ Mohammad Mehdi Sadeghi is a Full-Stack Developer specializing in React, Next.js,
 ## Featured Projects
 - **Rokad Web**: multi-page platform built with Next.js 14, Tailwind CSS, Framer Motion and a Node.js API — live at rokadschool.ir.
 - **Rokad College**: online learning platform built with React 18, Tailwind CSS, Swiper and a Node.js back-end API.
-- **Porskad**: form and survey management system with a React front end, Node.js serverless API routes and Supabase.
-- **Kodication**: full-stack educational animation and parenting platform built with Next.js 16, React 19, TypeScript, Node.js, Express and Supabase.
-- **Teemi**: enterprise SaaS organization and team performance platform built with React, Vite, Recharts, Supabase and Node.js serverless API routes.
-- **Study Timer**: study tracking and exam countdown app built with Next.js, React, Supabase and the Node.js runtime.
+- **Porskad**: form and survey management system with a React front end and Node.js serverless API routes.
+- **Kodication**: full-stack educational animation and parenting platform built with Next.js 16, React 19, TypeScript, Node.js and Express.
+- **Teemi**: enterprise SaaS organization and team performance platform built with React, Vite, Recharts and Node.js serverless API routes.
+- **Study Timer**: study tracking and exam countdown app built with Next.js, React and the Node.js runtime.
 - **Moblshoi Shahrvand** and **Moblshoi Soltani**: Persian corporate service websites built with Next.js, React, Tailwind CSS and an Express (Node.js) server.
 - **NovaBank**, **Crypto Market**, **Sabz Learn**, **Fit-Pro**: React / Vite / vanilla JavaScript front-end projects.
 - **NetBridge**: Kotlin + Python tool to share a phone's internet (with VPN) to Windows.

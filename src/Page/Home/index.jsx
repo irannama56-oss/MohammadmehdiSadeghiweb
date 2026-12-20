@@ -8,7 +8,7 @@ export default function Home() {
   usePageSEO({
     title: "Mohammad Mehdi Sadeghi | محمد مهدی صادقی — Full-Stack Developer",
     description:
-      "Full-stack developer in Mashhad building fast, SEO-ready web apps and corporate websites with React, Next.js, Node.js, Express and PostgreSQL — portfolio of Mohammad Mehdi Sadeghi (محمد مهدی صادقی).",
+      "Full-stack developer in Mashhad building fast, SEO-ready web apps and corporate websites with React, Next.js, Node.js, Express and Supabase — portfolio of Mohammad Mehdi Sadeghi (محمد مهدی صادقی).",
     canonical: "https://mohammad-mehdi-sadeghi.vercel.app/",
     image: "/og-preview.png",
   });

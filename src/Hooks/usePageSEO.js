@@ -8,7 +8,7 @@ const SITE_ORIGIN = "https://mohammad-mehdi-sadeghi.vercel.app";
  */
 export default function usePageSEO({
   title = "Mohammad Mehdi Sadeghi | محمد مهدی صادقی — Full-Stack Developer",
-  description = "Full-stack developer in Mashhad building fast, SEO-ready web apps and corporate websites with React, Next.js, Node.js, Express and PostgreSQL — portfolio of Mohammad Mehdi Sadeghi.",
+  description = "Full-stack developer in Mashhad building fast, SEO-ready web apps and corporate websites with React, Next.js, Node.js, Express and Supabase — portfolio of Mohammad Mehdi Sadeghi.",
   canonical,
   image = "/og-preview.png",
   type = "website",
@@ -43,7 +43,7 @@ export default function usePageSEO({
     setMetaTag(
       "name",
       "keywords",
-      "محمد مهدی صادقی, محمد‌مهدی صادقی, محمد مهدی صادقی مشهد, Mohammad Mehdi Sadeghi, MohammadMehdiSadeghi, Mohammad-Mehdi Sadeghi, طراحی سایت شرکتی در مشهد, طراحی سایت در مشهد, طراح سایت مشهد, Full-Stack Developer, Full Stack Developer, Node.js Developer, Backend Developer, React Developer, Next.js Developer, Web Developer, Node.js, Express, PostgreSQL, REST API, TypeScript, JavaScript, Tailwind CSS, WordPress, Rokad Startup School, Full-Stack Portfolio, UI Engineer"
+      "محمد مهدی صادقی, محمد‌مهدی صادقی, محمد مهدی صادقی مشهد, Mohammad Mehdi Sadeghi, MohammadMehdiSadeghi, Mohammad-Mehdi Sadeghi, طراحی سایت شرکتی در مشهد, طراحی سایت در مشهد, طراح سایت مشهد, Full-Stack Developer, Full Stack Developer, Node.js Developer, Backend Developer, React Developer, Next.js Developer, Web Developer, Node.js, Express, Supabase, REST API, TypeScript, JavaScript, Tailwind CSS, WordPress, Rokad Startup School, Full-Stack Portfolio, UI Engineer"
     );
     setMetaTag("name", "author", "Mohammad Mehdi Sadeghi");
     setMetaTag(

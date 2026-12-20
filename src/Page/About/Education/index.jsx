@@ -36,7 +36,7 @@ const timeline = [
     id: "04",
     type: "course",
     title: "Back-End Development",
-    field: "Node.js · Express · REST APIs · PostgreSQL",
+    field: "Node.js · Express · REST APIs · Supabase",
     status: "In Progress",
     grade: null,
     color: purple,

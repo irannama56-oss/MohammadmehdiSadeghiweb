@@ -7,7 +7,7 @@ export default function About() {
   usePageSEO({
     title: "About Mohammad Mehdi Sadeghi | محمد مهدی صادقی — Full-Stack Developer",
     description:
-      "About Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — full-stack developer and corporate website designer in Mashhad, working with React, Next.js, TypeScript, Node.js, Express, PostgreSQL and WordPress.",
+      "About Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — full-stack developer and corporate website designer in Mashhad, working with React, Next.js, TypeScript, Node.js, Express, Supabase and WordPress.",
     canonical: "https://mohammad-mehdi-sadeghi.vercel.app/about",
     image: "/og-preview.png",
     schema: [
@@ -46,7 +46,7 @@ export default function About() {
             "WordPress",
             "Node.js",
             "Express",
-            "PostgreSQL",
+            "Supabase",
             "REST APIs",
             "Full-Stack Development",
             "Corporate Website Design",

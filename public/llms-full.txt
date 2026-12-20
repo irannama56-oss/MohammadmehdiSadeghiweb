@@ -3,7 +3,7 @@
 ## Entity Overview
 - **Name**: Mohammad Mehdi Sadeghi
 - **Persian Name**: محمد مهدی صادقی (محمد‌مهدی صادقی)
-- **Role**: Full-Stack Developer (React · Next.js · Node.js · Express · PostgreSQL)
+- **Role**: Full-Stack Developer (React · Next.js · Node.js · Express · Supabase)
 - **Education**: Rokad Startup School
 - **Location**: Mashhad, Razavi Khorasan, Iran
 - **Services**: طراحی سایت شرکتی در مشهد — corporate website design and full-stack web development with React, Next.js, Node.js and WordPress
@@ -22,7 +22,7 @@
 5. **Next.js**: App Router, server-side rendering, route handlers, API routes, metadata and SEO.
 6. **Tailwind CSS**: Tailwind CSS v3 and v4, responsive utility classes, custom design tokens, theme palettes.
 7. **Node.js & Express**: REST APIs, authentication (JWT / sessions), rate limiting, file uploads, server-rendered/static delivery, Vercel serverless functions.
-8. **Databases**: PostgreSQL, Supabase (auth, storage, realtime), schema design and migrations.
+8. **Database**: Supabase (auth, database, storage, realtime), schema design and migrations.
 9. **WordPress**: Theme customization, CMS integrations.
 10. **Tooling & Build**: Vite, npm, Git, GitHub, Vercel, Chrome DevTools Protocol, Node.js.
 

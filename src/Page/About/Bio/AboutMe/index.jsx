@@ -5,7 +5,7 @@ const lines = [
   "* About me",
   "* I'm a Full-stack developer building modern, responsive web applications",
   "* from front-end to back-end — React, Next.js, TypeScript, Node.js,",
-  "* Express and PostgreSQL.",
+  "* Express and Supabase.",
   "*",
   "* I have worked on educational platforms, startup projects and business",
   "* websites, focusing on clean design, user experience and performance optimization.",
@@ -48,7 +48,7 @@ export default function AboutMe() {
           محمد مهدی صادقی، توسعه‌دهنده فول‌استک (فرانت‌اند و بک‌اند) و طراح سایت در مشهد است.
           طراحی سایت شرکتی در مشهد با تمرکز بر سرعت بارگذاری، سئوی فنی و رابط
           کاربری فارسی انجام می‌شود — با React، Next.js، TypeScript، Node.js،
-          Express، PostgreSQL و وردپرس. اگر به دنبال
+          Express، Supabase و وردپرس. اگر به دنبال
           یک سایت شرکتی سریع، ریسپانسیو و آماده‌ی گوگل در مشهد هستید، از صفحه‌ی
           تماس پیام بدهید.
         </p>

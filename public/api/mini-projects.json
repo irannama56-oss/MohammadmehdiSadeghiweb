@@ -94,5 +94,18 @@
     ],
     "image": null,
     "githubUrl": null
+  },
+  {
+    "id": 9,
+    "url": "../Projects/Mini-Project/Study-Timer/",
+    "title": "Study Timer",
+    "description": "A study tracker and exam countdown app built with Next.js, React and the Node.js runtime. Features task management, study session tracking, and a clean modern interface.",
+    "category": [
+      "Next.js",
+      "React",
+      "Node.js"
+    ],
+    "image": null,
+    "githubUrl": null
   }
 ]

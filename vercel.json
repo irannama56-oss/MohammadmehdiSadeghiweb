@@ -18,7 +18,7 @@
   "rewrites": [
     {
       "source": "/fonts/:path*",
-      "destination": "/Projects/Web-Project/konkortimer-dist/fonts/:path*"
+      "destination": "/Projects/Mini-Project/Study-Timer/fonts/:path*"
     },
     {
       "source": "/api",

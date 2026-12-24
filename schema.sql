@@ -403,7 +403,7 @@ UPDATE skills SET icon_url = '/assets/Images/typescript.webp' WHERE LOWER(name) 
 UPDATE skills SET icon_url = '/assets/Images/wordpress_174881.webp' WHERE LOWER(name) = 'wordpress' OR icon_url ILIKE '%wordpress%';
 DELETE FROM skills a USING skills b WHERE a.id > b.id AND LOWER(TRIM(a.name)) = LOWER(TRIM(b.name));
 
--- 11e. Web Projects (All 15 Web Projects)
+-- 11e. Web Projects (All 14 Web Projects)
 INSERT INTO projects (title, description, category, image_url, project_type, url, display_order, clone)
 SELECT v.title, v.description, v.category, v.image_url, v.project_type, v.url, v.display_order, v.clone
 FROM (VALUES
@@ -415,7 +415,6 @@ FROM (VALUES
     ('NovaBank', 'A modern banking and payments landing page built with React, Vite, and Tailwind CSS. Features a hero with layered card artwork, feature grid, billing and business sections, client logos, testimonials, and a fully responsive layout.', '["React","Tailwind"]'::jsonb, '', 'web', '../Projects/Web-Project/novabank', 6, FALSE),
     ('Ubisoft', 'A responsive clone of the Ubisoft website built with HTML, CSS, and JavaScript, featuring a modern UI, interactive sections, and smooth user experience.', '["HTML","CSS","JavaScript"]'::jsonb, '/assets/previews/Ubisoft.webp', 'web', '../Projects/Web-Project/Ubisoft/index.html', 7, TRUE),
     ('Khodrochini 110', 'A Persian WordPress site for a specialised Chinese-car repair workshop in Tehran. Custom theme with service pages, workshop gallery, FAQ, blog, and local SEO structure, all fully right-to-left.', '[]'::jsonb, '', 'web', 'https://khodrochini110.com/', 8, FALSE),
-    ('Study Timer', 'A study tracker and exam countdown app built with Next.js, React and the Node.js runtime. Features task management, study session tracking, and a clean modern interface.', '["Next.js","React","Node.js"]'::jsonb, '/assets/previews/konkortimer.webp', 'web', '../Projects/Web-Project/konkortimer-dist/', 9, FALSE),
     ('Sabz Learn', 'A modern online learning platform inspired by Sabz Learn, built with React and Tailwind CSS, featuring course browsing, reusable components, responsive design, and a clean user experience.', '["React","Tailwind"]'::jsonb, '/assets/previews/Sabz-Learn.webp', 'web', '../Projects/Web-Project/Sabz-Learn', 10, TRUE),
     ('Kodication', 'Kodication — a full-stack educational animation & parenting platform built with Next.js 16, React 19, TypeScript, Tailwind CSS v4, Node.js and Express. Features secure session auth, admin dashboard, video streaming, and guided exercises.', '["Next.js","React","TypeScript","Tailwind"]'::jsonb, '', 'web', '../Projects/Web-Project/kodication/', 12, FALSE),
     ('Teemi', 'Teemi — an enterprise SaaS organization & team performance platform built with React, Vite, Recharts and Node.js serverless API routes. Includes attendance, task management, org chart, AI analytics, and dark/light themes.', '["React","JavaScript"]'::jsonb, '', 'web', '../Projects/Web-Project/teemi/', 13, FALSE),
@@ -428,7 +427,7 @@ WHERE NOT EXISTS (
     WHERE p.project_type = v.project_type AND p.title = v.title
 );
 
--- 11f. Mini Projects (All 8 Mini Projects)
+-- 11f. Mini Projects (All 9 Mini Projects)
 INSERT INTO projects (slug, title, description, category, image_url, project_type, url, display_order)
 SELECT v.slug, v.title, v.description, v.category, v.image_url, v.project_type, v.url, v.display_order
 FROM (VALUES
@@ -439,7 +438,8 @@ FROM (VALUES
     ('netbridge', 'NetBridge', 'Share your phone internet to PC with the phone''s VPN applied to the shared connection — free, open source, and under your control. Features Hotspot and USB tethering modes.', '[]'::jsonb, '', 'mini', 'https://github.com/MohammadMehdiSadeghi/NetBridge', 5),
     ('cachecleaner', 'CacheCleaner', 'A Windows cache cleaner desktop GUI app. Scans ~490 cache locations across applications, reports sizes, and safely deletes contents while preserving crucial profiles and keys.', '[]'::jsonb, '', 'mini', 'https://github.com/MohammadMehdiSadeghi/CacheCleaner', 6),
     ('work-buddy-rtl', 'WorkBuddy RTL', 'A Persian font and right-to-left layer for the WorkBuddy desktop app. Injects Vazir typography, automatic per-message direction, and RTL composer alignment at runtime, while the app''s own files stay byte-for-byte untouched. Works on Windows, macOS and Linux.', '[]'::jsonb, '', 'mini', 'https://github.com/MohammadMehdiSadeghi/work-buddy-rtl', 7),
-    ('todo-app', 'Todo App', 'A task management application built with React and Tailwind CSS, allowing users to create, organize, edit, and track daily tasks through a clean and responsive interface.', '["React","Tailwind"]'::jsonb, '/assets/previews/Todo-App.webp', 'mini', '../Projects/Mini-Project/Todo-App/index.html', 8)
+    ('todo-app', 'Todo App', 'A task management application built with React and Tailwind CSS, allowing users to create, organize, edit, and track daily tasks through a clean and responsive interface.', '["React","Tailwind"]'::jsonb, '/assets/previews/Todo-App.webp', 'mini', '../Projects/Mini-Project/Todo-App/index.html', 8),
+    ('study-timer', 'Study Timer', 'A study tracker and exam countdown app built with Next.js, React and the Node.js runtime. Features task management, study session tracking, and a clean modern interface.', '["Next.js","React","Node.js"]'::jsonb, '/assets/previews/konkortimer.webp', 'mini', '../Projects/Mini-Project/Study-Timer/', 9)
 ) AS v(slug, title, description, category, image_url, project_type, url, display_order)
 WHERE NOT EXISTS (SELECT 1 FROM projects p WHERE p.slug = v.slug);
 

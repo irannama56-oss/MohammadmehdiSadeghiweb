@@ -13,6 +13,14 @@ export default function ContactBox() {
   const telegramHandle = site?.telegramHandle != null && site.telegramHandle !== ""
     ? `@${site.telegramHandle.replace(/^@/, "")}`
     : (site?.telegramHandle === "" ? "" : "@Mohammad_sadeghi34");
+  const github = site?.github != null ? site.github : "https://github.com/MohammadMehdiSadeghi";
+  const githubHandle = site?.githubHandle != null && site.githubHandle !== ""
+    ? `@${site.githubHandle.replace(/^@/, "")}`
+    : (site?.githubHandle === "" ? "" : "@MohammadMehdiSadeghi");
+  const linkedin = site?.linkedin != null ? site.linkedin : "https://www.linkedin.com/in/mohammad-mehdi-sadeghi";
+  const linkedinHandle = site?.linkedinHandle != null && site.linkedinHandle !== ""
+    ? `in/${site.linkedinHandle.replace(/^@/, "")}`
+    : (site?.linkedinHandle === "" ? "" : "in/mohammad-mehdi-sadeghi");
   const instagram = site?.instagram != null ? site.instagram : "https://www.instagram.com/Mohammad_sadeghi3447";
   const instagramHandle = site?.instagramHandle != null && site.instagramHandle !== ""
     ? `@${site.instagramHandle.replace(/^@/, "")}`
@@ -80,7 +88,7 @@ export default function ContactBox() {
             </li>
           )}
           {Boolean(instagram) && (
-            <li className="border-b md:border-b-0">
+            <li>
               <a
                 className="w-full flex items-center gap-2.5 sm:gap-3 px-4 sm:px-6 md:px-5 lg:px-8 py-2.5 text-[12px] sm:text-[14px] hover:text-white hover:bg-[#7888a01a] transition-all duration-150 cursor-pointer min-w-0"
                 href={instagram}
@@ -93,6 +101,40 @@ export default function ContactBox() {
                   alt=""
                 />
                 <span className="truncate">{instagramHandle || instagram}</span>
+              </a>
+            </li>
+          )}
+          {Boolean(github) && (
+            <li>
+              <a
+                className="w-full flex items-center gap-2.5 sm:gap-3 px-4 sm:px-6 md:px-5 lg:px-8 py-2.5 text-[12px] sm:text-[14px] hover:text-white hover:bg-[#7888a01a] transition-all duration-150 cursor-pointer min-w-0"
+                href={github}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img loading="lazy" decoding="async"
+                  className="w-5 shrink-0"
+                  src="/assets/Images/MdiGithub.webp"
+                  alt=""
+                />
+                <span className="truncate">{githubHandle || github}</span>
+              </a>
+            </li>
+          )}
+          {Boolean(linkedin) && (
+            <li className="border-b md:border-b-0">
+              <a
+                className="w-full flex items-center gap-2.5 sm:gap-3 px-4 sm:px-6 md:px-5 lg:px-8 py-2.5 text-[12px] sm:text-[14px] hover:text-white hover:bg-[#7888a01a] transition-all duration-150 cursor-pointer min-w-0"
+                href={linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <img loading="lazy" decoding="async"
+                  className="w-5 shrink-0"
+                  src="/assets/Images/RiLinkedinFill.webp"
+                  alt=""
+                />
+                <span className="truncate">{linkedinHandle || linkedin}</span>
               </a>
             </li>
           )}

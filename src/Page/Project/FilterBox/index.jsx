@@ -4,30 +4,88 @@ import ProjectSection from "../ProjectSection";
 import useClickTrack from "../../../Hooks/useClickTrack";
 
 const categories = [
-  { name: "All Web Project", img: null },
-  {
-    name: "React",
-    img: "/assets/Images/reavt filter (5).webp",
-  },
-  {
-    name: "Next.js",
-    img: "/assets/Images/nextjs.webp",
-  },
-  {
-    name: "Node.js",
-    img: "/assets/Images/nodejs.webp",
-  },
-  {
-    name: "JavaScript",
-    img: "/assets/Images/js filter (2).webp",
-  },
-  {
-    name: "Tailwind",
-    img: "/assets/Images/tailwind filter (1).webp",
-  },
-  { name: "HTML", img: "/assets/Images/html filter (3).webp" },
-  { name: "CSS", img: "/assets/Images/css filter (4).webp" },
+  { name: "All Web Project" },
+  { name: "React" },
+  { name: "Next.js" },
+  { name: "Node.js" },
+  { name: "JavaScript" },
+  { name: "Tailwind" },
+  { name: "HTML" },
+  { name: "CSS" },
 ];
+
+/* All filter icons share one style: thin outline strokes in currentColor
+   (the React atom is the reference), so they tint with the row text color. */
+function TechIcon({ name, className }) {
+  const common = {
+    viewBox: "0 0 24 24",
+    fill: "none",
+    stroke: "currentColor",
+    strokeWidth: 1.5,
+    strokeLinecap: "round",
+    strokeLinejoin: "round",
+    className,
+    "aria-hidden": true,
+  };
+  switch (name) {
+    case "React":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none" />
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" />
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(60 12 12)" />
+          <ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(120 12 12)" />
+        </svg>
+      );
+    case "Next.js":
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="12" r="9" />
+          <path d="M8.5 16.5v-9l7 6.5v-6.5" />
+        </svg>
+      );
+    case "Node.js":
+      return (
+        <svg {...common}>
+          <path d="M12 2.8l7.9 4.6v9.2L12 21.2l-7.9-4.6V7.4L12 2.8z" />
+          <text x="12" y="15.6" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="currentColor" stroke="none" fontFamily="monospace">JS</text>
+        </svg>
+      );
+    case "JavaScript":
+      return (
+        <svg {...common}>
+          <text x="12" y="16.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor" stroke="none" fontFamily="monospace">JS</text>
+        </svg>
+      );
+    case "Tailwind":
+      return (
+        <svg {...common} strokeWidth={1.8}>
+          <path d="M2.5 9.5c2.5-3.2 5-3.2 7.5 0s5 3.2 7.5 0c1.2-1.5 2.5-2.2 4-2.2" />
+          <path d="M2.5 15.5c2.5-3.2 5-3.2 7.5 0s5 3.2 7.5 0c1.2-1.5 2.5-2.2 4-2.2" opacity="0.55" />
+        </svg>
+      );
+    case "HTML":
+      return (
+        <svg {...common}>
+          <path d="M12 2.8l7.6 2.1v6.1c0 4.9-3.3 8.3-7.6 10.2-4.3-1.9-7.6-5.3-7.6-10.2V4.9L12 2.8z" />
+          <text x="12" y="16" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="currentColor" stroke="none" fontFamily="monospace">5</text>
+        </svg>
+      );
+    case "CSS":
+      return (
+        <svg {...common}>
+          <path d="M12 2.8l7.6 2.1v6.1c0 4.9-3.3 8.3-7.6 10.2-4.3-1.9-7.6-5.3-7.6-10.2V4.9L12 2.8z" />
+          <text x="12" y="16" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="currentColor" stroke="none" fontFamily="monospace">3</text>
+        </svg>
+      );
+    default:
+      return (
+        <svg {...common}>
+          <path d="M3 6.5a1.5 1.5 0 0 1 1.5-1.5H9l2 2.5h8.5A1.5 1.5 0 0 1 21 9v8.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5v-11z" />
+        </svg>
+      );
+  }
+}
 
 const miniCategory = { name: "All Mini Project", img: null };
 
@@ -119,13 +177,7 @@ export default function FilterBox({
                 >
                   {isActive && <CheckMark />}
                 </span>
-                {cat.img && (
-                  <img loading="lazy" decoding="async"
-                    src={cat.img}
-                    className="w-5 h-5 object-contain"
-                    alt={cat.name}
-                  />
-                )}
+                <TechIcon name={cat.name} className="w-5 h-5 shrink-0" />
                 <span className="text-[12px]">{cat.name}</span>
               </li>
             );
@@ -211,13 +263,7 @@ export default function FilterBox({
                 >
                   {isActive && <CheckMark />}
                 </span>
-                {cat.img && (
-                  <img loading="lazy" decoding="async"
-                    src={cat.img}
-                    className="w-5 h-5 lg:w-6 lg:h-6 object-contain"
-                    alt={cat.name}
-                  />
-                )}
+                <TechIcon name={cat.name} className="w-5 h-5 lg:w-6 lg:h-6 shrink-0" />
                 <span className="text-[13px]">{cat.name}</span>
               </li>
             );

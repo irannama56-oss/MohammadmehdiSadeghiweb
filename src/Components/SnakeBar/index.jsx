@@ -5,7 +5,16 @@ export default function SnakeBar() {
 
   useEffect(() => {
     const canvas = canvasRef.current;
+    if (!canvas || typeof canvas.getContext !== "function") return;
+    if (
+      typeof window !== "undefined" &&
+      (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ||
+        !window.matchMedia?.("(min-width: 1024px)").matches)
+    ) {
+      return;
+    }
     const ctx = canvas.getContext("2d");
+    if (!ctx) return;
     const height =
       canvas.parentElement?.clientHeight || window.innerHeight - 116;
     canvas.height = height;

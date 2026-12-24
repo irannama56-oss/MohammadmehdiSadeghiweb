@@ -7,6 +7,15 @@ const turquoise = "#00D5BE";
 const timeline = [
   {
     id: "01",
+    type: "work",
+    title: "Rokad Studio",
+    field: "Full-Stack Developer",
+    status: "Present",
+    grade: "Apr 2026 – Present",
+    color: turquoise,
+  },
+  {
+    id: "02",
     type: "school",
     title: "Rokad Startup School",
     field: "Web Design & Development",
@@ -15,7 +24,7 @@ const timeline = [
     color: purple,
   },
   {
-    id: "02",
+    id: "03",
     type: "course",
     title: "ICDL Certificate",
     field: "Computer Skills",
@@ -24,7 +33,7 @@ const timeline = [
     color: turquoise,
   },
   {
-    id: "03",
+    id: "04",
     type: "course",
     title: "Front-End Development",
     field: "HTML · CSS · JavaScript · React",
@@ -33,7 +42,7 @@ const timeline = [
     color: turquoise,
   },
   {
-    id: "04",
+    id: "05",
     type: "course",
     title: "Back-End Development",
     field: "Node.js · Express · REST APIs",

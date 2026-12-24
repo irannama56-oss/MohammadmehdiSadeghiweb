@@ -84,7 +84,7 @@ export default function SubjectBox({
           <li className={`${contactsOpen ? "flex" : "hidden"} md:flex`}>
             <a
               className="w-full flex items-center gap-2.5 sm:gap-3 px-4 sm:px-6 md:px-5 lg:px-8 py-2.5 text-[12px] sm:text-[14px] hover:text-white hover:bg-[#7888a01a] transition-all duration-150 cursor-pointer min-w-0"
-              href="mailto:mohammad12345sadeghi@gmail.com"
+              href="mailto:mohammad.m.sadeghi09@gmail.com"
               onClick={() => trackClick({ targetType: "button", targetId: "contact-email", targetLabel: "Email Contact" })}
             >
               <img loading="lazy" decoding="async"
@@ -92,7 +92,7 @@ export default function SubjectBox({
                 src="/assets/Images/icon message.svg"
                 alt=""
               />
-              <span className="truncate">mohammad12345sadeghi@gmail.com</span>
+              <span className="truncate">mohammad.m.sadeghi09@gmail.com</span>
             </a>
           </li>
           <li className={`${contactsOpen ? "flex" : "hidden"} md:flex`}>
@@ -125,7 +125,7 @@ export default function SubjectBox({
               <span className="truncate">@Mohammad_sadeghi34</span>
             </a>
           </li>
-          <li className={`border-b md:border-b-0 ${contactsOpen ? "flex" : "hidden"} md:flex`}>
+          <li className={`${contactsOpen ? "flex" : "hidden"} md:flex`}>
             <a
               className="w-full flex items-center gap-2.5 sm:gap-3 px-4 sm:px-6 md:px-5 lg:px-8 py-2.5 text-[12px] sm:text-[14px] hover:text-white hover:bg-[#7888a01a] transition-all duration-150 cursor-pointer min-w-0"
               href="https://www.instagram.com/Mohammad_sadeghi3447"
@@ -139,6 +139,38 @@ export default function SubjectBox({
                 alt=""
               />
               <span className="truncate">@Mohammad_sadeghi3447</span>
+            </a>
+          </li>
+          <li className={`${contactsOpen ? "flex" : "hidden"} md:flex`}>
+            <a
+              className="w-full flex items-center gap-2.5 sm:gap-3 px-4 sm:px-6 md:px-5 lg:px-8 py-2.5 text-[12px] sm:text-[14px] hover:text-white hover:bg-[#7888a01a] transition-all duration-150 cursor-pointer min-w-0"
+              href="https://github.com/MohammadMehdiSadeghi"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackClick({ targetType: "button", targetId: "contact-github", targetLabel: "GitHub Contact" })}
+            >
+              <img loading="lazy" decoding="async"
+                className="w-5 shrink-0"
+                src="/assets/Images/MdiGithub.webp"
+                alt=""
+              />
+              <span className="truncate">@MohammadMehdiSadeghi</span>
+            </a>
+          </li>
+          <li className={`border-b md:border-b-0 ${contactsOpen ? "flex" : "hidden"} md:flex`}>
+            <a
+              className="w-full flex items-center gap-2.5 sm:gap-3 px-4 sm:px-6 md:px-5 lg:px-8 py-2.5 text-[12px] sm:text-[14px] hover:text-white hover:bg-[#7888a01a] transition-all duration-150 cursor-pointer min-w-0"
+              href="https://www.linkedin.com/in/mohammad-mehdi-sadeghi"
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => trackClick({ targetType: "button", targetId: "contact-linkedin", targetLabel: "LinkedIn Contact" })}
+            >
+              <img loading="lazy" decoding="async"
+                className="w-5 shrink-0"
+                src="/assets/Images/RiLinkedinFill.webp"
+                alt=""
+              />
+              <span className="truncate">in/mohammad-mehdi-sadeghi</span>
             </a>
           </li>
         </ul>

@@ -9,11 +9,11 @@ Mohammad Mehdi Sadeghi is a Full-Stack Developer specializing in React, Next.js,
 - English name: Mohammad Mehdi Sadeghi (also written MohammadMehdi Sadeghi, Mohammad-Mehdi Sadeghi)
 - Persian name: محمد مهدی صادقی (also written محمد‌مهدی صادقی)
 - Role: Full-Stack Developer (Node.js) & corporate website designer
-- Location: Mashhad, Razavi Khorasan, Iran
+- Current Role: Full-Stack Developer at Rokad Studio (April 2026 – Present)
 - Languages: Persian (fa-IR), English (en)
 
 ## Services
-- **طراحی سایت شرکتی در مشهد** (corporate website design in Mashhad): fast, responsive, SEO-ready company websites built with React, Next.js, Node.js and WordPress.
+- **طراحی سایت شرکتی** (corporate website design): fast, responsive, SEO-ready company websites built with React, Next.js, Node.js and WordPress.
 - Full-stack web development: front-end interfaces, Node.js/Express REST APIs, authentication, database design, performance optimization and technical SEO.
 
 ## Technical Skills

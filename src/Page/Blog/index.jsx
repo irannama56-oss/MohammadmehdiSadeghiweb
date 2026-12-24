@@ -196,24 +196,47 @@ function PostCard({ post, index }) {
   );
 }
 
+const BLOG_SCHEMA = [
+  {
+    "@context": "https://schema.org",
+    "@type": "Blog",
+    "name": "Engineering Blog by Mohammad Mehdi Sadeghi",
+    "description": "Technical insights on React, Node.js, CSS debugging, and full-stack engineering.",
+    "url": "https://mohammad-mehdi-sadeghi.vercel.app/blog",
+    "author": {
+      "@type": "Person",
+      "name": "Mohammad Mehdi Sadeghi",
+      "alternateName": ["محمد مهدی صادقی", "مهدی صادقی"],
+      "url": "https://mohammad-mehdi-sadeghi.vercel.app"
+    }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://mohammad-mehdi-sadeghi.vercel.app/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Blog",
+        "item": "https://mohammad-mehdi-sadeghi.vercel.app/blog"
+      }
+    ]
+  }
+];
+
 export default function Blog() {
   usePageSEO({
-    title: "Blog & Full-Stack Insights | Mohammad Mehdi Sadeghi",
+    title: "Blog & Insights | Mohammad Mehdi Sadeghi",
     description: "Read full-stack development insights, React and Next.js patterns, Node.js backend notes, debugging stories, and UI engineering case studies by Mohammad Mehdi Sadeghi.",
     canonical: "https://mohammad-mehdi-sadeghi.vercel.app/blog",
     image: "/og-preview.png",
-    schema: {
-      "@context": "https://schema.org",
-      "@type": "Blog",
-      "name": "Engineering Blog by Mohammad Mehdi Sadeghi",
-      "description": "Technical insights on React, Node.js, CSS debugging, and full-stack engineering.",
-      "url": "https://mohammad-mehdi-sadeghi.vercel.app/blog",
-      "author": {
-        "@type": "Person",
-        "name": "Mohammad Mehdi Sadeghi",
-        "url": "https://mohammad-mehdi-sadeghi.vercel.app"
-      }
-    }
+    schema: BLOG_SCHEMA,
   });
 
   const [posts, setPosts] = useState([]);
@@ -232,10 +255,15 @@ export default function Blog() {
           cache: "no-store",
           headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
         });
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
         if (!alive) return;
-        if (!res.ok) throw new Error(json.error || "Failed to load posts");
-        setPosts(json.posts || []);
+        if (!res.ok) throw new Error(json?.error || "Failed to load posts");
+        const list = Array.isArray(json)
+          ? json
+          : Array.isArray(json?.posts)
+            ? json.posts
+            : [];
+        setPosts(list.filter((p) => p && typeof p === "object" && p.slug));
       } catch (err) {
         if (alive) setError(err.message || "Failed to load posts");
       } finally {
@@ -248,16 +276,18 @@ export default function Blog() {
   }, []);
 
   const visible = useMemo(() => {
-    let list = [...posts];
+    let list = Array.isArray(posts) ? [...posts] : [];
 
     // Search query filter
     const q = searchQuery.trim().toLowerCase();
     if (q) {
       list = list.filter(
         (p) =>
-          (p.title || "").toLowerCase().includes(q) ||
-          (p.excerpt || "").toLowerCase().includes(q) ||
-          (p.tags || []).some((t) => t.toLowerCase().includes(q)),
+          String(p.title || "").toLowerCase().includes(q) ||
+          String(p.excerpt || "").toLowerCase().includes(q) ||
+          (Array.isArray(p.tags)
+            ? p.tags.some((t) => String(t || "").toLowerCase().includes(q))
+            : false),
       );
     }
 
@@ -274,7 +304,7 @@ export default function Blog() {
   return (
     <section className="bg-[#0F172B] min-h-[calc(100vh-116px)] flex flex-col md:flex-row md:h-[calc(100vh-116px)] md:overflow-hidden">
       <h1 className="sr-only">
-        Blog &amp; Full-Stack Insights — Mohammad Mehdi Sadeghi (محمد مهدی صادقی)
+        Blog &amp; Engineering Insights by Mohammad Mehdi Sadeghi
       </h1>
       <style>{`
         @keyframes fadeSlideUp {

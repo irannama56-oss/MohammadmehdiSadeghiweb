@@ -22,13 +22,12 @@ body {
   overflow-y: auto;
 }
 
-/* ---------- CSS-only hamburger menu (checkbox hack, no JS) ---------- */
-.nav-toggle {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
+/* ---------- Decorative underscore prefix for nav links (keeps anchor text clean) ---------- */
+.nav-underscore::before {
+  content: "_";
 }
 
+/* ---------- Hamburger menu animation ---------- */
 .hamburger-icon {
   width: 24px;
   height: 18px;
@@ -55,28 +54,18 @@ body {
   top: 16px;
 }
 
-.nav-toggle:checked ~ .mobile-menu .hamburger-icon span:nth-child(1) {
+.mobile-menu.is-open .hamburger-icon span:nth-child(1) {
   top: 8px;
   transform: rotate(45deg);
   background: #ffb86a;
 }
-.nav-toggle:checked ~ .mobile-menu .hamburger-icon span:nth-child(2) {
+.mobile-menu.is-open .hamburger-icon span:nth-child(2) {
   opacity: 0;
 }
-.nav-toggle:checked ~ .mobile-menu .hamburger-icon span:nth-child(3) {
+.mobile-menu.is-open .hamburger-icon span:nth-child(3) {
   top: 8px;
   transform: rotate(-45deg);
   background: #ffb86a;
-}
-
-.mobile-nav-panel {
-  max-height: 0;
-  overflow: hidden;
-  transition: max-height 0.35s ease;
-}
-
-.nav-toggle:checked ~ .mobile-nav-panel {
-  max-height: 500px;
 }
 
 

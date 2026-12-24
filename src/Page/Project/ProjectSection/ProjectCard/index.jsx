@@ -3,8 +3,8 @@ import useClickTrack from "../../../../Hooks/useClickTrack";
 
 // Generate monogram from project title (e.g. "Ubisoft" → "Ub", "Sabz Learn" → "SL")
 const getMonogram = (title) => {
-  const words = title?.trim().split(/\s+/);
-  if (!words || words.length === 0) return "?";
+  const words = String(title || "").trim().split(/\s+/).filter(Boolean);
+  if (words.length === 0) return "?";
   if (words.length === 1) {
     const t = words[0];
     return t.length >= 2 ? t.substring(0, 2).toUpperCase() : t[0].toUpperCase();
@@ -21,6 +21,7 @@ export default function ProjectCard({ project, index }) {
   const [hovered, setHovered] = useState(false);
   const { withTracking } = useClickTrack();
 
+  if (!project || typeof project !== "object") return null;
   const monogram = getMonogram(project.title);
 
   return (

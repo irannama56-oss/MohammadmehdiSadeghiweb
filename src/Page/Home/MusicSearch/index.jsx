@@ -11,12 +11,12 @@ const RECENT_KEY = "music_recent_ids";
 const RECENT_MAX = 5;
 
 const SUGGESTIONS = [
-  "دلم گرفته",
-  "فاز پارتی",
-  "باشگاه",
-  "درس و تمرکز",
-  "رانندگی شب",
-  "عاشقانه",
+  "Melancholic",
+  "Party vibes",
+  "Workout",
+  "Study & focus",
+  "Late night drive",
+  "Romantic",
 ];
 
 function readRecent() {
@@ -222,14 +222,14 @@ export default function MusicSearch() {
           {isDirectLookup ? (
             <div className="flex items-center justify-center gap-1.5 py-1 px-2.5 rounded-full bg-[#615FFF1A] border border-[#615FFF4D] text-[#C7C6FF] text-[11px] text-center">
               <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#615FFF]"></span>
-              <span>نتیجه‌ی جست‌وجوی مستقیم</span>
+              <span>Direct search result</span>
             </div>
           ) : (
             detectedMood && (
               <div className="flex items-center justify-center gap-1.5 py-1 px-2.5 rounded-full bg-cyan-500/10 border border-cyan-500/20 text-cyan-300 text-[11px] text-center">
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
                 <span>
-                  {isSoftMatch ? "نزدیک‌ترین آهنگ به حال‌وهوات: " : "Detected Vibe: "}
+                  {isSoftMatch ? "Closest vibe match: " : "Detected Vibe: "}
                   <strong>{detectedMood.en || detectedMood.fa}</strong>
                 </span>
               </div>
@@ -248,7 +248,7 @@ export default function MusicSearch() {
             disabled={searching}
             className="w-full text-[11.5px] py-2 rounded-lg border border-[#314158] text-[#90A1B9] hover:border-[#615FFF] hover:text-white duration-150 disabled:opacity-50 cursor-pointer"
           >
-            یه آهنگ دیگه با همین حس
+            Play another track with this vibe
           </button>
         </div>
       )}

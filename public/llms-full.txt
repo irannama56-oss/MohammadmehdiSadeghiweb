@@ -4,9 +4,9 @@
 - **Name**: Mohammad Mehdi Sadeghi
 - **Persian Name**: محمد مهدی صادقی (محمد‌مهدی صادقی)
 - **Role**: Full-Stack Developer (React · Next.js · Node.js · Express)
+- **Current Role**: Full-Stack Developer at Rokad Studio (April 2026 – Present)
 - **Education**: Rokad Startup School
-- **Location**: Mashhad, Razavi Khorasan, Iran
-- **Services**: طراحی سایت شرکتی در مشهد — corporate website design and full-stack web development with React, Next.js, Node.js and WordPress
+- **Services**: طراحی سایت شرکتی — corporate website design and full-stack web development with React, Next.js, Node.js and WordPress
 - **Primary Website**: https://mohammad-mehdi-sadeghi.vercel.app/
 - **Email**: mohammad.m.sadeghi09@gmail.com
 - **Telegram**: https://t.me/Mohammad_sadeghi34

@@ -10,6 +10,11 @@ const lines = [
   "* I have worked on educational platforms, startup projects and business",
   "* websites, focusing on clean design, user experience and performance optimization.",
   "*",
+  "* Currently a Full-stack Developer at Rokad Studio (April 2026 – Present),",
+  "* building full-stack web applications with React, Next.js, TypeScript,",
+  "* Node.js and Express — from interfaces and design systems to REST APIs",
+  "* and databases.",
+  "*",
   "* I focus on delivering real-world projects that improve user experience",
   "* and solve practical problems.",
   "*",
@@ -38,20 +43,6 @@ export default function AboutMe() {
             <span className="flex-1 break-words">{text}</span>
           </div>
         ))}
-      </div>
-
-      {/* Persian summary — kept in the DOM for search engines only.
-          sr-only = read by crawlers and screen readers, invisible on screen. */}
-      <div dir="rtl" lang="fa" className="sr-only">
-        <h2>طراحی سایت شرکتی در مشهد</h2>
-        <p>
-          محمد مهدی صادقی، توسعه‌دهنده فول‌استک (فرانت‌اند و بک‌اند) و طراح سایت در مشهد است.
-          طراحی سایت شرکتی در مشهد با تمرکز بر سرعت بارگذاری، سئوی فنی و رابط
-          کاربری فارسی انجام می‌شود — با React، Next.js، TypeScript، Node.js،
-          Express و وردپرس. اگر به دنبال
-          یک سایت شرکتی سریع، ریسپانسیو و آماده‌ی گوگل در مشهد هستید، از صفحه‌ی
-          تماس پیام بدهید.
-        </p>
       </div>
     </div>
   );

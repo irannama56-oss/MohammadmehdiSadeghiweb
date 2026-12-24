@@ -41,7 +41,7 @@ Full-stack developer with experience in building modern, responsive, and high-pe
   <a href="https://mohammad-mehdi-sadeghi.vercel.app/" target="_blank">
     <img src="https://img.shields.io/badge/Website-000000?style=for-the-badge&logo=vercel&logoColor=white" alt="Portfolio" />
   </a>
-  <a href="https://linkedin.com/in/mohammad-mehdi-sadeghi" target="_blank">
+  <a href="https://www.linkedin.com/in/mohammad-mehdi-sadeghi" target="_blank">
     <img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=for-the-badge&logo=linkedin&logoColor=white" alt="LinkedIn" />
   </a>
   <a href="https://t.me/Mohammad_sadeghi34" target="_blank">

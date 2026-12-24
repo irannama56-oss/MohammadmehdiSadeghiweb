@@ -6,29 +6,51 @@ import SuccessModal from "./SuccessModal";
 import useClickTrack from "../../Hooks/useClickTrack";
 import usePageSEO from "../../Hooks/usePageSEO";
 
-const CONTACT_SCHEMA = {
-  "@context": "https://schema.org",
-  "@type": "ContactPage",
-  "name": "Contact Mohammad Mehdi Sadeghi",
-  "url": "https://mohammad-mehdi-sadeghi.vercel.app/contact",
-  "mainEntity": {
-    "@type": "Person",
-    "name": "Mohammad Mehdi Sadeghi",
-    "alternateName": ["محمد مهدی صادقی", "محمد‌مهدی صادقی"],
-    "email": "mailto:mohammad.m.sadeghi09@gmail.com",
-    "url": "https://mohammad-mehdi-sadeghi.vercel.app",
-    "address": {
-      "@type": "PostalAddress",
-      "addressLocality": "مشهد",
-      "addressCountry": "IR"
+const CONTACT_SCHEMA = [
+  {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    "name": "Contact Mohammad Mehdi Sadeghi",
+    "url": "https://mohammad-mehdi-sadeghi.vercel.app/contact",
+    "mainEntity": {
+      "@type": "Person",
+      "@id": "https://mohammad-mehdi-sadeghi.vercel.app/#person",
+      "name": "Mohammad Mehdi Sadeghi",
+      "alternateName": ["محمد مهدی صادقی", "محمد‌مهدی صادقی", "مهدی صادقی"],
+      "email": "mailto:mohammad.m.sadeghi09@gmail.com",
+      "url": "https://mohammad-mehdi-sadeghi.vercel.app",
+      "sameAs": [
+        "https://github.com/MohammadMehdiSadeghi",
+        "https://www.linkedin.com/in/mohammad-mehdi-sadeghi",
+        "https://t.me/Mohammad_sadeghi34",
+        "https://www.instagram.com/Mohammad_sadeghi3447"
+      ]
     }
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://mohammad-mehdi-sadeghi.vercel.app/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Contact",
+        "item": "https://mohammad-mehdi-sadeghi.vercel.app/contact"
+      }
+    ]
   }
-};
+];
 
 export default function Contact() {
   usePageSEO({
-    title: "Contact | Mohammad Mehdi Sadeghi — محمد مهدی صادقی",
-    description: "Contact Mohammad Mehdi Sadeghi (محمد مهدی صادقی) for full-stack development and corporate website design in Mashhad — by email, Telegram or LinkedIn.",
+    title: "Contact | Mohammad Mehdi Sadeghi",
+    description: "Contact Mohammad Mehdi Sadeghi (محمد مهدی صادقی) for full-stack development and corporate website design — by email, Telegram or LinkedIn.",
     canonical: "https://mohammad-mehdi-sadeghi.vercel.app/contact",
     image: "/og-preview.png",
     schema: CONTACT_SCHEMA,
@@ -88,7 +110,7 @@ export default function Contact() {
   return (
     <section className="bg-[#0F172B] min-h-[calc(100vh-116px)] w-full flex flex-col md:flex-row md:h-[calc(100vh-116px)] md:overflow-hidden relative">
       <h1 className="sr-only">
-        Contact Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — Web Developer in Mashhad
+        Contact Mohammad Mehdi Sadeghi — Full-Stack Developer
       </h1>
       <ContactBox />
       <Form

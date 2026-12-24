@@ -70,13 +70,6 @@ export default function InformationText() {
             </h1>
           </li>
           <li>
-            {/* Persian keyword line — kept in the DOM for search engines but
-                visually hidden so the English hero stays clean. */}
-            <p lang="fa" dir="rtl" className="sr-only">
-              محمد مهدی صادقی — طراح سایت شرکتی در مشهد
-            </p>
-          </li>
-          <li>
             <p
               style={{ color: purple }}
               className="text-[16px] sm:text-[20px] md:text-[24px] lg:text-[28px]"

@@ -22,7 +22,7 @@ export default function ProjectSection({
 
       {loading ? (
         <Loading variant="cards" count={3} />
-      ) : projects.length === 0 ? (
+      ) : !Array.isArray(projects) || projects.length === 0 ? (
         <div className="flex items-center justify-center h-40">
           <span className="text-[13px]" style={{ color: gray }}>
             // no projects found
@@ -30,8 +30,8 @@ export default function ProjectSection({
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-4 sm:gap-6">
-          {projects.map((project, i) => (
-            <ProjectCard key={project.id} project={project} index={i} />
+          {projects.filter(Boolean).map((project, i) => (
+            <ProjectCard key={project.id ?? project.title ?? i} project={project} index={i} />
           ))}
         </div>
       )}

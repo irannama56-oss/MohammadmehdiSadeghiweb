@@ -127,11 +127,17 @@ export default function BlogPost() {
       "datePublished": post.date || new Date().toISOString().slice(0, 10),
       "author": {
         "@type": "Person",
+        "@id": "https://mohammad-mehdi-sadeghi.vercel.app/#person",
         "name": "Mohammad Mehdi Sadeghi",
-        "url": "https://mohammad-mehdi-sadeghi.vercel.app"
+        "url": "https://mohammad-mehdi-sadeghi.vercel.app",
+        "sameAs": [
+          "https://github.com/MohammadMehdiSadeghi",
+          "https://www.linkedin.com/in/mohammad-mehdi-sadeghi"
+        ]
       },
       "publisher": {
         "@type": "Person",
+        "@id": "https://mohammad-mehdi-sadeghi.vercel.app/#person",
         "name": "Mohammad Mehdi Sadeghi",
         "url": "https://mohammad-mehdi-sadeghi.vercel.app"
       },
@@ -176,15 +182,15 @@ export default function BlogPost() {
             headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
           }).catch(() => null),
         ]);
-        const json = await postRes.json();
+        const json = await postRes.json().catch(() => ({}));
         if (!alive) return;
-        if (!postRes.ok || !json.post) throw new Error(json.error || "Post not found");
+        if (!postRes.ok || !json?.post) throw new Error(json?.error || "Post not found");
         setPost(json.post);
 
         if (allRes && allRes.ok) {
           const allJson = await allRes.json().catch(() => ({}));
-          if (alive && Array.isArray(allJson.posts)) {
-            setAllPosts(allJson.posts);
+          if (alive && Array.isArray(allJson?.posts)) {
+            setAllPosts(allJson.posts.filter((p) => p && p.slug));
           }
         }
       } catch (err) {

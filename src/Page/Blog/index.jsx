@@ -92,10 +92,7 @@ function PostCover({ post, height = 180 }) {
           </div>
 
           {/* Bottom reading info */}
-          <div className="relative z-10 flex items-center justify-between text-[11px] text-[#90A1B9]">
-            <span className="font-medium text-[#E2E8F0] truncate max-w-[180px]">
-              {post.tags?.[0] ? `#${post.tags[0]}` : "Mohammad Mehdi Sadeghi"}
-            </span>
+          <div className="relative z-10 flex items-center justify-end text-[11px] text-[#90A1B9]">
             <span className="text-[10px] text-[#68768C]">{post.readTime || readTime(post)}</span>
           </div>
         </div>
@@ -148,19 +145,6 @@ function PostCard({ post, index }) {
         >
           {excerptFrom(post)}
         </p>
-
-        {Array.isArray(post.tags) && post.tags.length > 0 && (
-          <div className="flex flex-wrap gap-1.5 mt-1">
-            {post.tags.slice(0, 3).map((t) => (
-              <span
-                key={t}
-                className="text-[10px] px-2.5 py-0.5 rounded-full uppercase tracking-wide text-[#90A1B9] bg-[#0F172B] border border-[#314158]"
-              >
-                {t}
-              </span>
-            ))}
-          </div>
-        )}
 
         <div className="mt-auto pt-4 border-t border-[#1E293B] flex items-center justify-between gap-3">
           <Link

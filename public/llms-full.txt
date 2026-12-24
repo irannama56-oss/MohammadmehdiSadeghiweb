@@ -43,5 +43,4 @@
 - **WorkBuddy RTL**: JavaScript + Node.js tooling that adds Persian typography and RTL support to the WorkBuddy desktop app.
 
 ## Technical Writing
-- **"Benefits of a professional website for small businesses"**: what a professional website changes for a small business — search visibility, trust, enquiries, and the real cost of a cheap build.
 - **"Why website speed matters for SEO and conversions"**: how Core Web Vitals, WebP images, WOFF2 fonts, and clean architecture affect Google rankings and client enquiries.

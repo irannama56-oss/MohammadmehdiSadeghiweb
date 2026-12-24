@@ -82,7 +82,7 @@ function TechIcon({ name, className }) {
     default:
       // "All Web Project" reuses the colored folder icon from the Bio tabs
       return (
-        <img src="/assets/Images/icon folder.svg" className={className} alt="" aria-hidden="true" />
+        <img src="/assets/Images/icon folder.svg" className="w-4 h-4 lg:w-5 lg:h-5 shrink-0" alt="" aria-hidden="true" />
       );
   }
 }

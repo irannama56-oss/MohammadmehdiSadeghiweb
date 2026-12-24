@@ -367,26 +367,6 @@ export default function BlogPost() {
                 <span className="text-[#90A1B9]">{formatDate(post.date)}</span>
                 <span>·</span>
                 <span>{readTime(post)}</span>
-                {Array.isArray(post.tags) && post.tags.length > 0 && (
-                  <>
-                    <span>·</span>
-                    <div className="flex gap-1.5 flex-wrap">
-                      {post.tags.map((t) => (
-                        <span
-                          key={t}
-                          className="text-[9px] px-2 py-0.5 rounded-full uppercase tracking-wide"
-                          style={{
-                            color: GRAY,
-                            background: "rgba(97,95,255,0.12)",
-                            border: "1px solid rgba(97,95,255,0.3)",
-                          }}
-                        >
-                          {t}
-                        </span>
-                      ))}
-                    </div>
-                  </>
-                )}
               </div>
             </header>
 

@@ -310,8 +310,8 @@ console.log("\n=== Database tab works on the serverless deployment (was 501) ===
   /* SAME CLASS OF BUG, new params: the blog feed reads ?slug= and the cover
      endpoint reads ?id=. A wildcard named after either one would clobber it,
      so assert both arrive intact. */
-  const bs = await invoke("GET", "/api/blog?slug=benefits-of-a-professional-website-for-small-businesses");
-  check("blog ?slug= survives the rewrite", bs.body?.post?.slug === "benefits-of-a-professional-website-for-small-businesses",
+  const bs = await invoke("GET", "/api/blog?slug=why-website-speed-matters-for-seo-and-conversions");
+  check("blog ?slug= survives the rewrite", bs.body?.post?.slug === "why-website-speed-matters-for-seo-and-conversions",
     `slug=${JSON.stringify(bs.body?.post?.slug)}`);
   const bi = await invoke("GET", "/api/blog-image?id=does-not-exist.png");
   check("blog-image ?id= survives the rewrite (404 = id was seen)",

@@ -478,91 +478,6 @@ ON CONFLICT (id) DO UPDATE SET
     mood_dimensions = EXCLUDED.mood_dimensions,
     acoustic_features = EXCLUDED.acoustic_features;
 
--- 11h. Blog Post Baseline
-INSERT INTO blog_posts (slug, title, excerpt, content, tags, is_published, published_date)
-VALUES (
-    'benefits-of-a-professional-website-for-small-businesses',
-    'Benefits of a professional website for small businesses',
-    'A website is not a brochure. Here is what a professional site actually changes for a small business: how people find you, why they trust you, and the enquiries you never see.',
-    'Most small businesses already have a website. Very few have one that earns its keep.
-
-The story is almost always the same: a five-page site was built a few years ago, nobody has touched it since, and every new customer still arrives through Instagram or a phone call. The site sits in the background like a business card in a drawer.
-
-That is not a website problem. It is a definition problem. A website is not a brochure you hang on the internet. It is the only part of a small business that keeps working while the owner sleeps, in every city, for every customer who is searching instead of scrolling.
-
-Here are the benefits of a professional website for small businesses, in the order they usually show up.
-
-## You get found by people who are already looking
-
-Social media gives you rented attention. A feed shows your post to a slice of your followers, then forgets it. Search works the other way around: someone types what they need, and the results are answers to a question they already have.
-
-That difference matters more than it sounds. A person who finds you through search has already decided they want what you sell. They are not being interrupted; they are looking. A business that shows up in those results starts every conversation a step ahead.
-
-None of that happens with a site that has one page and no text. Search engines need words to match against. A professional website is written around the services people actually search for, in the language they use for them.
-
-## Trust is decided before the first message
-
-People judge a business in seconds, and they do it before they contact you. If the only thing they can find is a social profile with no address, no prices, and no clear description of what you do, they keep scrolling.
-
-A well-built site does the quiet work of answering the questions a cautious customer has: who are you, what exactly do you do, where are you, who have you worked with, and how do I reach a human being.
-
-That is also why a broken site is worse than no site. Slow pages, dead links and a phone number that no longer works do not read as small business. They read as probably gone.
-
-## Your shop is open while you sleep
-
-A website does not close. Somebody comparing three suppliers at eleven at night, or on a Friday when your office is shut, can read your services, check your prices and send a message. By the time you open, the enquiry is waiting.
-
-For a business that runs on appointments, this is the difference between a full week and an empty one. The site takes the first step so your calendar fills itself.
-
-## You stop answering the same questions
-
-Every small business has a list of questions it answers ten times a week: how much does it cost, how long does it take, do you deliver, what are your hours, can I pay in instalments.
-
-A professional website answers them once, in writing, in a place customers can find at any hour. That is not just convenience. It filters out the enquiries that were never going to convert, and it means the conversations you do have start further along.
-
-## You can finally see what is working
-
-Offline marketing is mostly guesswork. You pay for a banner, you get some calls, and you never really know which one caused which.
-
-A site with analytics tells you which pages people read, where they leave, which service they searched for, and which channel sent them. After a few months you are no longer guessing where to spend the next budget. You are reading it.
-
-## What a cheap website actually costs
-
-The cheapest quote is rarely the cheapest outcome. A site that loads in six seconds, breaks on a phone, and cannot be edited without a developer does not save money. It spends it slowly, in enquiries you never hear about.
-
-There is a second cost that is easier to miss: the site that cannot grow. If adding a service page or a new language means calling someone and waiting two weeks, the site stops matching the business within a year.
-
-## What professional should mean in practice
-
-The word gets used loosely, so here is what it should actually promise:
-
-- Loads in under two seconds on a normal phone connection
-- Works properly on a phone before it works on a desktop
-- Says clearly what the business does, for whom, and where
-- Can be updated by the owner without calling a developer
-- Has one obvious way to get in touch, repeated on every page
-- Is built so search engines can read it, not just so it looks good
-- Has someone responsible for it after launch
-
-If a proposal cannot tick those boxes, the price is not the interesting part of the conversation.
-
-## Do you need one right now
-
-Not every business needs a website today. If all your work comes from referrals, you are booked for months, and your customers never search online, a site will not change much.
-
-But if any of this sounds familiar, it is probably already costing you:
-
-- Customers ask for your address or prices by message every week
-- You cannot explain what you do with a single link
-- Competitors with weaker work show up above you in search
-- You have no idea how many people looked at your offer last month
-
-Those are the signals. The benefits of a professional website for small businesses are not abstract. They show up as fewer repeated questions, better enquiries, and a business that is findable exactly when someone is ready to buy.',
-    '["Business", "SEO", "Small Business"]'::jsonb,
-    TRUE,
-    '2026-11-23'
-)
-ON CONFLICT (slug) DO NOTHING;
 
 INSERT INTO blog_posts (slug, title, excerpt, content, tags, is_published, published_date)
 VALUES (
@@ -618,17 +533,22 @@ ON CONFLICT (slug) DO NOTHING;
 INSERT INTO admin_settings (key, value) VALUES (
     'blog',
     '[
-        {
-          "id": 3,
-          "slug": "benefits-of-a-professional-website-for-small-businesses",
-          "title": "Benefits of a professional website for small businesses",
-          "excerpt": "A website is not a brochure. Here is what a professional site actually changes for a small business: how people find you, why they trust you, and the enquiries you never see.",
-          "cover": "",
-          "coverAlt": "",
-          "tags": ["Business", "SEO", "Small Business"],
-          "date": "2026-11-23",
-          "published": true
-        }
-    ]'::jsonb
+          {
+            "id": 4,
+            "slug": "why-website-speed-matters-for-seo-and-conversions",
+            "title": "Why website speed matters for SEO and conversions",
+            "excerpt": "A slow website loses visitors before they read a single headline. Here is how Core Web Vitals, WebP images, WOFF2 fonts, and clean frontend architecture directly impact Google rankings and client inquiries.",
+            "cover": "",
+            "coverAlt": "",
+            "tags": [
+              "SEO",
+              "Performance",
+              "Core Web Vitals",
+              "Business"
+            ],
+            "date": "2026-12-06",
+            "published": true
+          }
+        ]'::jsonb
 ) ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value;
 

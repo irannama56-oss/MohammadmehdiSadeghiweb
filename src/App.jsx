@@ -61,7 +61,7 @@ function PublicSite() {
     if (prevPath.current !== location.pathname) {
       prevPath.current = location.pathname;
       setTransitioning(true);
-      const timer = setTimeout(() => setTransitioning(false), 1000);
+      const timer = setTimeout(() => setTransitioning(false), 500);
       return () => clearTimeout(timer);
     }
   }, [location.pathname]);

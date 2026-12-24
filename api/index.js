@@ -91,19 +91,45 @@ function mergeBundledStacks(rows, bundled) {
   });
 }
 
+/* Featured projects pinned to the front of the showcase, in this order;
+   everything else keeps its stored (display_order) relative order after them. */
+const PROJECT_PRIORITY = [
+  "khodrochini 110",
+  "sabz learn",
+  "moblshoi shahrvand",
+  "moblshoi soltani",
+  "digikala",
+  "rokad web",
+  "ubisoft",
+  "kodication",
+  "todo app",
+  "teemi",
+  "fit-pro",
+];
+
+function sortByPriority(list) {
+  if (!Array.isArray(list)) return list;
+  const rank = (p) => {
+    const i = PROJECT_PRIORITY.indexOf(String(p?.title || "").trim().toLowerCase());
+    return i === -1 ? PROJECT_PRIORITY.length : i;
+  };
+  return [...list].sort((a, b) => rank(a) - rank(b));
+}
+
 async function getProjectList(name, type) {
   const bundled = (await listData(name)) || [];
   const fileProjects = Array.isArray(bundled) ? bundled : [];
+  const ordered = (list) => (type === "web" ? sortByPriority(list) : list);
   if (dbConfigured()) {
     const rows = await pgListProjects(type);
     if (rows && rows.length > 0) {
-      return mergeBundledStacks(rows, BUNDLED[name]);
+      return ordered(mergeBundledStacks(rows, BUNDLED[name]));
     } else if (fileProjects.length > 0) {
       await pgReplaceProjects(type, fileProjects).catch(() => {});
-      return fileProjects;
+      return ordered(fileProjects);
     }
   }
-  return fileProjects;
+  return ordered(fileProjects);
 }
 
 /* route path → handler(req, res) */

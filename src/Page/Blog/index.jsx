@@ -458,11 +458,6 @@ export default function Blog() {
           </ul>
         </div>
 
-        {/* Information note */}
-        <div className="p-6 text-[12px] text-[#68768C] leading-5">
-          <p className="text-[#90A1B9] mb-1">// articles &amp; insights</p>
-          <p>Technical writing on web development, UI engineering, and modern full-stack tools.</p>
-        </div>
       </nav>
 
       {/* ── Main Content Pane ── */}

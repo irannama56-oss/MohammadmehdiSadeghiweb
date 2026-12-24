@@ -18,7 +18,7 @@
 1a:I[587392,["$2","$3","$4"],"default"]
 1b:I[717004,["$2","$3","$4"],"default"]
 1c:I[667491,["$2","$3","$4"],"default"]
-a:["$","$L16",null,{"src":"/logo.png","alt":"کودکیشن","fill":true,"className":"object-contain p-3","priority":true}]
+a:["$","$L16",null,{"src":"/Projects/Web-Project/kodication/logo.webp","alt":"کودکیشن","fill":true,"className":"object-contain p-3","priority":true}]
 b:["$","span",null,{"className":"inline-flex items-center gap-1.5 rounded-full bg-sky-100 dark:bg-sky-950/80 px-3 py-1 text-xs font-bold text-sky-600 dark:text-sky-300 mb-3 border border-sky-200/60 dark:border-sky-800/60","children":[["$","$L18",null,{"icon":{"name":"sparkles","size":24,"node":[["path",{"d":"M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z","key":"1s2grr"}],["path",{"d":"M20 2v4","key":"1rf3ol"}],["path",{"d":"M22 4h-4","key":"gwowj6"}],["circle",{"cx":"4","cy":"20","r":"2","key":"6kqj1y"}]],"aliases":["stars"]},"className":"size-3.5 text-amber-500"}],["$","span",null,{"children":"خطای ۴۰۴ — صفحه پیدا نشد"}]]}]
 c:["$","h1",null,{"className":"text-2xl sm:text-3xl font-black text-slate-900 dark:text-slate-100 tracking-tight","children":"انگار این کارتون هنوز ساخته نشده!"}]
 d:["$","p",null,{"className":"mt-2 text-sm text-slate-500 dark:text-slate-400 max-w-md leading-relaxed","children":"صفحه‌ای که به دنبال آن بودید تغییر کرده، پاک شده یا آدرس را اشتباه وارد کرده‌اید. نگران نباشید، کلی انیمیشن و راهکار جذاب دیگر منتظر شماست."}]

@@ -98,7 +98,7 @@
    =================================================== */
 @font-face {
   font-family: 'Modam';
-  src: url('fonts/Modam-ExtraLight.ttf') format('truetype');
+  src: url('fonts/Modam-ExtraLight.woff2') format('woff2');
   font-weight: 200;
   font-style: normal;
   font-display: swap;
@@ -106,7 +106,7 @@
 
 @font-face {
   font-family: 'Modam';
-  src: url('fonts/Modam-Light.ttf') format('truetype');
+  src: url('fonts/Modam-Light.woff2') format('woff2');
   font-weight: 300;
   font-style: normal;
   font-display: swap;
@@ -114,7 +114,7 @@
 
 @font-face {
   font-family: 'Modam';
-  src: url('fonts/Modam-Regular.ttf') format('truetype');
+  src: url('fonts/Modam-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -122,7 +122,7 @@
 
 @font-face {
   font-family: 'Modam';
-  src: url('fonts/Modam-Medium.ttf') format('truetype');
+  src: url('fonts/Modam-Medium.woff2') format('woff2');
   font-weight: 500;
   font-style: normal;
   font-display: swap;
@@ -130,7 +130,7 @@
 
 @font-face {
   font-family: 'Modam';
-  src: url('fonts/Modam-SemiBold.ttf') format('truetype');
+  src: url('fonts/Modam-SemiBold.woff2') format('woff2');
   font-weight: 600;
   font-style: normal;
   font-display: swap;
@@ -138,7 +138,7 @@
 
 @font-face {
   font-family: 'Modam';
-  src: url('fonts/Modam-Bold.ttf') format('truetype');
+  src: url('fonts/Modam-Bold.woff2') format('woff2');
   font-weight: 700;
   font-style: normal;
   font-display: swap;
@@ -146,7 +146,7 @@
 
 @font-face {
   font-family: 'Modam';
-  src: url('fonts/Modam-ExtraBold.ttf') format('truetype');
+  src: url('fonts/Modam-ExtraBold.woff2') format('woff2');
   font-weight: 800;
   font-style: normal;
   font-display: swap;
@@ -154,7 +154,7 @@
 
 @font-face {
   font-family: 'Modam';
-  src: url('fonts/Modam-Black.ttf') format('truetype');
+  src: url('fonts/Modam-Black.woff2') format('woff2');
   font-weight: 900;
   font-style: normal;
   font-display: swap;

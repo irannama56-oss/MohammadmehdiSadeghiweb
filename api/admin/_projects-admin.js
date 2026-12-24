@@ -6,6 +6,31 @@ import {
   pgReplaceProjects,
 } from "../_pg.js";
 
+/* Same featured-first order the public site applies (see api/index.js
+   getProjectList), so the admin list matches what visitors see. */
+const PROJECT_PRIORITY = [
+  "khodrochini 110",
+  "sabz learn",
+  "moblshoi shahrvand",
+  "moblshoi soltani",
+  "digikala",
+  "rokad web",
+  "ubisoft",
+  "kodication",
+  "todo app",
+  "teemi",
+  "fit-pro",
+];
+
+function sortByPriority(list) {
+  if (!Array.isArray(list)) return list;
+  const rank = (p) => {
+    const i = PROJECT_PRIORITY.indexOf(String(p?.title || "").trim().toLowerCase());
+    return i === -1 ? PROJECT_PRIORITY.length : i;
+  };
+  return [...list].sort((a, b) => rank(a) - rank(b));
+}
+
 /* Retired tech tags must not resurface from older DB rows, and a DB
    description that still mentions one is replaced by the cleaned bundled
    copy (admin-edited descriptions without it are kept as-is). */
@@ -62,13 +87,14 @@ export default async function handler(req, res) {
     if (dbConfigured()) {
       const rows = await pgListProjects(type);
       if (rows && rows.length > 0) {
-        return mergeBundledStacks(rows, BUNDLED[name]);
+        const merged = mergeBundledStacks(rows, BUNDLED[name]);
+        return type === "web" ? sortByPriority(merged) : merged;
       } else if (bundledProjects.length > 0) {
         await pgReplaceProjects(type, bundledProjects).catch(() => {});
-        return bundledProjects;
+        return type === "web" ? sortByPriority(bundledProjects) : bundledProjects;
       }
     }
-    return bundledProjects;
+    return type === "web" ? sortByPriority(bundledProjects) : bundledProjects;
   };
 
   const persist = async (list) => {

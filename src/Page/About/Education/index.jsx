@@ -36,7 +36,7 @@ const timeline = [
     id: "04",
     type: "course",
     title: "Front-End Development",
-    field: "HTML · CSS · JavaScript · React",
+    field: "HTML · CSS · JavaScript · TypeScript · React",
     status: "Completed",
     grade: null,
     color: turquoise,

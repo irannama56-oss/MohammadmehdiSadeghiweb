@@ -1,11 +1,11 @@
 @font-face {
   font-family: "UbisoftFont-bold";
-  src: url(/assets/fonts/Ubisoft\ Sans\ Bold.ttf);
+  src: url(/assets/fonts/Ubisoft\ Sans\ Bold.woff2) format("woff2");
 }
 
 @font-face {
   font-family: "UbisoftFont-regular";
-  src: url(/assets/fonts/Ubisoft\ Sans\ Regular.ttf);
+  src: url(/assets/fonts/Ubisoft\ Sans\ Regular.woff2) format("woff2");
 }
 
 $bold: "UbisoftFont-bold";

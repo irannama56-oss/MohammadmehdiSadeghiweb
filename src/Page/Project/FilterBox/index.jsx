@@ -41,41 +41,42 @@ function TechIcon({ name, className }) {
       return (
         <svg {...common}>
           <circle cx="12" cy="12" r="9" />
-          <path d="M8.5 16.5v-9l7 6.5v-6.5" />
+          <path d="M8.2 16.8V7.2l7.6 9.6V7.2" strokeWidth={2.3} />
         </svg>
       );
     case "Node.js":
       return (
         <svg {...common}>
-          <path d="M12 2.8l7.9 4.6v9.2L12 21.2l-7.9-4.6V7.4L12 2.8z" />
-          <text x="12" y="15.6" textAnchor="middle" fontSize="7.5" fontWeight="700" fill="currentColor" stroke="none" fontFamily="monospace">JS</text>
+          <path d="M12 2.6l8 4.7v9.4l-8 4.7-8-4.7V7.3l8-4.7z" />
+          <text x="12" y="16.2" textAnchor="middle" fontSize="8.6" fontWeight="800" fill="currentColor" stroke="none" fontFamily="monospace">JS</text>
         </svg>
       );
     case "JavaScript":
       return (
         <svg {...common}>
-          <text x="12" y="16.5" textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor" stroke="none" fontFamily="monospace">JS</text>
+          <rect x="3.5" y="3.5" width="17" height="17" rx="1.5" />
+          <text x="18.2" y="18.4" textAnchor="end" fontSize="8.6" fontWeight="800" fill="currentColor" stroke="none" fontFamily="monospace">JS</text>
         </svg>
       );
     case "Tailwind":
       return (
-        <svg {...common} strokeWidth={1.8}>
-          <path d="M2.5 9.5c2.5-3.2 5-3.2 7.5 0s5 3.2 7.5 0c1.2-1.5 2.5-2.2 4-2.2" />
-          <path d="M2.5 15.5c2.5-3.2 5-3.2 7.5 0s5 3.2 7.5 0c1.2-1.5 2.5-2.2 4-2.2" opacity="0.55" />
+        <svg {...common} strokeWidth={2}>
+          <path d="M2.5 12.5c2.4-3.6 4.9-3.9 7.4-.9 2.1 2.5 4.2 2.9 6.6.7 1.7-1.6 3.3-2 5-1.2" />
+          <path d="M5.8 17.8c1.9-2.5 3.9-2.7 5.9-.6 1.7 1.8 3.5 2.1 5.4.5 1.3-1.1 2.6-1.4 3.9-.9" opacity="0.55" strokeWidth={1.5} />
         </svg>
       );
     case "HTML":
       return (
         <svg {...common}>
-          <path d="M12 2.8l7.6 2.1v6.1c0 4.9-3.3 8.3-7.6 10.2-4.3-1.9-7.6-5.3-7.6-10.2V4.9L12 2.8z" />
-          <text x="12" y="16" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="currentColor" stroke="none" fontFamily="monospace">5</text>
+          <path d="M4 3h16l-1.5 15.6L12 21l-6.5-2.4L4 3z" />
+          <text x="12" y="16.4" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="currentColor" stroke="none" fontFamily="monospace">5</text>
         </svg>
       );
     case "CSS":
       return (
         <svg {...common}>
-          <path d="M12 2.8l7.6 2.1v6.1c0 4.9-3.3 8.3-7.6 10.2-4.3-1.9-7.6-5.3-7.6-10.2V4.9L12 2.8z" />
-          <text x="12" y="16" textAnchor="middle" fontSize="9.5" fontWeight="700" fill="currentColor" stroke="none" fontFamily="monospace">3</text>
+          <path d="M4 3h16l-1.5 15.6L12 21l-6.5-2.4L4 3z" />
+          <text x="12" y="16.4" textAnchor="middle" fontSize="10.5" fontWeight="800" fill="currentColor" stroke="none" fontFamily="monospace">3</text>
         </svg>
       );
     default:

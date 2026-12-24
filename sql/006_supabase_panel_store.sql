@@ -221,7 +221,7 @@ FROM (VALUES
     ('Khodrochini 110', 'A Persian WordPress site for a specialised Chinese-car repair workshop in Tehran. Custom theme with service pages, workshop gallery, FAQ, blog, and local SEO structure, all fully right-to-left.', '[]'::jsonb, '', 'web', 'https://khodrochini110.com/', 8),
     ('Study Timer', 'A study tracker and exam countdown app built with Next.js, React and the Node.js runtime. Features task management, study session tracking, and a clean modern interface.', '["Next.js","React","Node.js"]'::jsonb, '/assets/previews/konkortimer.webp', 'web', '../Projects/Web-Project/konkortimer-dist/', 9),
     ('Sabz Learn', 'A modern online learning platform inspired by Sabz Learn, built with React and Tailwind CSS, featuring course browsing, reusable components, responsive design, and a clean user experience.', '["React","Tailwind"]'::jsonb, '/assets/previews/Sabz-Learn.webp', 'web', '../Projects/Web-Project/Sabz-Learn', 10),
-    ('Todo App', 'A task management application built with React and Tailwind CSS, allowing users to create, organize, edit, and track daily tasks through a clean and responsive interface.', '["React","Tailwind"]'::jsonb, '/assets/previews/Todo-App.webp', 'web', '../Projects/Web-Project/Todo-App/index.html', 11)
+    ('Todo App', 'A task management application built with React and Tailwind CSS, allowing users to create, organize, edit, and track daily tasks through a clean and responsive interface.', '["React","Tailwind"]'::jsonb, '/assets/previews/Todo-App.webp', 'mini', '../Projects/Mini-Project/Todo-App/index.html', 11)
 ) AS v(title, description, category, image_url, project_type, url, display_order)
 WHERE NOT EXISTS (
     SELECT 1 FROM projects p

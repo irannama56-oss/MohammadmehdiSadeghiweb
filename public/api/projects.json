@@ -107,18 +107,6 @@
     "githubUrl": "https://github.com/MohammadMehdiSadeghi/Kodication"
   },
   {
-    "id": 4,
-    "url": "../Projects/Web-Project/Todo-App/index.html",
-    "title": "Todo App",
-    "description": "A task management application built with React and Tailwind CSS, allowing users to create, organize, edit, and track daily tasks through a clean and responsive interface.",
-    "category": [
-      "React",
-      "Tailwind"
-    ],
-    "image": "/assets/previews/Todo-App.webp",
-    "githubUrl": null
-  },
-  {
     "id": 13,
     "url": "../Projects/Web-Project/teemi/",
     "title": "Teemi",

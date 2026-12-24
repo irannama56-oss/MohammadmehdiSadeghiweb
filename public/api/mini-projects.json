@@ -82,5 +82,17 @@
     ],
     "image": null,
     "githubUrl": "https://github.com/MohammadMehdiSadeghi/work-buddy-rtl"
+  },
+  {
+    "id": 8,
+    "url": "../Projects/Mini-Project/Todo-App/index.html",
+    "title": "Todo App",
+    "description": "A task management application built with React and Tailwind CSS, allowing users to create, organize, edit, and track daily tasks through a clean and responsive interface.",
+    "category": [
+      "React",
+      "Tailwind"
+    ],
+    "image": null,
+    "githubUrl": null
   }
 ]

@@ -102,7 +102,6 @@ const PROJECT_PRIORITY = [
   "rokad web",
   "ubisoft",
   "kodication",
-  "todo app",
   "teemi",
   "fit-pro",
 ];

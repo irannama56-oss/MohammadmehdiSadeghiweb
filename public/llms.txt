@@ -46,4 +46,5 @@ Mohammad Mehdi Sadeghi is a Full-Stack Developer specializing in React, Next.js,
 - Email: mohammad.m.sadeghi09@gmail.com
 
 ## Articles
-- [Why website speed matters for SEO and conversions](https://mohammad-mehdi-sadeghi.vercel.app/blog/why-website-speed-matters-for-seo-and-conversions): How Core Web Vitals, WebP images, WOFF2 fonts, and clean architecture affect Google rankings and client enquiries.
+- [Why You Need a Personal Website (Even With Social Media)](https://mohammad-mehdi-sadeghi.vercel.app/blog/why-you-need-a-personal-website): Why owning a simple personal website beats relying only on social media profiles for trust, search visibility, and career opportunities.
+- [Why Website Speed Matters for SEO & Conversions (Guide)](https://mohammad-mehdi-sadeghi.vercel.app/blog/why-website-speed-matters-for-seo-and-conversions): A plain-English guide backed by Google, Deloitte, and Portent research on how page speed impacts rankings, trust, and conversions.

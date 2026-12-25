@@ -42,4 +42,5 @@
 - **WorkBuddy RTL**: JavaScript + Node.js tooling that adds Persian typography and RTL support to the WorkBuddy desktop app.
 
 ## Technical Writing
-- **"Why website speed matters for SEO and conversions"**: how Core Web Vitals, WebP images, WOFF2 fonts, and clean architecture affect Google rankings and client enquiries.
+- **"Why You Need a Personal Website (Even With Social Media)"**: why owning a simple, fast personal site beats relying only on social profiles, backed by CareerBuilder / Harris Poll employer search data.
+- **"Why Website Speed Matters for SEO & Conversions (Guide)"**: a plain-English guide backed by Google, Deloitte, Portent, and web.dev research on how page speed affects rankings, trust, and conversions.

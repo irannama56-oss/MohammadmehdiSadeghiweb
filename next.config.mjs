@@ -5,7 +5,6 @@ const nextConfig = {
     unoptimized: true,
   },
   experimental: {
-    inlineCss: true,
     optimizePackageImports: ["react-router-dom"],
   },
   async redirects() {

@@ -1,6 +1,16 @@
+import localFont from "next/font/local";
 import "../index.css";
 import PublicShell from "../Components/PublicShell";
 import { getServerSiteInfo } from "../lib/server-data";
+
+const firaCode = localFont({
+  src: "../../public/assets/Fonts/FiraCode-Medium.woff2",
+  weight: "500",
+  style: "normal",
+  display: "swap",
+  variable: "--font-fira",
+  preload: true,
+});
 
 const ORIGIN = "https://mohammad-mehdi-sadeghi.vercel.app";
 
@@ -197,22 +207,8 @@ export default async function RootLayout({ children }) {
   const initialSite = await getServerSiteInfo().catch(() => null);
 
   return (
-    <html lang="en">
+    <html lang="en" className={firaCode.variable}>
       <head>
-        <link
-          rel="preload"
-          href="/assets/Fonts/FiraCode-Medium.woff2"
-          as="font"
-          type="font/woff2"
-          crossOrigin="anonymous"
-        />
-        <link
-          rel="preload"
-          as="image"
-          href="/assets/Images/background%20blurs.webp"
-          type="image/webp"
-          fetchPriority="high"
-        />
         <link
           rel="help"
           type="text/plain"

@@ -128,30 +128,26 @@ export default function BlogPost({ initialPost = null, initialAllPosts = null })
 
   useEffect(() => {
     if (!slug) return;
-    let alive = true;
-    if (!initialPost || initialPost.slug !== slug) {
-      setLoading(true);
+    /* Skip redundant fetches when SSG/ISR already hydrated this exact post. */
+    if (initialPost && initialPost.slug === slug && Array.isArray(initialAllPosts)) {
+      return;
     }
+    let alive = true;
+    const controller = new AbortController();
+    setLoading(true);
     setError("");
     (async () => {
       try {
         const [postRes, allRes] = await Promise.all([
-          fetch(`/api/blog?slug=${encodeURIComponent(slug)}&t=${Date.now()}`, {
-            cache: "no-store",
-            headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
-          }),
-          fetch(`/api/blog?t=${Date.now()}`, {
-            cache: "no-store",
-            headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
-          }).catch(() => null),
+          fetch(`/api/blog?slug=${encodeURIComponent(slug)}`, { signal: controller.signal }),
+          fetch("/api/blog", { signal: controller.signal }).catch(() => null),
         ]);
         const json = await postRes.json().catch(() => ({}));
         if (!alive) return;
         if (!postRes.ok || !json?.post) {
-          if (!initialPost) throw new Error(json?.error || "Post not found");
-        } else {
-          setPost(json.post);
+          throw new Error(json?.error || "Post not found");
         }
+        setPost(json.post);
 
         if (allRes && allRes.ok) {
           const allJson = await allRes.json().catch(() => ({}));
@@ -160,15 +156,17 @@ export default function BlogPost({ initialPost = null, initialAllPosts = null })
           }
         }
       } catch (err) {
-        if (alive && !initialPost) setError(err.message || "Post not found");
+        if (err?.name === "AbortError") return;
+        if (alive) setError(err.message || "Post not found");
       } finally {
         if (alive) setLoading(false);
       }
     })();
     return () => {
       alive = false;
+      controller.abort();
     };
-  }, [slug, initialPost]);
+  }, [slug, initialPost, initialAllPosts]);
 
   const postContent = post?.content;
   const headings = useMemo(() => {

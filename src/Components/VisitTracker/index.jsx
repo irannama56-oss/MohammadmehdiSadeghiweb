@@ -93,6 +93,7 @@ export default function VisitTracker() {
 
     const interval = setInterval(() => {
       if (getAdminToken()) return;
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       fetch("/api/admin/track", {
         method: "POST",
         headers: { "Content-Type": "application/json" },

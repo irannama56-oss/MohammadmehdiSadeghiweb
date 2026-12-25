@@ -33,13 +33,16 @@ function mergeOverDefaults(base, incoming) {
 }
 
 export function SiteInfoProvider({ children, initialSite = null }) {
+  const hasInitial = Boolean(
+    initialSite && typeof initialSite === "object" && !Array.isArray(initialSite),
+  );
   const [site, setSite] = useState(() =>
-    initialSite && typeof initialSite === "object"
-      ? mergeOverDefaults(SITE_DEFAULTS, initialSite)
-      : SITE_DEFAULTS,
+    hasInitial ? mergeOverDefaults(SITE_DEFAULTS, initialSite) : SITE_DEFAULTS,
   );
 
   useEffect(() => {
+    /* Skip redundant client fetch when SSR already hydrated site info. */
+    if (hasInitial) return;
     let alive = true;
     fetch("/api/site.json")
       .then((res) => (res.ok ? res.json() : null))
@@ -51,7 +54,7 @@ export function SiteInfoProvider({ children, initialSite = null }) {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [hasInitial]);
 
   const value = useMemo(() => site, [site]);
   return <SiteInfoContext.Provider value={value}>{children}</SiteInfoContext.Provider>;

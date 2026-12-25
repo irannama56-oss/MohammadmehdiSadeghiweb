@@ -6,6 +6,20 @@ import apiHandler from "../../../../api/index.js";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+const PUBLIC_CACHEABLE_GET_ROUTES = new Set([
+  "projects",
+  "projects.json",
+  "mini-projects",
+  "mini-projects.json",
+  "skills",
+  "skills.json",
+  "blog",
+  "blog.json",
+  "site",
+  "site.json",
+  "music-analysis.json",
+]);
+
 async function dispatch(request, context) {
   const params = await context.params;
   const segments = Array.isArray(params?.route) ? params.route : [];
@@ -147,6 +161,20 @@ async function dispatch(request, context) {
       resHeaders.set("content-type", "application/json; charset=utf-8");
       responseBody = JSON.stringify({ error: "Internal server error" });
     }
+  }
+
+  /* Enable edge/CDN caching on public read-only JSON routes so high traffic
+     doesn't overwhelm serverless functions or Postgres. Admin & mutating routes
+     remain strictly uncached. */
+  if (
+    method === "GET" &&
+    statusCode === 200 &&
+    PUBLIC_CACHEABLE_GET_ROUTES.has(routePath)
+  ) {
+    resHeaders.set(
+      "cache-control",
+      "public, max-age=30, s-maxage=60, stale-while-revalidate=300",
+    );
   }
 
   const nullBodyStatus = statusCode === 204 || statusCode === 205 || statusCode === 304;

@@ -46,32 +46,22 @@ export default function Project({ initialProjects = null }) {
   const [loading, setLoading] = useState(() => !hasInitial);
 
   useEffect(() => {
+    /* Skip redundant mount fetch when ISR/SSR already provided the default list. */
+    if (activeCategory === "All Web Project" && hasInitial) {
+      setProjects(initialProjects);
+      setLoading(false);
+      return;
+    }
+
     let alive = true;
+    const controller = new AbortController();
     const fetchProjects = async () => {
-      if (!(activeCategory === "All Web Project" && hasInitial)) {
-        setLoading(true);
-      }
+      setLoading(true);
       try {
         let data = [];
-        const opts = {
-          cache: "no-store",
-          headers: {
-            "Cache-Control": "no-cache",
-            Pragma: "no-cache",
-          },
-        };
-        const ts = Date.now();
-        if (activeCategory === "All Web Project") {
-          const res = await fetch(`/api/projects?t=${ts}`, opts);
-          const json = await res.json().catch(() => []);
-          if (!res.ok) throw new Error(json?.error || "Failed to load projects");
-          data = Array.isArray(json)
-            ? json
-            : Array.isArray(json?.projects)
-              ? json.projects
-              : [];
-        } else if (activeCategory === "All Mini Project") {
-          const res = await fetch(`/api/mini-projects?t=${ts}`, opts);
+        const opts = { signal: controller.signal };
+        if (activeCategory === "All Mini Project") {
+          const res = await fetch("/api/mini-projects", opts);
           const json = await res.json().catch(() => []);
           if (!res.ok) throw new Error(json?.error || "Failed to load mini projects");
           data = Array.isArray(json)
@@ -80,7 +70,7 @@ export default function Project({ initialProjects = null }) {
               ? json.projects
               : [];
         } else {
-          const res = await fetch(`/api/projects?t=${ts}`, opts);
+          const res = await fetch("/api/projects", opts);
           const json = await res.json().catch(() => []);
           if (!res.ok) throw new Error(json?.error || "Failed to load projects");
           const all = Array.isArray(json)
@@ -88,19 +78,21 @@ export default function Project({ initialProjects = null }) {
             : Array.isArray(json?.projects)
               ? json.projects
               : [];
-          data = all.filter(
-            (p) =>
-              p &&
-              Array.isArray(p.category) &&
-              p.category.includes(activeCategory),
-          );
+          data =
+            activeCategory === "All Web Project"
+              ? all
+              : all.filter(
+                  (p) =>
+                    p &&
+                    Array.isArray(p.category) &&
+                    p.category.includes(activeCategory),
+                );
         }
         if (alive) setProjects(data.filter((p) => p && typeof p === "object"));
       } catch (err) {
+        if (err?.name === "AbortError") return;
         console.error("Error fetching projects:", err);
-        if (alive && !(activeCategory === "All Web Project" && hasInitial)) {
-          setProjects([]);
-        }
+        if (alive) setProjects([]);
       } finally {
         if (alive) setLoading(false);
       }
@@ -109,8 +101,9 @@ export default function Project({ initialProjects = null }) {
     fetchProjects();
     return () => {
       alive = false;
+      controller.abort();
     };
-  }, [activeCategory, hasInitial]);
+  }, [activeCategory, hasInitial, initialProjects]);
 
   return (
     <section className="bg-[#0F172B] min-h-[calc(100vh-116px)] flex flex-col md:flex-row md:h-[calc(100vh-116px)] md:overflow-hidden">

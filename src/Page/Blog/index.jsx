@@ -227,13 +227,13 @@ export default function Blog({ initialPosts = null }) {
   const [recentOpen, setRecentOpen] = useState(true);
 
   useEffect(() => {
+    /* Skip redundant mount fetch when ISR/SSR already provided the posts. */
+    if (hasInitial) return;
     let alive = true;
+    const controller = new AbortController();
     (async () => {
       try {
-        const res = await fetch(`/api/blog?t=${Date.now()}`, {
-          cache: "no-store",
-          headers: { "Cache-Control": "no-cache", Pragma: "no-cache" },
-        });
+        const res = await fetch("/api/blog", { signal: controller.signal });
         const json = await res.json().catch(() => ({}));
         if (!alive) return;
         if (!res.ok) throw new Error(json?.error || "Failed to load posts");
@@ -244,13 +244,15 @@ export default function Blog({ initialPosts = null }) {
             : [];
         setPosts(list.filter((p) => p && typeof p === "object" && p.slug));
       } catch (err) {
-        if (alive && !hasInitial) setError(err.message || "Failed to load posts");
+        if (err?.name === "AbortError") return;
+        if (alive) setError(err.message || "Failed to load posts");
       } finally {
         if (alive) setLoading(false);
       }
     })();
     return () => {
       alive = false;
+      controller.abort();
     };
   }, [hasInitial]);
 

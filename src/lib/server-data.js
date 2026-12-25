@@ -150,8 +150,11 @@ export const getServerBlogPosts = cache(async () => {
         all = bundledList;
       } else {
         /* Merge structured SEO fields (cover, directAnswer, faq, updatedAt) from
-           the git-tracked BUNDLED blog.json when it is strictly newer than the DB row. */
+           the git-tracked BUNDLED blog.json when it is strictly newer than the DB row,
+           and include any new git-tracked articles not yet inserted into Postgres. */
+        const seenSlugs = new Set();
         all = all.map((dbPost) => {
+          if (dbPost?.slug) seenSlugs.add(dbPost.slug);
           const b = dbPost?.slug ? bundledBySlug.get(dbPost.slug) : null;
           if (!b) return dbPost;
           const dbUpdated = dbPost.updatedAt || dbPost.updated_at || "";
@@ -168,6 +171,11 @@ export const getServerBlogPosts = cache(async () => {
             updatedAt: dbUpdated || b.updatedAt || dbPost.date,
           };
         });
+        for (const b of bundledList) {
+          if (b && b.slug && b.published !== false && !seenSlugs.has(b.slug)) {
+            all.push(b);
+          }
+        }
       }
 
       return (Array.isArray(all) ? all : [])

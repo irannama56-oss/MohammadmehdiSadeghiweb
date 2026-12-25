@@ -33,7 +33,9 @@ export default async function handler(req, res) {
   if (!Array.isArray(all) || all.length === 0) {
     all = bundledList;
   } else {
+    const seenSlugs = new Set();
     all = all.map((dbPost) => {
+      if (dbPost?.slug) seenSlugs.add(dbPost.slug);
       const b = dbPost?.slug ? bundledBySlug.get(dbPost.slug) : null;
       if (!b) return dbPost;
       const dbUpdated = dbPost.updatedAt || dbPost.updated_at || "";
@@ -50,6 +52,11 @@ export default async function handler(req, res) {
         updatedAt: dbUpdated || b.updatedAt || dbPost.date,
       };
     });
+    for (const b of bundledList) {
+      if (b && b.slug && b.published !== false && !seenSlugs.has(b.slug)) {
+        all.push(b);
+      }
+    }
   }
 
   const posts = (Array.isArray(all) ? all : [])

@@ -42,8 +42,11 @@ function PostCover({ post, height = 180 }) {
           <img
             src={post.cover}
             alt={post.coverAlt || post.title || "Article cover"}
+            width={600}
+            height={315}
             loading="lazy"
             decoding="async"
+            fetchPriority="low"
             className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
           {/* Subtle dark gradient overlay for legibility */}

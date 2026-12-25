@@ -132,33 +132,60 @@ export const getServerBlogPosts = cache(async () => {
   return cachedLoad(
     "blog:posts",
     async () => {
+      const bundledRaw = await listData("blog.json").catch(() => BUNDLED["blog.json"]);
+      const bundledList = Array.isArray(bundledRaw)
+        ? bundledRaw
+        : Array.isArray(bundledRaw?.posts)
+          ? bundledRaw.posts
+          : [];
+      const bundledBySlug = new Map(
+        bundledList.filter((p) => p && p.slug).map((p) => [p.slug, p]),
+      );
+
       let all = null;
       if (dbConfigured()) {
         all = await pgListBlogPosts();
       }
       if (!Array.isArray(all) || all.length === 0) {
-        const raw = await listData("blog.json");
-        all = Array.isArray(raw)
-          ? raw
-          : Array.isArray(raw?.posts)
-            ? raw.posts
-            : [];
+        all = bundledList;
+      } else {
+        /* Merge structured SEO fields (cover, directAnswer, faq, updatedAt) from
+           the bundled post when the bundled version is strictly newer. */
+        all = all.map((dbPost) => {
+          const b = dbPost?.slug ? bundledBySlug.get(dbPost.slug) : null;
+          if (!b) return dbPost;
+          if (b.updatedAt && (!dbPost.updatedAt || String(b.updatedAt) > String(dbPost.updatedAt))) {
+            return { ...dbPost, ...b };
+          }
+          return {
+            ...b,
+            ...dbPost,
+            cover: dbPost.cover || b.cover || "",
+            coverAlt: dbPost.coverAlt || b.coverAlt || "",
+            directAnswer: dbPost.directAnswer || b.directAnswer || "",
+            faq: Array.isArray(dbPost.faq) && dbPost.faq.length > 0 ? dbPost.faq : b.faq || [],
+            updatedAt: dbPost.updatedAt || b.updatedAt || dbPost.date,
+          };
+        });
       }
+
       return (Array.isArray(all) ? all : [])
         .filter((p) => p && p.slug && p.published !== false)
         .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")))
         .map((p) => ({
           ...p,
           tags: Array.isArray(p.tags) ? p.tags : [],
+          faq: Array.isArray(p.faq) ? p.faq : [],
           excerpt:
             p.excerpt ||
             (typeof p.content === "string"
               ? p.content
                   .replace(/!\[.*?\]\(.*?\)/g, "")
+                  .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
                   .replace(/^#+\s+/gm, "")
                   .replace(/\s+/g, " ")
                   .trim()
-                  .slice(0, 160)
+                  .slice(0, 155)
               : ""),
           readTime: readTimeFrom(p.content),
         }));

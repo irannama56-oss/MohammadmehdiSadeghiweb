@@ -5,6 +5,18 @@ const RTL_RE = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/;
 
 export const isRTL = (text) => RTL_RE.test(String(text || ""));
 
+/* Deterministic heading ID for 100% TOC ↔ H2 sync */
+export function headingId(text, fallbackIdx = 0) {
+  const slug = String(text || "")
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9\u0600-\u06FF\s-]/g, "")
+    .replace(/\s+/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "");
+  return slug || `section-${fallbackIdx}`;
+}
+
 /* ~200 wpm; Persian text is read a little slower */
 export function readTime(post) {
   let contentText = "";
@@ -19,6 +31,7 @@ export function readTime(post) {
   }
   const words = String(contentText || "")
     .replace(/!\[.*?\]\(.*?\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .trim()
     .split(/\s+/)
     .filter(Boolean).length;
@@ -26,7 +39,7 @@ export function readTime(post) {
   return `${mins} min read`;
 }
 
-export function excerptFrom(post, len = 150) {
+export function excerptFrom(post, len = 155) {
   if (post && post.excerpt) return post.excerpt;
   let text = "";
   if (post && post.content) {
@@ -39,6 +52,7 @@ export function excerptFrom(post, len = 150) {
   }
   const clean = String(text || "")
     .replace(/!\[.*?\]\(.*?\)/g, "")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
     .replace(/^#+\s+/gm, "")
     .replace(/\s+/g, " ")
     .trim();
@@ -54,19 +68,29 @@ export function formatDate(value) {
   return `${Number(d)} ${MONTHS[Number(mo) - 1] || mo} ${y}`;
 }
 
+function splitTableRow(line) {
+  return line
+    .trim()
+    .replace(/^\|/, "")
+    .replace(/\|$/, "")
+    .split("|")
+    .map((c) => c.trim());
+}
+
 /* Convert content into structured visual blocks for rendering and editing.
    Supports:
    - "p": Paragraph
-   - "h": Section Heading
+   - "h": Section Heading (H2)
+   - "h3": Subsection Heading (H3)
    - "img": In-content Image with URL, Alt text and optional Caption
    - "ul" / "ol": Bullet / Numbered lists
    - "quote": Callout quote box
+   - "table": Markdown comparison table ({ headers, rows })
 */
 export function parseBlocks(content) {
   if (Array.isArray(content)) return content;
   if (!content) return [];
 
-  // If stored as JSON string of blocks
   if (typeof content === "string" && content.trim().startsWith("[") && content.trim().endsWith("]")) {
     try {
       const parsed = JSON.parse(content);
@@ -85,16 +109,20 @@ export function parseBlocks(content) {
     const lines = chunk.split("\n").map((l) => l.trim()).filter(Boolean);
     if (!lines.length) continue;
 
-    let currentParagraph = [];
+    // Markdown table: header row + separator row (|---|---|) + body rows
+    if (
+      lines.length >= 2 &&
+      lines[0].includes("|") &&
+      /^\|?[\s:|-]+\|[\s:|-]+\|?$/.test(lines[1]) &&
+      lines[1].includes("-")
+    ) {
+      const headers = splitTableRow(lines[0]);
+      const rows = lines.slice(2).map(splitTableRow).filter((r) => r.some(Boolean));
+      blocks.push({ type: "table", headers, rows });
+      continue;
+    }
 
-    const flushParagraph = () => {
-      if (currentParagraph.length) {
-        blocks.push({ type: "p", text: currentParagraph.join(" ") });
-        currentParagraph = [];
-      }
-    };
-
-    // Check for lists
+    // Lists
     if (lines.every((l) => /^[-*•]\s+/.test(l))) {
       blocks.push({ type: "ul", items: lines.map((l) => l.replace(/^[-*•]\s+/, "")) });
       continue;
@@ -103,6 +131,14 @@ export function parseBlocks(content) {
       blocks.push({ type: "ol", items: lines.map((l) => l.replace(/^\d+[.)]\s+/, "")) });
       continue;
     }
+
+    let currentParagraph = [];
+    const flushParagraph = () => {
+      if (currentParagraph.length) {
+        blocks.push({ type: "p", text: currentParagraph.join(" ") });
+        currentParagraph = [];
+      }
+    };
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
@@ -120,14 +156,21 @@ export function parseBlocks(content) {
         continue;
       }
 
-      // Headings
+      // H3 heading
+      if (/^###\s+/.test(line)) {
+        flushParagraph();
+        blocks.push({ type: "h3", text: line.replace(/^###\s+/, "") });
+        continue;
+      }
+
+      // H2 heading (and normalize #, ##, ####)
       if (/^#{1,4}\s+/.test(line)) {
         flushParagraph();
         blocks.push({ type: "h", text: line.replace(/^#{1,4}\s+/, "") });
         continue;
       }
 
-      // Blockquotes
+      // Blockquote
       if (/^>\s+/.test(line)) {
         flushParagraph();
         blocks.push({ type: "quote", text: line.replace(/^>\s+/, "") });
@@ -147,10 +190,17 @@ export function blocksToMarkdown(blocks) {
   return blocks
     .map((b) => {
       if (b.type === "h") return `## ${b.text}`;
+      if (b.type === "h3") return `### ${b.text}`;
       if (b.type === "img") {
         return b.caption
           ? `![${b.alt || ""}](${b.url} "${b.caption}")`
           : `![${b.alt || ""}](${b.url})`;
+      }
+      if (b.type === "table") {
+        const hdr = `| ${(b.headers || []).join(" | ")} |`;
+        const sep = `| ${(b.headers || []).map(() => "---").join(" | ")} |`;
+        const body = (b.rows || []).map((r) => `| ${r.join(" | ")} |`).join("\n");
+        return `${hdr}\n${sep}\n${body}`;
       }
       if (b.type === "ul") {
         return (b.items || []).map((it) => `- ${it}`).join("\n");

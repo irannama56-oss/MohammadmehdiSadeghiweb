@@ -61,6 +61,35 @@ body {
   background: #ffb86a;
 }
 
+/* ---------- Full-screen mobile nav overlay (GPU-only transform + opacity) ---------- */
+.mobile-overlay {
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mobile-overlay.is-open {
+  opacity: 1;
+  transform: translateY(0);
+}
+.mobile-nav-item {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.mobile-overlay.is-open .mobile-nav-item {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mobile-overlay,
+  .mobile-nav-item {
+    transition: none;
+    transform: none;
+  }
+}
+
 
 .no-scrollbar {
   -ms-overflow-style: none;

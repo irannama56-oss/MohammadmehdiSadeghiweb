@@ -83,7 +83,7 @@ export default function Form({
       >
         <label className="flex flex-col gap-1.5">
           <p style={{ color: gray }}>_Name</p>
-          <input
+          <input dir="auto"
             className={inputClass}
             type="text"
             placeholder="Mohammad"
@@ -110,7 +110,7 @@ export default function Form({
                 </option>
               ))}
             </select>
-            <input
+            <input dir="ltr"
               className={`${inputClass} min-w-0 flex-1`}
               type="tel"
               placeholder="9150669620"
@@ -121,7 +121,7 @@ export default function Form({
         </label>
         <label className="flex flex-col gap-1.5">
           <p style={{ color: gray }}>_Message</p>
-          <textarea
+          <textarea dir="auto"
             className={`${inputClass} h-28 resize-none`}
             placeholder="E-commerce website"
             value={message}

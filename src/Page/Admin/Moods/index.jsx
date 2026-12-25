@@ -64,10 +64,12 @@ export default function MoodsPage() {
     return <p className="text-[#68768C] text-[12px]">loading…</p>;
   }
 
-  const filtered = songs.filter(
+  const filtered = (Array.isArray(songs) ? songs : []).filter(
     (s) =>
       !filter ||
-      `${s.name} ${s.artist}`.toLowerCase().includes(filter.toLowerCase()),
+      `${s?.name || ""} ${s?.artist || ""}`
+        .toLowerCase()
+        .includes(String(filter).toLowerCase()),
   );
 
   return (

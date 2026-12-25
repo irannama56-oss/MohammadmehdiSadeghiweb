@@ -32,6 +32,7 @@ function formatTime(iso) {
 }
 
 function shortDate(d) {
+  if (!d || typeof d !== "string" || !d.includes("-")) return "—";
   const [, m, day] = d.split("-");
   return `${m}/${day}`;
 }

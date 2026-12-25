@@ -190,7 +190,7 @@ export default function ProjectCard({ project, index }) {
         <div className="mt-auto">
           {project.url && String(project.url).trim() ? (
             <a
-              href={project.url}
+              href={String(project.url).trim().replace(/^\.\.\//, "/")}
               target="_blank"
               rel="noopener noreferrer"
               className="text-[13px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg 

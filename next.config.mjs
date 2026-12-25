@@ -15,6 +15,11 @@ const nextConfig = {
         permanent: true,
       },
       {
+        source: "/admin/admin/:path*",
+        destination: "/admin/:path*",
+        permanent: true,
+      },
+      {
         source: "/blog/stop-guessing-at-responsive-bugs",
         destination: "/blog",
         permanent: true,

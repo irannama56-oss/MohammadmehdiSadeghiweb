@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 
 export default function CodeView({ name, phoneNumber, message }) {
   const purple = "#615FFF";
@@ -8,7 +8,10 @@ export default function CodeView({ name, phoneNumber, message }) {
   const yellow = "#FFB86A";
   const gray = "#68768C";
 
-  const todayDate = new Date();
+  const [dateLabel, setDateLabel] = useState("");
+  useEffect(() => {
+    setDateLabel(new Date().toDateString());
+  }, []);
 
   return (
     <div className="hidden xl:block flex-1 min-w-0 h-[calc(100vh-116px)] overflow-y-auto py-6 px-6 2xl:pr-16">
@@ -66,7 +69,7 @@ export default function CodeView({ name, phoneNumber, message }) {
         </span>{" "}
         <span style={{ color: purple }}>date</span>
         <span style={{ color: gray }}>:</span>{" "}
-        <span style={{ color: yellow }}>"{todayDate.toDateString()}"</span>
+        <span style={{ color: yellow }}>"{dateLabel}"</span>
         <br />
         <span className="mr-8" style={{ color: gray }}>
           08

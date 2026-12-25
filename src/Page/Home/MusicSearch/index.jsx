@@ -1,7 +1,11 @@
 "use client";
 
 import React, { useState, useCallback } from "react";
-import Music from "../../../Components/Music";
+import dynamic from "next/dynamic";
+const Music = dynamic(() => import("../../../Components/Music"), {
+  ssr: false,
+  loading: () => <Loading variant="music" />,
+});
 import Loading from "../../../Components/Loading";
 import useClickTrack from "../../../Hooks/useClickTrack";
 import { musicUrl } from "../../../lib/musicUrl";

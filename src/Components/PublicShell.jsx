@@ -1,66 +1,56 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { usePathname } from "next/navigation";
+import dynamic from "next/dynamic";
 import Header from "./Header";
 import Footer from "./Footer";
 import VisitTracker from "./VisitTracker";
 import ErrorBoundary from "./ErrorBoundary";
-import BootLoader from "./BootLoader";
-import PageTransition from "./PageTransition";
-import Cursor from "./Cursor";
 import { SiteInfoProvider } from "../Hooks/useSiteInfo";
+
+/* Lazy-load non-critical chrome so initial LCP/FCP JS stays tiny */
+const PageTransition = dynamic(() => import("./PageTransition"), { ssr: false });
+const Cursor = dynamic(() => import("./Cursor"), { ssr: false });
 
 export default function PublicShell({ children, initialSite = null }) {
   const pathname = usePathname() || "/";
   const isAdmin = pathname.startsWith("/admin");
 
-  const [booted, setBooted] = useState(true);
-  useEffect(() => {
-    try {
-      if (sessionStorage.getItem("booted") !== "1") {
-        setBooted(false);
-      }
-    } catch {
-      /* ignore storage errors */
-    }
-  }, []);
-
-  const handleBooted = useCallback(() => {
-    try {
-      sessionStorage.setItem("booted", "1");
-    } catch {
-      /* private mode */
-    }
-    setBooted(true);
-  }, []);
-
+  const [isDesktopPointer, setIsDesktopPointer] = useState(false);
   const [transitioning, setTransitioning] = useState(false);
+  const [hasNavigated, setHasNavigated] = useState(false);
   const prevPath = useRef(pathname);
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.matchMedia?.("(pointer: fine)").matches) {
+      setIsDesktopPointer(true);
+    }
+  }, []);
 
   useEffect(() => {
     if (prevPath.current !== pathname) {
       prevPath.current = pathname;
+      setHasNavigated(true);
       setTransitioning(true);
-      const timer = setTimeout(() => setTransitioning(false), 850);
+      const timer = setTimeout(() => setTransitioning(false), 650);
       return () => clearTimeout(timer);
     }
   }, [pathname]);
 
   return (
     <SiteInfoProvider initialSite={initialSite}>
-      <Cursor />
+      {isDesktopPointer && <Cursor />}
       {isAdmin ? (
         children
       ) : (
         <>
           <VisitTracker />
-          {!booted && <BootLoader onDone={handleBooted} />}
           <Header />
-          <PageTransition active={transitioning} path={pathname} />
+          {transitioning && <PageTransition active={transitioning} path={pathname} />}
           <ErrorBoundary key={pathname}>
             <main
-              className="page-reveal"
+              className={hasNavigated ? "page-reveal" : undefined}
               key={pathname}
               style={{ minHeight: "calc(100vh - 116px)" }}
             >

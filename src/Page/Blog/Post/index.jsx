@@ -372,9 +372,14 @@ export default function BlogPost({ initialPost = null, initialAllPosts = null })
         <SnakeBar />
       </div>
 
-      {/* ── Middle Sidebar (Navigation, Outline & Related Articles) ── */}
-      <nav aria-label="Article navigation" className="w-full md:w-60 lg:w-72 xl:w-[360px] 2xl:w-[457px] shrink-0 border-b md:border-b-0 md:border-r border-[#90a1b977] md:h-[calc(100vh-116px)] md:overflow-y-auto text-[#90A1B9]">
-        <div className="p-4 border-b border-[#90a1b977]">
+      {/* ── Middle Sidebar (Navigation, Outline & Related Articles) ──
+          On mobile, moves cleanly BELOW the article so the H1 + cover image
+          land immediately above the fold. */}
+      <nav
+        aria-label="Article navigation"
+        className="order-2 md:order-1 w-full md:w-64 lg:w-72 xl:w-[340px] 2xl:w-[420px] shrink-0 border-t md:border-t-0 md:border-r border-[#90a1b944] md:h-[calc(100vh-116px)] md:overflow-y-auto text-[#90A1B9] bg-[#0B1324] md:bg-transparent"
+      >
+        <div className="hidden md:block p-4 border-b border-[#90a1b944]">
           <Link
             href="/blog"
             className="inline-flex items-center justify-center gap-2 text-[13px] font-medium px-4 py-2.5 rounded-lg border border-[#314158] hover:border-[#615FFF] hover:text-white hover:bg-[#615FFF15] duration-150 text-[#90A1B9] w-full"
@@ -397,14 +402,14 @@ export default function BlogPost({ initialPost = null, initialAllPosts = null })
 
         {/* Outline / Table of contents (100% synced with H2 IDs & text) */}
         {headings.length > 0 && (
-          <div className="border-b border-[#90a1b977]">
+          <div className="border-b border-[#90a1b944]">
             <button
               type="button"
               onClick={() => setOutlineOpen((prev) => !prev)}
               aria-expanded={outlineOpen}
-              className="px-4 sm:px-6 py-3 w-full flex items-center justify-between text-white cursor-pointer select-none hover:bg-[#7888a011] duration-150"
+              className="px-4 sm:px-6 py-3.5 w-full flex items-center justify-between text-white cursor-pointer select-none hover:bg-[#7888a011] duration-150"
             >
-              <span className="flex items-center gap-2 text-[12px] font-semibold">
+              <span className="flex items-center gap-2 text-[13px] font-semibold">
                 <img
                   loading="lazy"
                   decoding="async"
@@ -414,48 +419,61 @@ export default function BlogPost({ initialPost = null, initialAllPosts = null })
                   aria-hidden="true"
                   src="/assets/Images/icon folder.svg"
                   alt=""
-                  className="w-3.5 h-3.5"
+                  className="w-3.5 h-3.5 shrink-0"
                 />
                 Table of Contents
               </span>
-              <img
-                loading="lazy"
-                decoding="async"
-                fetchPriority="low"
-                width="10"
-                height="10"
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden="true"
-                className={`w-2.5 duration-200 ${outlineOpen ? "rotate-90" : "rotate-0"}`}
-                src="/assets/Images/Vector.svg"
-                alt=""
-              />
+                className={`text-[#90A1B9] shrink-0 transition-transform duration-200 ${outlineOpen ? "rotate-90" : "rotate-0"}`}
+              >
+                <path d="M6 4l4 4-4 4" />
+              </svg>
             </button>
-            <ul className={`${outlineOpen ? "flex" : "hidden"} flex-col pb-3 gap-1 px-3`}>
-              {headings.map((h) => (
-                <li key={h.id}>
-                  <a
-                    href={`#${h.id}`}
-                    className="px-3 py-1.5 rounded text-[12px] flex items-center gap-2 hover:text-white hover:bg-[#7888a01a] duration-150 truncate"
-                  >
-                    <span style={{ color: PURPLE }} aria-hidden="true">#</span>
-                    <span className="truncate">{h.text}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+            <div
+              className="grid transition-[grid-template-rows,opacity] duration-200 ease-out"
+              style={{
+                gridTemplateRows: outlineOpen ? "1fr" : "0fr",
+                opacity: outlineOpen ? 1 : 0,
+              }}
+            >
+              <ul className="overflow-hidden flex flex-col gap-1 px-3 pb-3">
+                {headings.map((h) => (
+                  <li key={h.id}>
+                    <a
+                      href={`#${h.id}`}
+                      className="px-3 py-2 rounded-lg text-[12.5px] leading-5 flex items-start gap-2 hover:text-white hover:bg-[#7888a01a] duration-150"
+                    >
+                      <span style={{ color: PURPLE }} aria-hidden="true" className="shrink-0 font-mono">
+                        #
+                      </span>
+                      <span className="break-words min-w-0">{h.text}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
           </div>
         )}
 
         {/* Other articles */}
         {allPosts.length > 1 && (
-          <div className="border-b border-[#90a1b977]">
+          <div className="border-b border-[#90a1b944]">
             <button
               type="button"
               onClick={() => setOtherPostsOpen((prev) => !prev)}
               aria-expanded={otherPostsOpen}
-              className="px-4 sm:px-6 py-3 w-full flex items-center justify-between text-white cursor-pointer select-none hover:bg-[#7888a011] duration-150"
+              className="px-4 sm:px-6 py-3.5 w-full flex items-center justify-between text-white cursor-pointer select-none hover:bg-[#7888a011] duration-150"
             >
-              <span className="flex items-center gap-2 text-[12px] font-semibold">
+              <span className="flex items-center gap-2 text-[13px] font-semibold">
                 <img
                   loading="lazy"
                   decoding="async"
@@ -465,44 +483,57 @@ export default function BlogPost({ initialPost = null, initialAllPosts = null })
                   aria-hidden="true"
                   src="/assets/Images/icon folder2.svg"
                   alt=""
-                  className="w-3.5 h-3.5"
+                  className="w-3.5 h-3.5 shrink-0"
                 />
                 More Articles
               </span>
-              <img
-                loading="lazy"
-                decoding="async"
-                fetchPriority="low"
-                width="10"
-                height="10"
+              <svg
+                viewBox="0 0 16 16"
+                width="14"
+                height="14"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
                 aria-hidden="true"
-                className={`w-2.5 duration-200 ${otherPostsOpen ? "rotate-90" : "rotate-0"}`}
-                src="/assets/Images/Vector.svg"
-                alt=""
-              />
+                className={`text-[#90A1B9] shrink-0 transition-transform duration-200 ${otherPostsOpen ? "rotate-90" : "rotate-0"}`}
+              >
+                <path d="M6 4l4 4-4 4" />
+              </svg>
             </button>
-            <ul className={`${otherPostsOpen ? "flex" : "hidden"} flex-col pb-3 gap-1 px-3`}>
-              {allPosts
-                .filter((p) => p.slug !== slug)
-                .slice(0, 6)
-                .map((p) => (
-                  <li key={p.id ?? p.slug}>
-                    <Link
-                      href={`/blog/${p.slug}`}
-                      className="px-3 py-1.5 rounded text-[12px] flex items-center gap-2 hover:text-white hover:bg-[#7888a01a] duration-150 truncate"
-                    >
-                      <span style={{ color: PURPLE }} aria-hidden="true">•</span>
-                      <span className="truncate">{p.title}</span>
-                    </Link>
-                  </li>
-                ))}
-            </ul>
+            <div
+              className="grid transition-[grid-template-rows,opacity] duration-200 ease-out"
+              style={{
+                gridTemplateRows: otherPostsOpen ? "1fr" : "0fr",
+                opacity: otherPostsOpen ? 1 : 0,
+              }}
+            >
+              <ul className="overflow-hidden flex flex-col gap-1 px-3 pb-3">
+                {allPosts
+                  .filter((p) => p.slug !== slug)
+                  .slice(0, 6)
+                  .map((p) => (
+                    <li key={p.id ?? p.slug}>
+                      <Link
+                        href={`/blog/${p.slug}`}
+                        className="px-3 py-2 rounded-lg text-[12.5px] leading-5 flex items-start gap-2 hover:text-white hover:bg-[#7888a01a] duration-150"
+                      >
+                        <span style={{ color: PURPLE }} aria-hidden="true" className="shrink-0">
+                          •
+                        </span>
+                        <span className="break-words min-w-0">{p.title}</span>
+                      </Link>
+                    </li>
+                  ))}
+              </ul>
+            </div>
           </div>
         )}
 
         {/* Metadata section */}
         {post && (
-          <div className="p-5 text-[11px] text-[#68768C] flex flex-col gap-2">
+          <div className="p-5 text-[11.5px] leading-6 text-[#68768C] flex flex-col gap-1.5">
             <p className="text-[#90A1B9] font-semibold">// Article Info</p>
             <p>Author: Mohammad Mehdi Sadeghi</p>
             <p>Published: {formatDate(post.date)}</p>
@@ -511,14 +542,32 @@ export default function BlogPost({ initialPost = null, initialAllPosts = null })
             )}
             <p>Reading Time: {readTime(post)}</p>
             {Array.isArray(post.tags) && post.tags.length > 0 && (
-              <p>Topics: {post.tags.join(", ")}</p>
+              <p className="break-words">Topics: {post.tags.join(", ")}</p>
             )}
           </div>
         )}
       </nav>
 
       {/* ── Right Content / Article Body ── */}
-      <div className="flex-1 min-w-0 p-4 sm:p-6 md:p-8 lg:p-12 md:h-[calc(100vh-116px)] md:overflow-y-auto">
+      <div className="order-1 md:order-2 flex-1 min-w-0 overflow-x-hidden p-4 sm:p-6 md:p-8 lg:p-12 md:h-[calc(100vh-116px)] md:overflow-y-auto">
+        <Link
+          href="/blog"
+          className="md:hidden inline-flex items-center gap-1.5 text-[12.5px] font-medium px-3 py-1.5 mb-4 rounded-lg border border-[#314158] bg-[#081224] text-[#90A1B9] hover:border-[#615FFF] hover:text-white transition-colors"
+        >
+          <svg
+            className="w-3.5 h-3.5"
+            viewBox="0 0 16 16"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M11 3L6 8l5 5" />
+          </svg>
+          All articles
+        </Link>
         {loading ? (
           <div className="max-w-3xl mx-auto">
             <Loading variant="article" />

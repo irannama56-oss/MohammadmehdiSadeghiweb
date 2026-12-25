@@ -115,17 +115,17 @@ export default function Skills() {
   }, []);
 
   return (
-    <div className="w-full min-w-0 py-6 sm:py-8 px-3 sm:px-6 md:px-8 lg:px-12 md:h-[calc(100vh-116px)] md:overflow-y-auto">
+    <div className="w-full min-w-0 py-4 sm:py-8 px-3 sm:px-6 md:px-8 lg:px-12 md:h-[calc(100vh-116px)] md:overflow-y-auto">
       {loading ? (
         <Loading variant="skills" count={6} />
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-3.5 sm:gap-4 lg:gap-5">
+        <div className="grid grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-2.5 sm:gap-4 lg:gap-5">
         {skills.map((skill, i) => (
           <div
             key={skill.name}
             onMouseEnter={() => setHovered(skill.name)}
             onMouseLeave={() => setHovered(null)}
-            className="relative flex items-center gap-5 p-5 rounded-lg cursor-pointer duration-300"
+            className="relative flex flex-col sm:flex-row items-center justify-center sm:justify-start text-center sm:text-left gap-2.5 sm:gap-5 p-3.5 sm:p-5 rounded-lg cursor-pointer duration-300"
             style={{
               background: hovered === skill.name ? "#0F172B" : "#081224",
               border: `1px solid ${hovered === skill.name ? purple : "#90a1b933"}`,
@@ -139,7 +139,7 @@ export default function Skills() {
             })}
           >
             <span
-              className="absolute top-3 right-3 text-[11px] select-none"
+              className="absolute top-2 right-2.5 sm:top-3 sm:right-3 text-[10px] sm:text-[11px] select-none"
               style={{ color: "#3d4f6b", fontFamily: "monospace" }}
             >
               {String(i + 1).padStart(2, "0")}
@@ -151,7 +151,7 @@ export default function Skills() {
               fetchPriority="low"
               width="56"
               height="56"
-              className="w-14 h-14 object-contain flex-shrink-0"
+              className="w-11 h-11 sm:w-14 sm:h-14 object-contain flex-shrink-0"
               src={resolveSkillIcon(skill)}
               alt={`${skill.name} — Mohammad Mehdi Sadeghi Full-Stack Developer skill`}
               onError={(e) => {
@@ -162,7 +162,7 @@ export default function Skills() {
 
             <div className="flex flex-col gap-1">
               <h3
-                className="text-[15px] font-semibold duration-300"
+                className="text-[13px] sm:text-[15px] font-semibold leading-tight duration-300"
                 style={{ color: hovered === skill.name ? "#ffffff" : gray }}
               >
                 {skill.name}
@@ -170,7 +170,7 @@ export default function Skills() {
             </div>
 
             <div
-              className="absolute bottom-3 right-3 w-2 h-2 rounded-full duration-300"
+              className="absolute bottom-2 right-2 sm:bottom-3 sm:right-3 w-2 h-2 rounded-full duration-300"
               style={{
                 background: hovered === skill.name ? "#00D5BE" : "transparent",
                 boxShadow: hovered === skill.name ? "0 0 6px #00D5BE" : "none",

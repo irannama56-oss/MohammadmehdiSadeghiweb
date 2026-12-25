@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAdminAuth } from "../../../Hooks/useAdminAuth";
 
 const navItems = [
@@ -87,12 +87,12 @@ export default function AdminLayout() {
           </p>
         </div>
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          <Link
-            to="/"
+          <a
+            href="/"
             className="text-[10px] sm:text-[11px] px-2.5 sm:px-3 py-1.5 rounded-md border border-[#314158] text-[#90A1B9] hover:border-[#90A1B9] hover:text-white duration-150"
           >
             view-site
-          </Link>
+          </a>
           <button
             onClick={handleLogout}
             className="text-[10px] sm:text-[11px] px-2.5 sm:px-3 py-1.5 rounded-md border border-[#314158] text-[#90A1B9] hover:border-[#C27AFF] hover:text-[#C27AFF] duration-150"

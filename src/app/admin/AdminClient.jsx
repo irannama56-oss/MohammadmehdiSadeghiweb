@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { BrowserRouter } from "react-router-dom";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
 
 function AdminLoading() {
   return (
@@ -31,9 +31,13 @@ export default function AdminClient() {
 
   if (!mounted) return <AdminLoading />;
 
+  /* No basename: internal Admin links/redirects already use absolute /admin/... paths. */
   return (
-    <BrowserRouter basename="/admin">
-      <AdminApp />
+    <BrowserRouter>
+      <Routes>
+        <Route path="/admin/*" element={<AdminApp />} />
+        <Route path="*" element={<AdminApp />} />
+      </Routes>
     </BrowserRouter>
   );
 }

@@ -130,7 +130,7 @@ export default function FilterBox({
   };
 
   return (
-    <section className="flex justify-start md:h-full border-b md:border-b-0 border-[#90a1b977]">
+    <section className="flex justify-start md:h-full border-[#90a1b977]">
       <div className="hidden lg:block relative w-14 border-r border-[#90a1b977] h-[calc(100vh-116px)]">
         <SnakeBar />
       </div>
@@ -201,7 +201,7 @@ export default function FilterBox({
               return next;
             });
           }}
-          className="px-4 py-3 w-full flex items-center gap-2.5 border-b-[1px] border-[#90a1b977] text-white cursor-pointer select-none"
+          className={`px-4 py-3 w-full flex items-center gap-2.5 text-white cursor-pointer select-none ${miniOpen ? "border-b-[1px] border-[#90a1b977]" : ""}`}
         >
           mini-project
           <img loading="lazy" decoding="async" fetchPriority="low" width="12" height="12" aria-hidden="true"

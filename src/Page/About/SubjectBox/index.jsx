@@ -71,10 +71,10 @@ export default function SubjectBox({
 
         {mobileContent}
 
-        <ul className="flex flex-col pb-3 gap-1.5 h-fit">
+        <ul className={`flex flex-col gap-1.5 h-fit ${contactsOpen ? "pb-2 md:pb-3" : "md:pb-3"}`}>
           <h2
             onClick={() => setContactsOpen((prev) => !prev)}
-            className="px-4 sm:px-7 py-3.5 w-full flex items-center gap-2.5 border-b-[1px] border-t-[1px] text-white border-[#90a1b977] cursor-pointer select-none md:cursor-default"
+            className={`px-4 sm:px-7 py-3.5 w-full flex items-center gap-2.5 text-white border-[#90a1b977] cursor-pointer select-none md:cursor-default ${personalInfoOpen ? "border-t-[1px]" : "md:border-t-[1px]"} ${contactsOpen ? "border-b-[1px]" : "md:border-b-[1px]"}`}
           >
             contacts{" "}
             <img loading="lazy" decoding="async" fetchPriority="low" width="12" height="12" aria-hidden="true"
@@ -159,7 +159,7 @@ export default function SubjectBox({
               <span className="truncate">@MohammadMehdiSadeghi</span>
             </a>
           </li>
-          <li className={`border-b md:border-b-0 ${contactsOpen ? "flex" : "hidden"} md:flex`}>
+          <li className={`${contactsOpen ? "flex" : "hidden"} md:flex`}>
             <a
               className="w-full flex items-center gap-2.5 sm:gap-3 px-4 sm:px-6 md:px-5 lg:px-8 py-2.5 text-[12px] sm:text-[14px] hover:text-white hover:bg-[#7888a01a] transition-all duration-150 cursor-pointer min-w-0"
               href="https://www.linkedin.com/in/mohammad-mehdi-sadeghi"

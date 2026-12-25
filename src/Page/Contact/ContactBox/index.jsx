@@ -124,7 +124,7 @@ export default function ContactBox() {
             </li>
           )}
           {Boolean(linkedin) && (
-            <li className="border-b md:border-b-0">
+            <li>
               <a
                 className="w-full flex items-center gap-2.5 sm:gap-3 px-4 sm:px-6 md:px-5 lg:px-8 py-2.5 text-[12px] sm:text-[14px] hover:text-white hover:bg-[#7888a01a] transition-all duration-150 cursor-pointer min-w-0"
                 href={linkedin}

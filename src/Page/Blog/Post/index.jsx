@@ -6,7 +6,6 @@ import { useParams } from "next/navigation";
 import SnakeBar from "../../../Components/SnakeBar";
 import Loading from "../../../Components/Loading";
 import { formatDate, isRTL, parseBlocks, readTime } from "../../../lib/blog";
-import usePageSEO from "../../../Hooks/usePageSEO";
 
 const PURPLE = "#615FFF";
 const GRAY = "#90A1B9";

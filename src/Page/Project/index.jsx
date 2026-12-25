@@ -3,7 +3,6 @@
 import React, { useState, useEffect } from "react";
 import FilterBox from "./FilterBox";
 import ProjectSection from "./ProjectSection";
-import usePageSEO from "../../Hooks/usePageSEO";
 
 const PROJECT_SCHEMA = [
   {

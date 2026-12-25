@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh'
 import { defineConfig, globalIgnores } from 'eslint/config'
 
 export default defineConfig([
-  globalIgnores(['dist/**', 'public/Projects/**', '**/porskad-dist/**', '**/*-dist/**']),
+  globalIgnores(['dist/**', '.next/**', 'public/Projects/**', '**/porskad-dist/**', '**/*-dist/**']),
   {
     files: ['**/*.{js,jsx}'],
     extends: [js.configs.recommended],
@@ -41,6 +41,12 @@ export default defineConfig([
       'vite-plugin-mock-api.js',
       'vite.config.js',
       'api/**/*.js',
+      'src/app/**/*.{js,jsx}',
+      'src/lib/server-data.js',
+      'src/lib/musicUrl.js',
+      'src/Hooks/useAdminAuth.jsx',
+      'next.config.mjs',
+      'postcss.config.mjs',
       'scripts/**/*.{js,mjs}',
       'tools/**/*.{js,mjs}',
     ],

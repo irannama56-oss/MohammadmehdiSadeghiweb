@@ -5,7 +5,6 @@ import Link from "next/link";
 import SnakeBar from "../../Components/SnakeBar";
 import Loading from "../../Components/Loading";
 import useClickTrack from "../../Hooks/useClickTrack";
-import usePageSEO from "../../Hooks/usePageSEO";
 import { excerptFrom, formatDate, isRTL, readTime } from "../../lib/blog";
 
 const PURPLE = "#615FFF";

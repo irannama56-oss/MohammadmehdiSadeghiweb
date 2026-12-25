@@ -76,7 +76,7 @@ export default function Form({
   };
 
   return (
-    <div className="border-b md:border-b-0 md:border-r border-[#4B576D] w-full flex-1 min-w-0 flex items-center justify-center py-8 px-4 sm:px-6 md:px-8 lg:px-12 md:py-0 md:h-[calc(100vh-116px)] md:overflow-y-auto">
+    <div className="md:border-r border-[#4B576D] w-full flex-1 min-w-0 flex items-center justify-center py-6 px-4 sm:px-6 md:px-8 lg:px-12 md:py-0 md:h-[calc(100vh-116px)] md:overflow-y-auto">
       <form
         onSubmit={onSubmit}
         className="w-full max-w-[24rem] flex flex-col gap-5 sm:gap-7 my-auto"

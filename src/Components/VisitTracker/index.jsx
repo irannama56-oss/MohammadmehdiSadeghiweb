@@ -34,9 +34,15 @@ function getClientGeoHints() {
 
 const isBot = () => {
   if (typeof window === "undefined" || typeof navigator === "undefined") return false;
+  const host = window.location.hostname || "";
+  if (host === "localhost" || host === "127.0.0.1" || host === "::1" || host.endsWith(".local")) {
+    return true;
+  }
   return Boolean(
     navigator.webdriver ||
-    /Lighthouse|Googlebot|bingbot|crawler|spider/i.test(navigator.userAgent || "")
+    /Lighthouse|Googlebot|bingbot|crawler|spider|HeadlessChrome|Playwright|Puppeteer/i.test(
+      navigator.userAgent || "",
+    ),
   );
 };
 

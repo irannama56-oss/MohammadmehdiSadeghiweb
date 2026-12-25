@@ -13,8 +13,8 @@ export default function Home() {
           src="/assets/Images/background%20blurs.webp"
           alt=""
           aria-hidden="true"
-          width={900}
-          height={900}
+          width={564}
+          height={470}
           fetchPriority="high"
           decoding="sync"
           className="pointer-events-none select-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-full lg:w-[45%] h-auto max-w-none z-0"

@@ -16,13 +16,39 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "method not allowed" });
   }
 
+  const bundledRaw = await listData("blog.json").catch(() => []);
+  const bundledList = Array.isArray(bundledRaw)
+    ? bundledRaw
+    : Array.isArray(bundledRaw?.posts)
+      ? bundledRaw.posts
+      : [];
+  const bundledBySlug = new Map(
+    bundledList.filter((p) => p && p.slug).map((p) => [p.slug, p]),
+  );
+
   let all = null;
   if (dbConfigured()) {
     all = await pgListBlogPosts();
   }
   if (!Array.isArray(all) || all.length === 0) {
-    const raw = await listData("blog.json");
-    all = Array.isArray(raw) ? raw : Array.isArray(raw?.posts) ? raw.posts : [];
+    all = bundledList;
+  } else {
+    all = all.map((dbPost) => {
+      const b = dbPost?.slug ? bundledBySlug.get(dbPost.slug) : null;
+      if (!b) return dbPost;
+      if (b.updatedAt && (!dbPost.updatedAt || String(b.updatedAt) > String(dbPost.updatedAt))) {
+        return { ...dbPost, ...b };
+      }
+      return {
+        ...b,
+        ...dbPost,
+        cover: dbPost.cover || b.cover || "",
+        coverAlt: dbPost.coverAlt || b.coverAlt || "",
+        directAnswer: dbPost.directAnswer || b.directAnswer || "",
+        faq: Array.isArray(dbPost.faq) && dbPost.faq.length > 0 ? dbPost.faq : b.faq || [],
+        updatedAt: dbPost.updatedAt || b.updatedAt || dbPost.date,
+      };
+    });
   }
 
   const posts = (Array.isArray(all) ? all : [])

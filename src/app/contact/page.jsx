@@ -6,7 +6,7 @@ const OG_IMAGE = `${ORIGIN}/og-preview.png`;
 export const metadata = {
   title: "Contact Mohammad Mehdi Sadeghi | Full-Stack Developer",
   description:
-    "Contact Mohammad Mehdi Sadeghi (محمد مهدی صادقی | محمدمهدی صادقی) for full-stack development projects or collaboration — via email, Telegram, GitHub or LinkedIn.",
+    "Contact Mohammad Mehdi Sadeghi (محمد مهدی صادقی) for full-stack development projects or collaboration via email, Telegram, GitHub or LinkedIn.",
   keywords: [
     "Contact Mohammad Mehdi Sadeghi",
     "Mohammad Mehdi Sadeghi",

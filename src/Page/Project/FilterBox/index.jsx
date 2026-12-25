@@ -84,7 +84,7 @@ function TechIcon({ name, className }) {
     default:
       // "All Web Project" reuses the colored folder icon from the Bio tabs
       return (
-        <img src="/assets/Images/icon folder.svg" className="w-4 h-4 lg:w-5 lg:h-5 shrink-0" alt="" aria-hidden="true" />
+        <img src="/assets/Images/icon folder.svg" width="20" height="20" loading="lazy" decoding="async" fetchPriority="low" className="w-4 h-4 lg:w-5 lg:h-5 shrink-0" alt="" aria-hidden="true" />
       );
   }
 }
@@ -151,8 +151,8 @@ export default function FilterBox({
           className="px-4 py-3 w-full flex items-center gap-2.5 border-b-[1px] border-[#90a1b977] text-white cursor-pointer select-none"
         >
           projects
-          <img loading="lazy" decoding="async"
-            className={`w-3 duration-200 ${projectsOpen ? "rotate-90" : "rotate-0"}`}
+          <img loading="lazy" decoding="async" fetchPriority="low" width="12" height="12" aria-hidden="true"
+            className={`w-3 h-3 duration-200 ${projectsOpen ? "rotate-90" : "rotate-0"}`}
             src="/assets/Images/Vector.svg"
             alt=""
           />
@@ -204,8 +204,8 @@ export default function FilterBox({
           className="px-4 py-3 w-full flex items-center gap-2.5 border-b-[1px] border-[#90a1b977] text-white cursor-pointer select-none"
         >
           mini-project
-          <img loading="lazy" decoding="async"
-            className={`w-3 duration-200 ${miniOpen ? "rotate-90" : "rotate-0"}`}
+          <img loading="lazy" decoding="async" fetchPriority="low" width="12" height="12" aria-hidden="true"
+            className={`w-3 h-3 duration-200 ${miniOpen ? "rotate-90" : "rotate-0"}`}
             src="/assets/Images/Vector.svg"
             alt=""
           />
@@ -244,7 +244,7 @@ export default function FilterBox({
         <ul className="flex flex-col">
           <h2 className="px-5 lg:px-7 py-3.5 w-full flex items-center gap-2.5 border-b-[1px] border-[#90a1b977] text-white">
             projects
-            <img loading="lazy" decoding="async" className="w-3" src="/assets/Images/Vector.svg" alt="" />
+            <img loading="lazy" decoding="async" fetchPriority="low" width="12" height="12" aria-hidden="true" className="w-3 h-3" src="/assets/Images/Vector.svg" alt="" />
           </h2>
           {categories.map((cat) => {
             const isActive = activeCategory === cat.name;
@@ -274,7 +274,7 @@ export default function FilterBox({
         <ul className="flex flex-col border-t-[1px] border-[#90a1b977]">
           <h2 className="px-5 lg:px-7 py-3.5 w-full flex items-center gap-2.5 border-b-[1px] border-[#90a1b977] text-white">
             mini-projects
-            <img loading="lazy" decoding="async" className="w-3" src="/assets/Images/Vector.svg" alt="" />
+            <img loading="lazy" decoding="async" fetchPriority="low" width="12" height="12" aria-hidden="true" className="w-3 h-3" src="/assets/Images/Vector.svg" alt="" />
           </h2>
           {(() => {
             const isActive = activeCategory === miniCategory.name;

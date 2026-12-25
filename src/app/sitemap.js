@@ -18,7 +18,7 @@ export default async function sitemap() {
 
   const blogRoutes = posts.map((post) => ({
     url: `${ORIGIN}/blog/${post.slug}`,
-    lastModified: post.date ? new Date(post.date) : now,
+    lastModified: post.updatedAt || post.date ? new Date(post.updatedAt || post.date) : now,
     changeFrequency: "monthly",
     priority: 0.8,
   }));

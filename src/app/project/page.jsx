@@ -9,7 +9,7 @@ export const revalidate = 60;
 export const metadata = {
   title: "Projects & Portfolio | Mohammad Mehdi Sadeghi",
   description:
-    "Explore full-stack projects and web apps by Mohammad Mehdi Sadeghi (محمد مهدی صادقی | محمد\u200cمهدی صادقی) — built with React, Next.js, TypeScript, Tailwind CSS and Node.js.",
+    "Explore full-stack projects and web apps by Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — React, Next.js, TypeScript, Tailwind CSS and Node.js.",
   keywords: [
     "Mohammad Mehdi Sadeghi Projects",
     "Mohammad Mehdi Sadeghi Portfolio",

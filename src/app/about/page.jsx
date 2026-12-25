@@ -6,7 +6,7 @@ const OG_IMAGE = `${ORIGIN}/og-preview.png`;
 export const metadata = {
   title: "About Mohammad Mehdi Sadeghi | Full-Stack Developer",
   description:
-    "About Mohammad Mehdi Sadeghi (محمد مهدی صادقی | محمدمهدی صادقی) — Full-Stack Developer bio, skills, education and experience with React, Next.js, TypeScript and Node.js.",
+    "About Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — Full-Stack Developer bio, skills and experience with React, Next.js, TypeScript and Node.js.",
   keywords: [
     "About Mohammad Mehdi Sadeghi",
     "Mohammad Mehdi Sadeghi",

@@ -65,37 +65,49 @@ export default async function BlogPostPage({ params }) {
       : `${ORIGIN}${post.cover.startsWith("/") ? "" : "/"}${post.cover}`
     : `${ORIGIN}/og-preview.png`;
 
-  const schema = [
-    {
-      "@context": "https://schema.org",
-      "@type": "BlogPosting",
-      headline: post.title,
-      description: post.excerpt || "",
-      image,
-      datePublished: post.date || undefined,
-      author: { "@id": `${ORIGIN}/#person` },
-      publisher: { "@id": `${ORIGIN}/#person` },
-      mainEntityOfPage: {
-        "@type": "WebPage",
-        "@id": `${ORIGIN}/blog/${post.slug}`,
-      },
-      keywords: Array.isArray(post.tags) ? post.tags.join(", ") : "",
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "BreadcrumbList",
-      itemListElement: [
-        { "@type": "ListItem", position: 1, name: "Home", item: `${ORIGIN}/` },
-        { "@type": "ListItem", position: 2, name: "Blog", item: `${ORIGIN}/blog` },
-        {
-          "@type": "ListItem",
-          position: 3,
-          name: post.title,
-          item: `${ORIGIN}/blog/${post.slug}`,
+  const schema = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BlogPosting",
+        "@id": `${ORIGIN}/blog/${post.slug}#article`,
+        headline: post.title,
+        description: post.excerpt || "",
+        image: {
+          "@type": "ImageObject",
+          url: image,
+          width: 1200,
+          height: 630,
+          caption: post.coverAlt || post.title,
         },
-      ],
-    },
-  ];
+        datePublished: post.date || undefined,
+        dateModified: post.updatedAt || post.date || undefined,
+        inLanguage: "en-US",
+        isPartOf: { "@id": `${ORIGIN}/blog#webpage` },
+        author: { "@id": `${ORIGIN}/#person` },
+        publisher: { "@id": `${ORIGIN}/#person` },
+        mainEntityOfPage: {
+          "@type": "WebPage",
+          "@id": `${ORIGIN}/blog/${post.slug}`,
+        },
+        keywords: Array.isArray(post.tags) ? post.tags.join(", ") : "",
+      },
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${ORIGIN}/blog/${post.slug}#breadcrumb`,
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${ORIGIN}/` },
+          { "@type": "ListItem", position: 2, name: "Blog", item: `${ORIGIN}/blog` },
+          {
+            "@type": "ListItem",
+            position: 3,
+            name: post.title,
+            item: `${ORIGIN}/blog/${post.slug}`,
+          },
+        ],
+      },
+    ],
+  };
 
   return (
     <>

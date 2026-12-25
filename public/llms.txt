@@ -1,20 +1,16 @@
 # Mohammad Mehdi Sadeghi — Full-Stack Developer Portfolio
 
-> Personal portfolio and technical showcase of Full-Stack Developer Mohammad Mehdi Sadeghi.
+> Personal portfolio and technical showcase of Full-Stack Developer Mohammad Mehdi Sadeghi (محمد مهدی صادقی | محمد‌مهدی صادقی | محمدمهدی صادقی).
 
 ## Summary
-Mohammad Mehdi Sadeghi is a Full-Stack Developer specializing in React, Next.js, TypeScript, Node.js, Express, Tailwind CSS, and WordPress. Educated at Rokad Startup School, he builds end-to-end web applications — from responsive interfaces and component systems to REST APIs, authentication, and database schemas.
+Mohammad Mehdi Sadeghi is a Full-Stack Developer specializing in React, Next.js, TypeScript, JavaScript, Node.js, Express, Tailwind CSS, and WordPress. Educated at Rokad Startup School, he builds fast, responsive, end-to-end web applications — from modern interfaces and component systems to REST APIs, authentication, and database schemas.
 
 ## Identity
-- English name: Mohammad Mehdi Sadeghi (also written MohammadMehdi Sadeghi, Mohammad-Mehdi Sadeghi)
-- Persian name: محمد مهدی صادقی (also written محمد‌مهدی صادقی)
-- Role: Full-Stack Developer (Node.js) & corporate website designer
+- English name: Mohammad Mehdi Sadeghi (also written MohammadMehdi Sadeghi, MohammadMehdiSadeghi, Mohammad-Mehdi Sadeghi)
+- Persian name: محمد مهدی صادقی (also written محمد‌مهدی صادقی، محمدمهدی صادقی، مهدی صادقی)
+- Role: Full-Stack Developer (فول‌ستک دولوپر)
 - Current Role: Full-Stack Developer at Rokad Studio (April 2026 – Present)
-- Languages: Persian (fa-IR), English (en)
-
-## Services
-- **طراحی سایت شرکتی** (corporate website design): fast, responsive, SEO-ready company websites built with React, Next.js, Node.js and WordPress.
-- Full-stack web development: front-end interfaces, Node.js/Express REST APIs, authentication, database design, performance optimization and technical SEO.
+- Languages: English (en), Persian (fa-IR)
 
 ## Technical Skills
 - Languages: HTML, CSS, JavaScript (ES6+), TypeScript
@@ -22,7 +18,7 @@ Mohammad Mehdi Sadeghi is a Full-Stack Developer specializing in React, Next.js,
 - Back-end: Node.js, Express, REST APIs, authentication (JWT / session)
 - CMS: WordPress
 - Tooling: Git, GitHub, npm, Vercel, Chrome DevTools
-- Disciplines: Full-Stack Architecture, API Design, Responsive Web Design, Component Systems, UI/UX Engineering
+- Disciplines: Full-Stack Development, API Design, Responsive Web Design, Component Systems, Performance Optimization, Technical SEO, UI/UX Engineering
 
 ## Featured Projects
 - **Rokad Web**: multi-page platform built with Next.js 14, Tailwind CSS, Framer Motion and a Node.js API — live at rokadschool.ir.
@@ -31,7 +27,7 @@ Mohammad Mehdi Sadeghi is a Full-Stack Developer specializing in React, Next.js,
 - **Kodication**: full-stack educational animation and parenting platform built with Next.js 16, React 19, TypeScript, Node.js and Express.
 - **Teemi**: enterprise SaaS organization and team performance platform built with React, Vite, Recharts and Node.js serverless API routes.
 - **Study Timer**: study tracking and exam countdown app built with Next.js, React and the Node.js runtime.
-- **Moblshoi Shahrvand** and **Moblshoi Soltani**: Persian corporate service websites built with Next.js, React, Tailwind CSS and an Express (Node.js) server.
+- **Moblshoi Shahrvand** and **Moblshoi Soltani**: service websites built with Next.js, React, Tailwind CSS and an Express (Node.js) server.
 - **NovaBank**, **Crypto Market**, **Sabz Learn**, **Fit-Pro**: React / Vite / vanilla JavaScript front-end projects.
 - **NetBridge**: Kotlin + Python tool to share a phone's internet (with VPN) to Windows.
 - **CacheCleaner**: Python desktop GUI that audits and clears application caches on Windows.

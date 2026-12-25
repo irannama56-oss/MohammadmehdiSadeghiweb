@@ -13,6 +13,39 @@ const firaCode = localFont({
 });
 
 const ORIGIN = "https://mohammad-mehdi-sadeghi.vercel.app";
+const OG_IMAGE = `${ORIGIN}/og-preview.png`;
+
+const PRIMARY_KEYWORDS = [
+  "Mohammad Mehdi Sadeghi",
+  "MohammadMehdi Sadeghi",
+  "MohammadMehdiSadeghi",
+  "Mohammad-Mehdi Sadeghi",
+  "Mohammad Mehdi Sadeghi Full-Stack Developer",
+  "Mohammad Mehdi Sadeghi Full Stack Developer",
+  "محمد مهدی صادقی",
+  "محمد\u200cمهدی صادقی",
+  "محمدمهدی صادقی",
+  "مهدی صادقی",
+  "محمد مهدی صادقی فول استک",
+  "محمد مهدی صادقی فول\u200cستک",
+  "محمد\u200cمهدی صادقی فول\u200cستک",
+  "محمدمهدی صادقی فول\u200cستک",
+  "محمد مهدی صادقی فول استک دولوپر",
+  "محمد مهدی صادقی فول\u200cستک دولوپر",
+  "محمد\u200cمهدی صادقی فول\u200cستک دولوپر",
+  "Full-Stack Developer",
+  "Full Stack Developer",
+  "React",
+  "Next.js",
+  "TypeScript",
+  "JavaScript",
+  "Node.js",
+  "Express",
+  "Tailwind CSS",
+  "REST APIs",
+  "Web Developer",
+  "Full-Stack Portfolio",
+];
 
 export const metadata = {
   metadataBase: new URL(ORIGIN),
@@ -21,34 +54,22 @@ export const metadata = {
     template: "%s",
   },
   description:
-    "Full-stack developer in Mashhad building fast, SEO-ready web apps and corporate websites with React, Next.js, Node.js and Express — محمد مهدی صادقی.",
-  keywords: [
-    "محمد مهدی صادقی",
-    "محمد‌مهدی صادقی",
-    "محمد مهدی صادقی مشهد",
-    "مهدی صادقی",
-    "Mohammad Mehdi Sadeghi",
-    "MohammadMehdiSadeghi",
-    "Mohammad-Mehdi Sadeghi",
-    "طراحی سایت شرکتی در مشهد",
-    "طراحی سایت در مشهد",
-    "طراح سایت مشهد",
-    "طراحی سایت شرکتی",
-    "Full-Stack Developer",
-    "Node.js Developer",
-    "React Developer",
-    "Next.js Developer",
-    "TypeScript",
-    "JavaScript",
-    "Tailwind CSS",
-    "WordPress",
-    "Technical SEO",
-  ],
+    "Portfolio of Mohammad Mehdi Sadeghi (محمد مهدی صادقی | محمد\u200cمهدی صادقی), Full-Stack Developer building fast, scalable web apps with React, Next.js, TypeScript and Node.js.",
+  keywords: PRIMARY_KEYWORDS,
   authors: [{ name: "Mohammad Mehdi Sadeghi", url: ORIGIN }],
   creator: "Mohammad Mehdi Sadeghi",
+  publisher: "Mohammad Mehdi Sadeghi",
+  category: "technology",
+  referrer: "origin-when-cross-origin",
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
   robots: {
     index: true,
     follow: true,
+    nocache: false,
     googleBot: {
       index: true,
       follow: true,
@@ -69,19 +90,21 @@ export const metadata = {
   },
   openGraph: {
     type: "website",
-    siteName: "Mohammad Mehdi Sadeghi Portfolio",
+    siteName: "Mohammad Mehdi Sadeghi — Full-Stack Developer",
     title: "Mohammad Mehdi Sadeghi | Full-Stack Developer",
     description:
-      "Full-stack developer in Mashhad building fast, SEO-ready web apps and corporate websites with React, Next.js, Node.js and Express.",
+      "Portfolio of Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — Full-Stack Developer specializing in React, Next.js, TypeScript, Node.js and Express.",
     url: ORIGIN,
     locale: "en_US",
     alternateLocale: ["fa_IR"],
     images: [
       {
-        url: `${ORIGIN}/og-preview.png`,
+        url: OG_IMAGE,
+        secureUrl: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Mohammad Mehdi Sadeghi — Full-Stack Developer in Mashhad",
+        type: "image/png",
+        alt: "Mohammad Mehdi Sadeghi — Full-Stack Developer Portfolio",
       },
     ],
   },
@@ -89,17 +112,16 @@ export const metadata = {
     card: "summary_large_image",
     title: "Mohammad Mehdi Sadeghi | Full-Stack Developer",
     description:
-      "Full-stack developer in Mashhad building fast, SEO-ready web apps and corporate websites with React, Next.js, Node.js and Express.",
-    images: [`${ORIGIN}/og-preview.png`],
+      "Portfolio of Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — Full-Stack Developer specializing in React, Next.js, TypeScript, Node.js and Express.",
+    images: [
+      {
+        url: OG_IMAGE,
+        alt: "Mohammad Mehdi Sadeghi — Full-Stack Developer Portfolio",
+      },
+    ],
   },
   verification: {
     google: "ZyAxLP7WhwKZkW7SG2QnwG_rOzCXmcpZXQmF43eZqFk",
-  },
-  other: {
-    "geo.region": "IR-09",
-    "geo.placename": "Mashhad",
-    "geo.position": "36.2972;59.6067",
-    ICBM: "36.2972, 59.6067",
   },
 };
 
@@ -109,99 +131,98 @@ export const viewport = {
   initialScale: 1,
 };
 
-const GLOBAL_SCHEMA = [
-  {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    "@id": `${ORIGIN}/#person`,
-    name: "Mohammad Mehdi Sadeghi",
-    alternateName: [
-      "محمد مهدی صادقی",
-      "محمد‌مهدی صادقی",
-      "مهدی صادقی",
-      "MohammadMehdi Sadeghi",
-      "Mohammad-Mehdi Sadeghi",
-      "محمدمهدی صادقی",
-    ],
-    jobTitle: "Full-Stack Developer",
-    description:
-      "Full-stack developer and corporate website designer based in Mashhad, Iran — specializing in React, Next.js, Node.js, Express and WordPress.",
-    url: ORIGIN,
-    image: `${ORIGIN}/og-preview.png`,
-    email: "mailto:mohammad.m.sadeghi09@gmail.com",
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "مشهد",
-      addressRegion: "خراسان رضوی",
-      addressCountry: "IR",
+const GLOBAL_GRAPH = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": `${ORIGIN}/#person`,
+      name: "Mohammad Mehdi Sadeghi",
+      alternateName: [
+        "محمد مهدی صادقی",
+        "محمد\u200cمهدی صادقی",
+        "محمدمهدی صادقی",
+        "مهدی صادقی",
+        "محمد مهدی صادقی فول استک",
+        "محمد مهدی صادقی فول\u200cستک",
+        "محمد\u200cمهدی صادقی فول\u200cستک دولوپر",
+        "محمد مهدی صادقی فول استک دولوپر",
+        "MohammadMehdi Sadeghi",
+        "MohammadMehdiSadeghi",
+        "Mohammad-Mehdi Sadeghi",
+        "Mohammad Mehdi Sadeghi Full-Stack Developer",
+      ],
+      jobTitle: "Full-Stack Developer",
+      description:
+        "Mohammad Mehdi Sadeghi (محمد مهدی صادقی) is a Full-Stack Developer building modern, fast, and scalable web applications with React, Next.js, TypeScript, Node.js, and Express.",
+      url: ORIGIN,
+      image: {
+        "@type": "ImageObject",
+        "@id": `${ORIGIN}/#primaryimage`,
+        url: OG_IMAGE,
+        contentUrl: OG_IMAGE,
+        width: 1200,
+        height: 630,
+        caption: "Mohammad Mehdi Sadeghi — Full-Stack Developer",
+      },
+      email: "mailto:mohammad.m.sadeghi09@gmail.com",
+      knowsLanguage: ["en", "fa-IR"],
+      alumniOf: {
+        "@type": "EducationalOrganization",
+        name: "Rokad Startup School",
+      },
+      hasOccupation: {
+        "@type": "Occupation",
+        name: "Full-Stack Developer",
+        occupationalCategory: "15-1254.00",
+        skills:
+          "React, Next.js, TypeScript, JavaScript, Node.js, Express, Tailwind CSS, REST APIs, WordPress, Performance Optimization, Technical SEO",
+      },
+      sameAs: [
+        "https://github.com/MohammadMehdiSadeghi",
+        "https://www.linkedin.com/in/mohammad-mehdi-sadeghi",
+        "https://t.me/Mohammad_sadeghi34",
+        "https://www.instagram.com/Mohammad_sadeghi3447",
+      ],
+      knowsAbout: [
+        "Full-Stack Development",
+        "Full Stack Developer",
+        "فول\u200cستک دولوپر",
+        "React",
+        "Next.js",
+        "TypeScript",
+        "JavaScript",
+        "HTML",
+        "CSS",
+        "Tailwind CSS",
+        "Node.js",
+        "Express",
+        "REST APIs",
+        "WordPress",
+        "Performance Optimization",
+        "Technical SEO",
+        "UI/UX Engineering",
+      ],
     },
-    homeLocation: { "@type": "Place", name: "Mashhad, Iran" },
-    areaServed: [
-      { "@type": "City", name: "Mashhad" },
-      { "@type": "Country", name: "Iran" },
-    ],
-    knowsLanguage: ["fa-IR", "en"],
-    alumniOf: {
-      "@type": "EducationalOrganization",
-      name: "Rokad Startup School",
+    {
+      "@type": "WebSite",
+      "@id": `${ORIGIN}/#website`,
+      url: ORIGIN,
+      name: "Mohammad Mehdi Sadeghi — Full-Stack Developer",
+      alternateName: [
+        "محمد مهدی صادقی",
+        "محمد\u200cمهدی صادقی",
+        "محمدمهدی صادقی",
+        "MohammadMehdiSadeghi",
+      ],
+      description:
+        "Personal portfolio and technical showcase of Mohammad Mehdi Sadeghi (محمد مهدی صادقی), Full-Stack Developer.",
+      inLanguage: "en-US",
+      author: { "@id": `${ORIGIN}/#person` },
+      publisher: { "@id": `${ORIGIN}/#person` },
     },
-    sameAs: [
-      "https://github.com/MohammadMehdiSadeghi",
-      "https://www.linkedin.com/in/mohammad-mehdi-sadeghi",
-      "https://t.me/Mohammad_sadeghi34",
-      "https://www.instagram.com/Mohammad_sadeghi3447",
-    ],
-    knowsAbout: [
-      "HTML",
-      "CSS",
-      "JavaScript",
-      "React",
-      "Next.js",
-      "Tailwind CSS",
-      "TypeScript",
-      "WordPress",
-      "Node.js",
-      "Express",
-      "REST APIs",
-      "Full-Stack Development",
-      "Corporate Website Design",
-      "Performance Optimization",
-      "Technical SEO",
-      "UI/UX Engineering",
-      "طراحی سایت شرکتی در مشهد",
-      "توسعه‌دهنده فول‌استک",
-    ],
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    "@id": `${ORIGIN}/#corporate-web-design`,
-    name: "طراحی سایت شرکتی در مشهد",
-    alternateName: ["Corporate Website Design in Mashhad", "طراحی سایت شرکتی مشهد"],
-    serviceType: "طراحی سایت شرکتی",
-    description:
-      "طراحی و پیاده‌سازی سایت شرکتی سریع، ریسپانسیو و سئو‌شده در مشهد با React، Next.js، Node.js و وردپرس.",
-    provider: { "@id": `${ORIGIN}/#person` },
-    areaServed: {
-      "@type": "City",
-      name: "Mashhad",
-      containedInPlace: { "@type": "Country", name: "Iran" },
-    },
-    availableLanguage: ["fa-IR", "en"],
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "@id": `${ORIGIN}/#website`,
-    url: ORIGIN,
-    name: "Mohammad Mehdi Sadeghi Portfolio",
-    alternateName: "محمد مهدی صادقی",
-    description:
-      "Personal portfolio and technical showcase of Full-Stack Developer Mohammad Mehdi Sadeghi.",
-    inLanguage: "en-US",
-    author: { "@id": `${ORIGIN}/#person` },
-  },
-];
+  ],
+};
 
 export default async function RootLayout({ children }) {
   const initialSite = await getServerSiteInfo().catch(() => null);
@@ -217,7 +238,7 @@ export default async function RootLayout({ children }) {
         />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(GLOBAL_SCHEMA) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(GLOBAL_GRAPH) }}
         />
       </head>
       <body>

@@ -112,7 +112,7 @@ export default function Contact() {
   return (
     <section className="bg-[#0F172B] min-h-[calc(100vh-116px)] w-full flex flex-col md:flex-row md:h-[calc(100vh-116px)] md:overflow-hidden relative">
       <h1 className="sr-only">
-        Contact Mohammad Mehdi Sadeghi — Full-Stack Developer
+        Contact Mohammad Mehdi Sadeghi | Full-Stack Developer
       </h1>
       <ContactBox />
       <Form

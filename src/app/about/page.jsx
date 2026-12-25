@@ -1,46 +1,84 @@
 import About from "../../Page/About";
 
 const ORIGIN = "https://mohammad-mehdi-sadeghi.vercel.app";
+const OG_IMAGE = `${ORIGIN}/og-preview.png`;
 
 export const metadata = {
-  title: "About | Mohammad Mehdi Sadeghi — Full-Stack Dev",
+  title: "About Mohammad Mehdi Sadeghi | Full-Stack Developer",
   description:
-    "About Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — full-stack developer and corporate website designer in Mashhad, working with React, Next.js, TypeScript, Node.js, Express and WordPress.",
+    "About Mohammad Mehdi Sadeghi (محمد مهدی صادقی | محمدمهدی صادقی) — Full-Stack Developer bio, skills, education and experience with React, Next.js, TypeScript and Node.js.",
+  keywords: [
+    "About Mohammad Mehdi Sadeghi",
+    "Mohammad Mehdi Sadeghi",
+    "MohammadMehdiSadeghi",
+    "محمد مهدی صادقی",
+    "محمد\u200cمهدی صادقی",
+    "محمدمهدی صادقی",
+    "مهدی صادقی",
+    "محمد مهدی صادقی فول\u200cستک",
+    "محمد مهدی صادقی فول استک دولوپر",
+    "Full-Stack Developer",
+    "React",
+    "Next.js",
+    "TypeScript",
+    "Node.js",
+  ],
   alternates: { canonical: `${ORIGIN}/about` },
   openGraph: {
-    title: "About | Mohammad Mehdi Sadeghi — Full-Stack Dev",
+    type: "profile",
+    title: "About Mohammad Mehdi Sadeghi | Full-Stack Developer",
     description:
-      "About Mohammad Mehdi Sadeghi — full-stack developer working with React, Next.js, TypeScript, Node.js, Express and WordPress.",
+      "Bio, skills and education of Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — Full-Stack Developer working with React, Next.js, TypeScript and Node.js.",
     url: `${ORIGIN}/about`,
-    images: [`${ORIGIN}/og-preview.png`],
+    images: [
+      {
+        url: OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: "About Mohammad Mehdi Sadeghi — Full-Stack Developer",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "About Mohammad Mehdi Sadeghi | Full-Stack Developer",
+    description:
+      "Bio, skills and education of Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — Full-Stack Developer working with React, Next.js, TypeScript and Node.js.",
+    images: [{ url: OG_IMAGE, alt: "About Mohammad Mehdi Sadeghi — Full-Stack Developer" }],
   },
 };
 
-const ABOUT_SCHEMA = [
-  {
-    "@context": "https://schema.org",
-    "@type": "AboutPage",
-    name: "About Mohammad Mehdi Sadeghi",
-    url: `${ORIGIN}/about`,
-    inLanguage: "en-US",
-    mainEntity: { "@id": `${ORIGIN}/#person` },
-  },
-  {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${ORIGIN}/` },
-      { "@type": "ListItem", position: 2, name: "About", item: `${ORIGIN}/about` },
-    ],
-  },
-];
+const ABOUT_GRAPH = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "AboutPage",
+      "@id": `${ORIGIN}/about#webpage`,
+      name: "About Mohammad Mehdi Sadeghi | Full-Stack Developer",
+      url: `${ORIGIN}/about`,
+      inLanguage: "en-US",
+      isPartOf: { "@id": `${ORIGIN}/#website` },
+      about: { "@id": `${ORIGIN}/#person` },
+      mainEntity: { "@id": `${ORIGIN}/#person` },
+      breadcrumb: { "@id": `${ORIGIN}/about#breadcrumb` },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${ORIGIN}/about#breadcrumb`,
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${ORIGIN}/` },
+        { "@type": "ListItem", position: 2, name: "About", item: `${ORIGIN}/about` },
+      ],
+    },
+  ],
+};
 
 export default function AboutPage() {
   return (
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(ABOUT_SCHEMA) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(ABOUT_GRAPH) }}
       />
       <About />
     </>

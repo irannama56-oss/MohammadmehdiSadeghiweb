@@ -91,7 +91,7 @@ export default function About() {
   return (
     <section className="bg-[#0F172B] min-h-[calc(100vh-116px)] flex flex-col md:flex-row md:h-[calc(100vh-116px)] md:overflow-hidden">
       <h1 className="sr-only">
-        About Mohammad Mehdi Sadeghi — Full-Stack Developer
+        About Mohammad Mehdi Sadeghi | Full-Stack Developer
       </h1>
       <SubjectBox
         setActiveTab={setActiveTab}

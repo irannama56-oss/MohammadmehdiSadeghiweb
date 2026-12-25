@@ -284,7 +284,7 @@ export default function Blog({ initialPosts = null }) {
   return (
     <section className="bg-[#0F172B] min-h-[calc(100vh-116px)] flex flex-col md:flex-row md:h-[calc(100vh-116px)] md:overflow-hidden">
       <h1 className="sr-only">
-        Blog &amp; Engineering Insights by Mohammad Mehdi Sadeghi
+        Blog &amp; Full-Stack Insights | Mohammad Mehdi Sadeghi
       </h1>
       <style>{`
         @keyframes fadeSlideUp {

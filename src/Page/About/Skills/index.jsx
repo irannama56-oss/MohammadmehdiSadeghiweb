@@ -145,10 +145,15 @@ export default function Skills() {
               {String(i + 1).padStart(2, "0")}
             </span>
 
-            <img loading="lazy" decoding="async"
+            <img
+              loading="lazy"
+              decoding="async"
+              fetchPriority="low"
+              width="56"
+              height="56"
               className="w-14 h-14 object-contain flex-shrink-0"
               src={resolveSkillIcon(skill)}
-              alt={skill.name}
+              alt={`${skill.name} — Mohammad Mehdi Sadeghi Full-Stack Developer skill`}
               onError={(e) => {
                 const fb = SKILL_ICONS[skill.name?.toLowerCase()?.trim()] || "/assets/Images/react.webp";
                 if (e.currentTarget.src !== fb) e.currentTarget.src = fb;

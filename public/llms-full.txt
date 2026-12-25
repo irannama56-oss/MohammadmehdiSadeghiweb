@@ -1,12 +1,11 @@
-# Mohammad Mehdi Sadeghi — Full-Stack Developer Dossier & Portfolio Context
+# Mohammad Mehdi Sadeghi — Full-Stack Developer Portfolio & Technical Context
 
 ## Entity Overview
-- **Name**: Mohammad Mehdi Sadeghi
-- **Persian Name**: محمد مهدی صادقی (محمد‌مهدی صادقی)
-- **Role**: Full-Stack Developer (React · Next.js · Node.js · Express)
+- **Name**: Mohammad Mehdi Sadeghi (MohammadMehdi Sadeghi, MohammadMehdiSadeghi, Mohammad-Mehdi Sadeghi)
+- **Persian Name**: محمد مهدی صادقی (محمد‌مهدی صادقی، محمدمهدی صادقی، مهدی صادقی)
+- **Role**: Full-Stack Developer (فول‌ستک دولوپر)
 - **Current Role**: Full-Stack Developer at Rokad Studio (April 2026 – Present)
 - **Education**: Rokad Startup School
-- **Services**: طراحی سایت شرکتی — corporate website design and full-stack web development with React, Next.js, Node.js and WordPress
 - **Primary Website**: https://mohammad-mehdi-sadeghi.vercel.app/
 - **Email**: mohammad.m.sadeghi09@gmail.com
 - **Telegram**: https://t.me/Mohammad_sadeghi34
@@ -18,13 +17,13 @@
 1. **HTML & CSS**: Semantic HTML5 markup, responsive layouts, CSS Grid, Flexbox, CSS animations, monospace terminal design systems.
 2. **JavaScript (ES6+)**: Modern asynchronous programming, DOM APIs, Web Audio API, Canvas rendering, Web APIs.
 3. **TypeScript**: Type-safe component props, interface design, strict typing for state management and API contracts.
-4. **React**: Hooks, React 19, custom hook design (`usePageSEO`, `useClickTrack`), component composition, StrictMode lifecycles.
-5. **Next.js**: App Router, server-side rendering, route handlers, API routes, metadata and SEO.
+4. **React**: Hooks, React 19, custom hook design, component composition, StrictMode lifecycles.
+5. **Next.js**: App Router, SSR/SSG/ISR, route handlers, API routes, dynamic metadata, JSON-LD `@graph`, and technical SEO.
 6. **Tailwind CSS**: Tailwind CSS v3 and v4, responsive utility classes, custom design tokens, theme palettes.
-7. **Node.js & Express**: REST APIs, authentication (JWT / sessions), rate limiting, file uploads, server-rendered/static delivery, Vercel serverless functions.
-8. **Database**: schema design, data modeling and migrations.
-9. **WordPress**: Theme customization, CMS integrations.
-10. **Tooling & Build**: Vite, npm, Git, GitHub, Vercel, Chrome DevTools Protocol, Node.js.
+7. **Node.js & Express**: REST APIs, authentication (JWT / sessions), rate limiting, file uploads, Vercel serverless functions.
+8. **Database**: Schema design, data modeling, and migrations.
+9. **WordPress**: Theme customization and CMS integrations.
+10. **Tooling & Build**: npm, Git, GitHub, Vercel, Chrome DevTools, Performance Optimization.
 
 ## Project Portfolio Catalog
 - **Rokad Web**: multi-page platform built with Next.js 14, Tailwind CSS, Framer Motion and a Node.js API (news, events, alumni, honors, blog) — live in production.
@@ -33,11 +32,11 @@
 - **Kodication**: full-stack educational animation and parenting platform built with Next.js 16, React 19, TypeScript, Node.js and Express.
 - **Teemi**: enterprise SaaS organization and team performance platform built with React, Vite, Recharts and Node.js serverless API routes.
 - **Study Timer**: study tracker and exam countdown app built with Next.js, React and the Node.js runtime.
-- **Moblshoi Shahrvand** and **Moblshoi Soltani**: Persian corporate service websites built with Next.js, React, Tailwind CSS and an Express (Node.js) server.
+- **Moblshoi Shahrvand** and **Moblshoi Soltani**: service websites built with Next.js, React, Tailwind CSS and an Express (Node.js) server.
 - **NovaBank**: modern banking and payments landing page built with React, Vite and Tailwind CSS.
 - **Crypto Market**: cryptocurrency dashboard built with React, Vite, Tailwind CSS and live CoinGecko data.
 - **Sabz Learn**: online learning platform interface built with React and Tailwind CSS.
-- **Fit-Pro**: interactive Persian athletic fitness guide with HTML5 Canvas animations.
+- **Fit-Pro**: interactive athletic fitness guide with HTML5 Canvas animations.
 - **NetBridge**: Kotlin + Python tool that shares a phone's internet (with VPN) to Windows.
 - **CacheCleaner**: Python desktop GUI that audits and clears application caches on Windows.
 - **WorkBuddy RTL**: JavaScript + Node.js tooling that adds Persian typography and RTL support to the WorkBuddy desktop app.

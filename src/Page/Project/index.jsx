@@ -107,7 +107,7 @@ export default function Project({ initialProjects = null }) {
   return (
     <section className="bg-[#0F172B] min-h-[calc(100vh-116px)] flex flex-col md:flex-row md:h-[calc(100vh-116px)] md:overflow-hidden">
       <h1 className="sr-only">
-        Projects &amp; Portfolio by Mohammad Mehdi Sadeghi
+        Projects &amp; Portfolio | Mohammad Mehdi Sadeghi
       </h1>
       <FilterBox
         activeCategory={activeCategory}

@@ -21,10 +21,15 @@ export default function NotFoundCode() {
   return (
     <div className="w-full min-h-[calc(100vh-116px)] bg-[#0F172B] flex flex-col lg:flex-row items-center justify-center gap-8 lg:gap-14 xl:gap-20 px-4 sm:px-10 py-10 text-center lg:text-left">
       <h1 className="sr-only">404 — Page Not Found | Mohammad Mehdi Sadeghi</h1>
-      <img loading="lazy" decoding="async"
+      <img
+        loading="lazy"
+        decoding="async"
+        fetchPriority="low"
+        width="240"
+        height="240"
         src="/assets/Images/404.webp"
-        alt="404"
-        className="w-[140px] sm:w-[180px] lg:w-[240px] shrink-0"
+        alt="404 page not found — Mohammad Mehdi Sadeghi portfolio"
+        className="w-[140px] sm:w-[180px] lg:w-[240px] h-auto aspect-square shrink-0"
       />
 
       <div className="text-[11px] sm:text-[13px] lg:text-[15px] leading-6 sm:leading-8 text-left font-mono max-w-full overflow-x-auto p-4 sm:p-6 rounded-xl bg-[#081224] lg:bg-transparent border border-[#314158]/60 lg:border-0" style={{ color: gray }}>

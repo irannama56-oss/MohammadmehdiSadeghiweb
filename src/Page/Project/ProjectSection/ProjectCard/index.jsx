@@ -39,7 +39,7 @@ export default function ProjectCard({ project, index }) {
     >
       {/* ─── Preview Area: Pure Logotype (no screenshots) ─── */}
       <div
-        className="w-full h-[180px] relative overflow-hidden"
+        className="w-full h-[136px] sm:h-[180px] relative overflow-hidden"
         style={{ background: "#0a1628" }}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
@@ -88,7 +88,7 @@ export default function ProjectCard({ project, index }) {
         {/* Giant watermark monogram */}
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <span
-            className="text-[128px] font-bold select-none leading-none"
+            className="text-[96px] sm:text-[128px] font-bold select-none leading-none"
             style={{ color: "#615FFF", opacity: 0.07 }}
           >
             {monogram}
@@ -96,7 +96,7 @@ export default function ProjectCard({ project, index }) {
         </div>
 
         {/* Logotype content */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 px-4">
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 sm:gap-2.5 px-4 pt-4 sm:pt-0">
           {/* App-icon monogram box */}
           <div
             className="w-10 h-10 rounded-xl flex items-center justify-center shadow-lg transition-transform duration-300"
@@ -161,7 +161,7 @@ export default function ProjectCard({ project, index }) {
       </div>
 
       {/* ─── Info Section ─── */}
-      <div className="p-5 flex flex-col gap-4 flex-1">
+      <div className="p-4 sm:p-5 flex flex-col gap-3 sm:gap-4 flex-1">
         <div>
           <p className="text-[11px] mb-2 text-[#615FFF]">
             Project {String(index + 1).padStart(2, "0")} //{" "}
@@ -184,7 +184,7 @@ export default function ProjectCard({ project, index }) {
             )}
           </div>
         </div>
-        <p className="text-[13px] leading-6 text-[#90A1B9]">
+        <p className="text-[13px] leading-5 sm:leading-6 text-[#90A1B9] line-clamp-3 sm:line-clamp-none">
           {project.description}
         </p>
         <div className="mt-auto">
@@ -193,7 +193,7 @@ export default function ProjectCard({ project, index }) {
               href={String(project.url).trim().replace(/^\.\.\//, "/")}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[13px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg 
+              className="text-[13px] inline-flex items-center gap-1.5 px-4 py-2 sm:py-1.5 rounded-lg 
               text-[#90A1B9] border border-[#90a1b955] bg-[#0F172B] 
               transition-all duration-150 hover:border-[#615FFF] hover:text-white hover:bg-[#615FFF11]"
               onClick={withTracking({

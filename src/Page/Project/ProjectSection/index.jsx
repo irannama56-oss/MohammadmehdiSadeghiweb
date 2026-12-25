@@ -13,7 +13,7 @@ export default function ProjectSection({
 }) {
   return (
     <div
-      className={`flex-1 min-w-0 py-6 sm:py-8 px-3 sm:px-6 md:px-8 lg:px-10 md:min-h-0 md:overflow-y-auto ${className}`}
+      className={`flex-1 min-w-0 py-4 sm:py-8 px-3 sm:px-6 md:px-8 lg:px-10 md:min-h-0 md:overflow-y-auto ${className}`}
     >
       <style>{`
         @keyframes fadeSlideUp {

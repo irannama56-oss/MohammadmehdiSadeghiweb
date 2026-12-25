@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React from "react";
 import SnakeBar from "../../../Components/SnakeBar";
 import ProjectSection from "../ProjectSection";
 import useClickTrack from "../../../Hooks/useClickTrack";
@@ -117,9 +117,9 @@ export default function FilterBox({
   projects,
   loading,
 }) {
-  const [projectsOpen, setProjectsOpen] = useState(true);
-  const [miniOpen, setMiniOpen] = useState(false);
   const { trackClick } = useClickTrack();
+  const isMini = activeCategory === miniCategory.name;
+  const projectCount = Array.isArray(projects) ? projects.length : 0;
 
   const trackFilter = (name) => {
     trackClick({
@@ -129,116 +129,187 @@ export default function FilterBox({
     });
   };
 
+  const scrollTopOnMobile = () => {
+    if (typeof window !== "undefined" && window.scrollY > 80) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const selectCategory = (name, e) => {
+    trackFilter(name);
+    setActiveCategory(name);
+    e?.currentTarget?.scrollIntoView?.({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+    scrollTopOnMobile();
+  };
+
   return (
     <section className="flex justify-start md:h-full border-[#90a1b977]">
       <div className="hidden lg:block relative w-14 border-r border-[#90a1b977] h-[calc(100vh-116px)]">
         <SnakeBar />
       </div>
 
-      <nav className="w-full md:hidden text-[#90A1B9]">
-        <h2
-          onClick={() => {
-            trackFilter("All Web Project");
-            setProjectsOpen((prev) => {
-              const next = !prev;
-              if (next) {
-                setMiniOpen(false);
-                setActiveCategory("All Web Project");
-              }
-              return next;
-            });
-          }}
-          className="px-4 py-3 w-full flex items-center gap-2.5 border-b-[1px] border-[#90a1b977] text-white cursor-pointer select-none"
+      {/* ── Mobile: Sticky Segmented Tabs + Horizontal Filter Chips ── */}
+      <div className="w-full md:hidden text-[#90A1B9]">
+        <nav
+          aria-label="Project filters"
+          className="sticky top-[58px] z-30 bg-[#0F172B]/95 backdrop-blur-md border-b border-[#90a1b933]"
         >
-          projects
-          <img loading="lazy" decoding="async" fetchPriority="low" width="12" height="12" aria-hidden="true"
-            className={`w-3 h-3 duration-200 ${projectsOpen ? "rotate-90" : "rotate-0"}`}
-            src="/assets/Images/Vector.svg"
-            alt=""
-          />
-        </h2>
-        <ul
-          className={`${projectsOpen ? "flex" : "hidden"} flex-col border-b-[1px] border-[#90a1b977]`}
-        >
-          {categories.map((cat) => {
-            const isActive = activeCategory === cat.name;
-            return (
-              <li
-                key={cat.name}
-                onClick={() => { trackFilter(cat.name); setActiveCategory(cat.name); }}
-                className={`px-6 py-3 cursor-pointer flex gap-3 items-center duration-100 ${
-                  isActive ? "bg-[#7888a033] text-white" : "text-[#90A1B9]"
+          {/* Row 1: Always-visible Web vs Mini segmented switcher */}
+          <div className="px-3 pt-2.5 pb-2">
+            <div
+              role="tablist"
+              aria-label="Project type"
+              className="grid grid-cols-2 gap-1 p-1 rounded-xl bg-[#081224] border border-[#90a1b926]"
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={!isMini}
+                onClick={() => {
+                  if (isMini) {
+                    trackFilter("All Web Project");
+                    setActiveCategory("All Web Project");
+                    scrollTopOnMobile();
+                  }
+                }}
+                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-[12px] font-medium border transition-all duration-150 cursor-pointer ${
+                  !isMini
+                    ? "bg-[#615FFF]/20 text-white border-[#615FFF]/60 shadow-[0_0_16px_-6px_rgba(97,95,255,0.65)]"
+                    : "border-transparent text-[#90A1B9] hover:text-white"
                 }`}
               >
-                <span
-                  className={`w-4 h-4 rounded-sm border flex items-center justify-center shrink-0 duration-150 ${
-                    isActive
-                      ? "bg-[#615FFF] border-[#615FFF]"
-                      : "border-[#90a1b966]"
-                  }`}
+                <svg
+                  className="w-3.5 h-3.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
                 >
-                  {isActive && <CheckMark />}
-                </span>
-                <TechIcon name={cat.name} className="w-5 h-5 shrink-0" />
-                <span className="text-[12px]">{cat.name}</span>
-              </li>
-            );
-          })}
-        </ul>
+                  <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                </svg>
+                <span>Web Projects</span>
+              </button>
 
-        {projectsOpen && (
-          <ProjectSection projects={projects} loading={loading} />
-        )}
-
-        <h2 onClick={() => {
-            trackFilter(miniCategory.name);
-            setMiniOpen((prev) => {
-              const next = !prev;
-              if (next) {
-                setProjectsOpen(false);
-                setActiveCategory(miniCategory.name);
-              }
-              return next;
-            });
-          }}
-          className={`px-4 py-3 w-full flex items-center gap-2.5 text-white cursor-pointer select-none ${miniOpen ? "border-b-[1px] border-[#90a1b977]" : ""}`}
-        >
-          mini-project
-          <img loading="lazy" decoding="async" fetchPriority="low" width="12" height="12" aria-hidden="true"
-            className={`w-3 h-3 duration-200 ${miniOpen ? "rotate-90" : "rotate-0"}`}
-            src="/assets/Images/Vector.svg"
-            alt=""
-          />
-        </h2>
-        <ul
-          className={`${miniOpen ? "flex" : "hidden"} flex-col border-b-[1px] border-[#90a1b977]`}
-        >
-          {(() => {
-            const isActive = activeCategory === miniCategory.name;
-            return (
-              <li
-                onClick={() => { trackFilter(miniCategory.name); setActiveCategory(miniCategory.name); }}
-                className={`px-6 py-3 cursor-pointer flex gap-3 items-center duration-100 ${
-                  isActive ? "bg-[#7888a033] text-white" : "text-[#90A1B9]"
+              <button
+                type="button"
+                role="tab"
+                aria-selected={isMini}
+                onClick={() => {
+                  if (!isMini) {
+                    trackFilter(miniCategory.name);
+                    setActiveCategory(miniCategory.name);
+                    scrollTopOnMobile();
+                  }
+                }}
+                className={`flex items-center justify-center gap-2 py-2 px-3 rounded-lg text-[12px] font-medium border transition-all duration-150 cursor-pointer ${
+                  isMini
+                    ? "bg-[#00D5BE]/15 text-white border-[#00D5BE]/55 shadow-[0_0_16px_-6px_rgba(0,213,190,0.55)]"
+                    : "border-transparent text-[#90A1B9] hover:text-white"
                 }`}
               >
-                <span
-                  className={`w-4 h-4 rounded-sm border flex items-center justify-center shrink-0 duration-150 ${
-                    isActive
-                      ? "bg-[#615FFF] border-[#615FFF]"
-                      : "border-[#90a1b966]"
-                  }`}
+                <svg
+                  className="w-3.5 h-3.5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
                 >
-                  {isActive && <CheckMark />}
-                </span>
-                <span className="text-[12px]">{miniCategory.name}</span>
-              </li>
-            );
-          })()}
-        </ul>
+                  <rect x="3" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="3" width="7" height="7" rx="1.5" />
+                  <rect x="3" y="14" width="7" height="7" rx="1.5" />
+                  <rect x="14" y="14" width="7" height="7" rx="1.5" />
+                </svg>
+                <span>Mini Projects</span>
+              </button>
+            </div>
+          </div>
 
-        {miniOpen && <ProjectSection projects={projects} loading={loading} />}
-      </nav>
+          {/* Row 2: Single-row scrollable tech chips (Web) or short hint (Mini) */}
+          {!isMini ? (
+            <div className="relative">
+              <div className="flex items-center gap-1.5 px-3 pb-2 overflow-x-auto no-scrollbar">
+                {categories.map((cat) => {
+                  const isActive = activeCategory === cat.name;
+                  const shortLabel =
+                    cat.name === "All Web Project" ? "All" : cat.name;
+                  return (
+                    <button
+                      type="button"
+                      key={cat.name}
+                      aria-pressed={isActive}
+                      onClick={(e) => selectCategory(cat.name, e)}
+                      className={`shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] border transition-all duration-150 cursor-pointer ${
+                        isActive
+                          ? "bg-[#615FFF] border-[#615FFF] text-white shadow-[0_2px_12px_rgba(97,95,255,0.4)]"
+                          : "bg-[#081224] border-[#90a1b92e] text-[#90A1B9] hover:border-[#90a1b966] hover:text-white"
+                      }`}
+                    >
+                      {cat.name !== "All Web Project" && (
+                        <TechIcon name={cat.name} className="w-3.5 h-3.5 shrink-0" />
+                      )}
+                      <span>{shortLabel}</span>
+                    </button>
+                  );
+                })}
+                {/* Extra end spacer so last chip clears the right edge fade */}
+                <span aria-hidden="true" className="w-4 shrink-0" />
+              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 top-0 bottom-2 w-8"
+                style={{
+                  background: "linear-gradient(90deg, transparent 0%, rgba(15,23,43,0.95) 100%)",
+                }}
+              />
+            </div>
+          ) : (
+            <p className="px-3.5 pb-2 text-[11px] text-[#68768C]">
+              Quick tools, UI experiments &amp; interactive demos
+            </p>
+          )}
+
+          {/* Row 3: Live count & quick reset */}
+          <div className="px-3.5 py-1.5 border-t border-[#90a1b91f] bg-[#081224]/50 flex items-center justify-between text-[11px]">
+            <span className="text-[#90A1B9] truncate">
+              <span className={isMini ? "text-[#00D5BE]" : "text-[#615FFF]"}>
+                {"// "}
+              </span>
+              {loading
+                ? "Loading projects..."
+                : `${projectCount} ${projectCount === 1 ? "project" : "projects"}${
+                    !isMini && activeCategory !== "All Web Project"
+                      ? ` in ${activeCategory}`
+                      : ""
+                  }`}
+            </span>
+            {!isMini && activeCategory !== "All Web Project" && (
+              <button
+                type="button"
+                onClick={() => {
+                  trackFilter("All Web Project");
+                  setActiveCategory("All Web Project");
+                  scrollTopOnMobile();
+                }}
+                className="shrink-0 ml-2 text-[#FFB86A] hover:text-white transition-colors cursor-pointer"
+              >
+                Reset ×
+              </button>
+            )}
+          </div>
+        </nav>
+
+        <ProjectSection projects={projects} loading={loading} />
+      </div>
 
       <nav className="hidden md:block w-60 lg:w-72 xl:w-[360px] 2xl:w-[457px] shrink-0 border-r-[1px] border-[#90a1b977] h-[calc(100vh-116px)] text-[#90A1B9] overflow-y-auto">
         <ul className="flex flex-col">

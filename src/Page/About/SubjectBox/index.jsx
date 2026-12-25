@@ -42,7 +42,7 @@ export default function SubjectBox({
               trackClick({ targetType: "button", targetId: "tab-bio", targetLabel: "Bio Tab" });
               setActiveTab("aboutMe");
             }}
-            className={`px-4 sm:px-8 md:px-6 lg:px-10 py-3 duration-100 ${activeTab === "aboutMe" ? "border-b border-b-[1px] border-[#90A1B9]" : ""} ${activeTab === "aboutMe" ? "bg-[#7888a033]" : ""} ${activeTab === "aboutMe" ? "text-white" : ""} hover:bg-[#7888a033] cursor-pointer gap-3 ${personalInfoOpen ? "flex" : "hidden"} md:flex`}
+            className={`px-4 sm:px-8 md:px-6 lg:px-10 py-3 duration-100 ${activeTab === "aboutMe" ? "border-b border-[#90a1b933] bg-[#7888a033] text-white" : ""} hover:bg-[#7888a033] cursor-pointer gap-3 ${personalInfoOpen ? "flex" : "hidden"} md:flex`}
           >
             <img loading="lazy" decoding="async" fetchPriority="low" width="16" height="16" aria-hidden="true" className="w-4 h-4 shrink-0" src="/assets/Images/icon folder.svg" alt="" />
             bio
@@ -52,7 +52,7 @@ export default function SubjectBox({
               trackClick({ targetType: "button", targetId: "tab-education", targetLabel: "Education Tab" });
               setActiveTab("education");
             }}
-            className={`px-4 sm:px-8 md:px-6 lg:px-10 py-3 duration-100 ${activeTab === "education" ? "border-b border-b-[1px] border-[#90A1B9] border-t-[1px]" : ""} ${activeTab === "education" ? "bg-[#7888a033]" : ""} ${activeTab === "education" ? "text-white" : ""} hover:bg-[#7888a033] cursor-pointer gap-3 ${personalInfoOpen ? "flex" : "hidden"} md:flex`}
+            className={`px-4 sm:px-8 md:px-6 lg:px-10 py-3 duration-100 ${activeTab === "education" ? "border-t border-b border-[#90a1b933] bg-[#7888a033] text-white" : ""} hover:bg-[#7888a033] cursor-pointer gap-3 ${personalInfoOpen ? "flex" : "hidden"} md:flex`}
           >
             <img loading="lazy" decoding="async" fetchPriority="low" width="16" height="16" aria-hidden="true" className="w-4 h-4 shrink-0" src="/assets/Images/icon folder2.svg" alt="" />
             education
@@ -62,7 +62,7 @@ export default function SubjectBox({
               trackClick({ targetType: "button", targetId: "tab-skills", targetLabel: "Skills Tab" });
               setActiveTab("skills");
             }}
-            className={`px-4 sm:px-8 md:px-6 lg:px-10 py-3 duration-100 ${activeTab === "skills" ? "border-b border-b-[1px] border-[#90A1B9] border-t-[1px]" : ""} ${activeTab === "skills" ? "bg-[#7888a033]" : ""} ${activeTab === "skills" ? "text-white" : ""} hover:bg-[#7888a033] cursor-pointer gap-3 ${personalInfoOpen ? "flex" : "hidden"} md:flex`}
+            className={`px-4 sm:px-8 md:px-6 lg:px-10 py-3 duration-100 ${activeTab === "skills" ? "border-t border-b border-[#90a1b933] bg-[#7888a033] text-white" : ""} hover:bg-[#7888a033] cursor-pointer gap-3 ${personalInfoOpen ? "flex" : "hidden"} md:flex`}
           >
             <img loading="lazy" decoding="async" fetchPriority="low" width="16" height="16" aria-hidden="true" className="w-4 h-4 shrink-0" src="/assets/Images/icon folder3.svg" alt="" />
             skills

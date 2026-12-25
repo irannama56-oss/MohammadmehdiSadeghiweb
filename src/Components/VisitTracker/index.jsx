@@ -1,5 +1,7 @@
+"use client";
+
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { usePathname } from "next/navigation";
 
 const SESSION_KEY = "visitor_session_id";
 const HEARTBEAT_MS = 25000; // matches ONLINE_WINDOW_SECONDS on the backend with room to spare
@@ -39,7 +41,7 @@ const isBot = () => {
 };
 
 export default function VisitTracker() {
-  const location = useLocation();
+  const pathname = usePathname() || "/";
 
   const getAdminToken = () => {
     try {
@@ -62,7 +64,7 @@ export default function VisitTracker() {
           Authorization: `Bearer ${adminToken}`,
         },
         body: JSON.stringify({
-          path: location.pathname,
+          path: pathname,
           sessionId: getSessionId(),
           adminToken,
         }),
@@ -75,14 +77,14 @@ export default function VisitTracker() {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        path: location.pathname,
+        path: pathname,
         sessionId: getSessionId(),
         ...getClientGeoHints(),
       }),
       signal: controller.signal,
     }).catch(() => {});
     return () => controller.abort();
-  }, [location.pathname]);
+  }, [pathname]);
 
   // keep sending lightweight heartbeats so "online now" stays accurate
   // while the visitor stays on the same page
@@ -95,7 +97,7 @@ export default function VisitTracker() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          path: location.pathname,
+          path: pathname,
           sessionId: getSessionId(),
           heartbeat: true,
           ...getClientGeoHints(),
@@ -103,7 +105,7 @@ export default function VisitTracker() {
       }).catch(() => {});
     }, HEARTBEAT_MS);
     return () => clearInterval(interval);
-  }, [location.pathname]);
+  }, [pathname]);
 
   return null;
 }

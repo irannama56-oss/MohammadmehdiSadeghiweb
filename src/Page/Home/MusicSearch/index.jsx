@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useCallback } from "react";
 import Music from "../../../Components/Music";
 import Loading from "../../../Components/Loading";

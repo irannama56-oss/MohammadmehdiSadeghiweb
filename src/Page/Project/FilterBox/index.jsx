@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from "react";
 import SnakeBar from "../../../Components/SnakeBar";
 import ProjectSection from "../ProjectSection";

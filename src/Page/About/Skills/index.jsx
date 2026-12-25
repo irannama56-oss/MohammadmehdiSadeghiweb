@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useState } from "react";
 import useClickTrack from "../../../Hooks/useClickTrack";
 import Loading from "../../../Components/Loading";

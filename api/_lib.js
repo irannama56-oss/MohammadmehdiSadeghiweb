@@ -200,7 +200,7 @@ export async function writeJSON(file, data) {
              cache + graceful degradation if the DB hiccups)
    ──────────────────────────────────────────────────────────────────── */
 
-export const storePath = (name) => path.join(DATA_DIR, name);
+export const storePath = (name) => path.join(/*turbopackIgnore: true*/ DATA_DIR, name);
 
 export const readStore = async (name, fallback) => {
   const fromDb = await kvGet(name, null);

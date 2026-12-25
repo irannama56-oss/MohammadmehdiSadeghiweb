@@ -1,5 +1,7 @@
+"use client";
+
 import React from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import useClickTrack from "../../Hooks/useClickTrack";
 import usePageSEO from "../../Hooks/usePageSEO";
 
@@ -82,7 +84,7 @@ export default function NotFoundCode() {
         <br />
         <span className="mr-8">16</span>{" "}
         <span style={{ color: red }}>redirect</span>(
-        <Link className="underline" to="/" style={{ color: green }} onClick={withTracking({ targetType: "button", targetId: "404-home", targetLabel: "Go Home (404)" })}>
+        <Link className="underline" href="/" style={{ color: green }} onClick={withTracking({ targetType: "button", targetId: "404-home", targetLabel: "Go Home (404)" })}>
           home
         </Link>
         );

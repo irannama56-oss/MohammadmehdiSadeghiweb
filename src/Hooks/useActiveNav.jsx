@@ -1,4 +1,6 @@
-import { useLocation } from "react-router-dom";
+"use client";
+
+import { usePathname } from "next/navigation";
 
 const routes = {
   home: "/",
@@ -9,15 +11,15 @@ const routes = {
 };
 
 export function useActiveNav() {
-  const location = useLocation();
+  const pathname = usePathname() || "/";
 
-  /* /blog/<slug> must keep the _Blog tab lit, so match by prefix for nested
+  /* /blog/<slug> must keep the Blog tab lit, so match by prefix for nested
      routes instead of an exact pathname comparison. */
   const isActive = (name) => {
     const target = routes[name];
     if (!target) return false;
-    if (target === "/") return location.pathname === "/";
-    return location.pathname === target || location.pathname.startsWith(`${target}/`);
+    if (target === "/") return pathname === "/";
+    return pathname === target || pathname.startsWith(`${target}/`);
   };
 
   return { isActive };

@@ -1,5 +1,7 @@
+"use client";
+
 import React, { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { usePathname } from "next/navigation";
 
 /* ============================================================
    PageTransition — Cyberpunk / Dev Terminal HUD Page Loader
@@ -74,8 +76,8 @@ function getRouteMeta(pathname) {
 }
 
 export default function PageTransition({ active, path }) {
-  const location = useLocation();
-  const currentPath = path || location.pathname;
+  const pathname = usePathname() || "/";
+  const currentPath = path || pathname;
   const [visible, setVisible] = useState(false);
   const [fadingOut, setFadingOut] = useState(false);
   const [progress, setProgress] = useState(0);

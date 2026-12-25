@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useRef } from "react";
 
 export default function SnakeBar() {
@@ -15,6 +17,7 @@ export default function SnakeBar() {
     }
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
+
     const height =
       canvas.parentElement?.clientHeight || window.innerHeight - 116;
     canvas.height = height;

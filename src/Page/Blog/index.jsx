@@ -1,5 +1,7 @@
+"use client";
+
 import React, { useEffect, useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import Link from "next/link";
 import SnakeBar from "../../Components/SnakeBar";
 import Loading from "../../Components/Loading";
 import useClickTrack from "../../Hooks/useClickTrack";
@@ -148,7 +150,7 @@ function PostCard({ post, index }) {
 
         <div className="mt-auto pt-4 border-t border-[#1E293B] flex items-center justify-between gap-3">
           <Link
-            to={`/blog/${post.slug}`}
+            href={`/blog/${post.slug}`}
             className="text-[13px] inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg
               transition-all duration-150 border border-[#90a1b955] bg-[#0F172B] text-[#90A1B9]
               hover:border-[#615FFF] hover:text-white hover:bg-[#615FFF11]"
@@ -214,17 +216,10 @@ const BLOG_SCHEMA = [
   }
 ];
 
-export default function Blog() {
-  usePageSEO({
-    title: "Blog & Insights | Mohammad Mehdi Sadeghi",
-    description: "Read full-stack development insights, React and Next.js patterns, Node.js backend notes, debugging stories, and UI engineering case studies by Mohammad Mehdi Sadeghi.",
-    canonical: "https://mohammad-mehdi-sadeghi.vercel.app/blog",
-    image: "/og-preview.png",
-    schema: BLOG_SCHEMA,
-  });
-
-  const [posts, setPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+export default function Blog({ initialPosts = null }) {
+  const hasInitial = Array.isArray(initialPosts) && initialPosts.length > 0;
+  const [posts, setPosts] = useState(() => (hasInitial ? initialPosts : []));
+  const [loading, setLoading] = useState(() => !hasInitial);
   const [error, setError] = useState("");
   const [filterMode, setFilterMode] = useState("latest"); // "latest" | "popular"
   const [searchQuery, setSearchQuery] = useState("");
@@ -249,7 +244,7 @@ export default function Blog() {
             : [];
         setPosts(list.filter((p) => p && typeof p === "object" && p.slug));
       } catch (err) {
-        if (alive) setError(err.message || "Failed to load posts");
+        if (alive && !hasInitial) setError(err.message || "Failed to load posts");
       } finally {
         if (alive) setLoading(false);
       }
@@ -257,7 +252,7 @@ export default function Blog() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [hasInitial]);
 
   const visible = useMemo(() => {
     let list = Array.isArray(posts) ? [...posts] : [];
@@ -431,7 +426,7 @@ export default function Blog() {
             {posts.slice(0, 8).map((p) => (
               <li key={p.id ?? p.slug}>
                 <Link
-                  to={`/blog/${p.slug}`}
+                  href={`/blog/${p.slug}`}
                   className="px-4 sm:px-12 py-2.5 flex items-center gap-2.5 text-[13px] text-[#90A1B9] hover:text-white hover:bg-[#7888a01a] duration-150 truncate"
                 >
                   <span style={{ color: PURPLE }}>•</span>

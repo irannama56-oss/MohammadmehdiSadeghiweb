@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from "react";
 
 const gray = "#90A1B9";

@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useEffect } from "react";
 import FilterBox from "./FilterBox";
 import ProjectSection from "./ProjectSection";
@@ -37,23 +39,18 @@ const PROJECT_SCHEMA = [
   }
 ];
 
-export default function Project() {
-  usePageSEO({
-    title: "Projects & Portfolio | Mohammad Mehdi Sadeghi",
-    description: "Full-stack web projects, corporate websites and interactive UI demos by Mohammad Mehdi Sadeghi (محمد مهدی صادقی) — built with React, Next.js, Node.js, Express, Tailwind CSS and JavaScript.",
-    canonical: "https://mohammad-mehdi-sadeghi.vercel.app/project",
-    image: "/og-preview.png",
-    schema: PROJECT_SCHEMA,
-  });
-
+export default function Project({ initialProjects = null }) {
+  const hasInitial = Array.isArray(initialProjects) && initialProjects.length > 0;
   const [activeCategory, setActiveCategory] = useState("All Web Project");
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [projects, setProjects] = useState(() => (hasInitial ? initialProjects : []));
+  const [loading, setLoading] = useState(() => !hasInitial);
 
   useEffect(() => {
     let alive = true;
     const fetchProjects = async () => {
-      setLoading(true);
+      if (!(activeCategory === "All Web Project" && hasInitial)) {
+        setLoading(true);
+      }
       try {
         let data = [];
         const opts = {
@@ -101,7 +98,9 @@ export default function Project() {
         if (alive) setProjects(data.filter((p) => p && typeof p === "object"));
       } catch (err) {
         console.error("Error fetching projects:", err);
-        if (alive) setProjects([]);
+        if (alive && !(activeCategory === "All Web Project" && hasInitial)) {
+          setProjects([]);
+        }
       } finally {
         if (alive) setLoading(false);
       }
@@ -111,7 +110,7 @@ export default function Project() {
     return () => {
       alive = false;
     };
-  }, [activeCategory]);
+  }, [activeCategory, hasInitial]);
 
   return (
     <section className="bg-[#0F172B] min-h-[calc(100vh-116px)] flex flex-col md:flex-row md:h-[calc(100vh-116px)] md:overflow-hidden">

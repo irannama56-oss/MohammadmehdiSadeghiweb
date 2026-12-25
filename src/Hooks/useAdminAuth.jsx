@@ -1,3 +1,5 @@
+"use client";
+
 import {
   createContext,
   useCallback,
@@ -47,8 +49,8 @@ function initDB() {
 
   const db = {
     config: {
-      username: import.meta.env.VITE_DEV_ADMIN_USER || "admin",
-      password: import.meta.env.VITE_DEV_ADMIN_PASS || "admin",
+      username: process.env.NEXT_PUBLIC_DEV_ADMIN_USER || "admin",
+      password: process.env.NEXT_PUBLIC_DEV_ADMIN_PASS || "admin",
     },
     visits: { days },
     messages: [
@@ -465,7 +467,7 @@ export function AdminAuthProvider({ children }) {
         body: JSON.stringify({ username, password }),
       });
     } catch {
-      if (!import.meta.env.DEV) throw new Error("Network error, please try again.");
+      if (process.env.NODE_ENV === "production") throw new Error("Network error, please try again.");
       res = await mockFetch("/api/admin/auth", {
         method: "POST",
         body: JSON.stringify({ username, password }),
@@ -498,7 +500,7 @@ export function AdminAuthProvider({ children }) {
             headers: { Authorization: `Bearer ${token}` },
           });
         } catch (e) {
-          if (!import.meta.env.DEV) throw e;
+          if (process.env.NODE_ENV === "production") throw e;
           res = await mockFetch("/api/admin/auth-check", {
             headers: { Authorization: `Bearer ${token}` },
           });
@@ -543,7 +545,7 @@ export function AdminAuthProvider({ children }) {
         });
       } catch (err) {
         // In production, network error or auth failure is reported cleanly
-        if (!import.meta.env.DEV) {
+        if (process.env.NODE_ENV === "production") {
           if (res?.status === 401) {
             logout();
             throw new Error("Authentication session expired. Please sign in again.");

@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState, useCallback } from "react";
 import Typewriter from "../../../Components/Typewriter";
 import useClickTrack from "../../../Hooks/useClickTrack";

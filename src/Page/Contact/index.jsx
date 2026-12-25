@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from "react";
 import ContactBox from "./ContactBox";
 import Form from "./Form";

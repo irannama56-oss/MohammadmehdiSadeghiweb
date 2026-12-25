@@ -14,7 +14,7 @@ const SUPABASE_MUSIC_STORAGE =
   "https://fahjtsbfzavburpvkhhp.supabase.co/storage/v1/object/public/music";
 
 const RAW_BASE =
-  (typeof import.meta !== "undefined" && import.meta.env?.VITE_MUSIC_BASE) ||
+  (typeof process !== "undefined" && process.env?.NEXT_PUBLIC_MUSIC_BASE) ||
   SUPABASE_MUSIC_STORAGE;
 
 export function musicUrl(src) {

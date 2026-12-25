@@ -1,5 +1,7 @@
+"use client";
+
 import { useCallback, useRef } from "react";
-import { useLocation } from "react-router-dom";
+import { usePathname } from "next/navigation";
 
 const SESSION_KEY = "visitor_session_id";
 
@@ -39,7 +41,7 @@ function throttleKey(targetType, targetId) {
  *   <a onClick={withTracking({ targetType: "nav", targetId: "/about", targetLabel: "_About" }, originalHandler)}>
  */
 export default function useClickTrack() {
-  const location = useLocation();
+  const pathname = usePathname() || "/";
   const abortRef = useRef(null);
 
   const trackClick = useCallback(
@@ -73,7 +75,7 @@ export default function useClickTrack() {
         targetType,
         targetId: String(targetId).slice(0, 200),
         targetLabel: String(targetLabel).slice(0, 200),
-        path: location.pathname,
+        path: pathname,
         sessionId: getSessionId(),
         referrer: referrer || document.referrer?.slice(0, 500) || "",
       });
@@ -86,7 +88,7 @@ export default function useClickTrack() {
         signal: controller.signal,
       }).catch(() => {});
     },
-    [location.pathname],
+    [pathname],
   );
 
   const withTracking = useCallback(

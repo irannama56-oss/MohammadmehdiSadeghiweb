@@ -1,5 +1,8 @@
+"use client";
+
 import React, { useEffect, useState, useMemo } from "react";
-import { Link, useParams } from "react-router-dom";
+import Link from "next/link";
+import { useParams } from "next/navigation";
 import SnakeBar from "../../../Components/SnakeBar";
 import Loading from "../../../Components/Loading";
 import { formatDate, isRTL, parseBlocks, readTime } from "../../../lib/blog";
@@ -110,65 +113,25 @@ function Blocks({ content }) {
   );
 }
 
-export default function BlogPost() {
-  const { slug } = useParams();
-  const [post, setPost] = useState(null);
+export default function BlogPost({ initialPost = null, initialAllPosts = null }) {
+  const params = useParams();
+  const slug = Array.isArray(params?.slug) ? params.slug[0] : params?.slug || initialPost?.slug || "";
+  const [post, setPost] = useState(initialPost);
 
-  const articleSchema = useMemo(() => {
-    if (!post) return null;
-    return {
-      "@context": "https://schema.org",
-      "@type": "TechArticle",
-      "headline": post.title,
-      "description": post.excerpt || "",
-      "image": post.cover
-        ? (post.cover.startsWith("http") ? post.cover : `https://mohammad-mehdi-sadeghi.vercel.app${post.cover.startsWith("/") ? "" : "/"}${post.cover}`)
-        : "https://mohammad-mehdi-sadeghi.vercel.app/og-preview.png",
-      "datePublished": post.date || new Date().toISOString().slice(0, 10),
-      "author": {
-        "@type": "Person",
-        "@id": "https://mohammad-mehdi-sadeghi.vercel.app/#person",
-        "name": "Mohammad Mehdi Sadeghi",
-        "url": "https://mohammad-mehdi-sadeghi.vercel.app",
-        "sameAs": [
-          "https://github.com/MohammadMehdiSadeghi",
-          "https://www.linkedin.com/in/mohammad-mehdi-sadeghi"
-        ]
-      },
-      "publisher": {
-        "@type": "Person",
-        "@id": "https://mohammad-mehdi-sadeghi.vercel.app/#person",
-        "name": "Mohammad Mehdi Sadeghi",
-        "url": "https://mohammad-mehdi-sadeghi.vercel.app"
-      },
-      "mainEntityOfPage": {
-        "@type": "WebPage",
-        "@id": `https://mohammad-mehdi-sadeghi.vercel.app/blog/${post.slug}`
-      },
-      "keywords": Array.isArray(post.tags) ? post.tags.join(", ") : "Full-Stack, React, Node.js, Web Development"
-    };
-  }, [post]);
-
-  usePageSEO({
-    title: post?.title
-      ? `${post.title} | Mohammad Mehdi Sadeghi`
-      : "Article | Mohammad Mehdi Sadeghi Blog",
-    description: post?.excerpt || "Technical article by Mohammad Mehdi Sadeghi exploring full-stack architecture, JavaScript, Node.js, and modern web development.",
-    canonical: `https://mohammad-mehdi-sadeghi.vercel.app/blog/${slug}`,
-    image: post?.cover || "/og-preview.png",
-    type: "article",
-    schema: articleSchema,
-  });
-
-  const [allPosts, setAllPosts] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [allPosts, setAllPosts] = useState(() =>
+    Array.isArray(initialAllPosts) ? initialAllPosts : [],
+  );
+  const [loading, setLoading] = useState(() => !initialPost);
   const [error, setError] = useState("");
   const [outlineOpen, setOutlineOpen] = useState(true);
   const [otherPostsOpen, setOtherPostsOpen] = useState(true);
 
   useEffect(() => {
+    if (!slug) return;
     let alive = true;
-    setLoading(true);
+    if (!initialPost || initialPost.slug !== slug) {
+      setLoading(true);
+    }
     setError("");
     (async () => {
       try {
@@ -184,8 +147,11 @@ export default function BlogPost() {
         ]);
         const json = await postRes.json().catch(() => ({}));
         if (!alive) return;
-        if (!postRes.ok || !json?.post) throw new Error(json?.error || "Post not found");
-        setPost(json.post);
+        if (!postRes.ok || !json?.post) {
+          if (!initialPost) throw new Error(json?.error || "Post not found");
+        } else {
+          setPost(json.post);
+        }
 
         if (allRes && allRes.ok) {
           const allJson = await allRes.json().catch(() => ({}));
@@ -194,7 +160,7 @@ export default function BlogPost() {
           }
         }
       } catch (err) {
-        if (alive) setError(err.message || "Post not found");
+        if (alive && !initialPost) setError(err.message || "Post not found");
       } finally {
         if (alive) setLoading(false);
       }
@@ -202,7 +168,7 @@ export default function BlogPost() {
     return () => {
       alive = false;
     };
-  }, [slug]);
+  }, [slug, initialPost]);
 
   const postContent = post?.content;
   const headings = useMemo(() => {
@@ -227,7 +193,7 @@ export default function BlogPost() {
         {/* Simple User-Friendly Back button */}
         <div className="p-4 border-b border-[#90a1b977]">
           <Link
-            to="/blog"
+            href="/blog"
             className="inline-flex items-center justify-center gap-2 text-[13px] font-medium px-4 py-2.5 rounded-lg border border-[#314158] hover:border-[#615FFF] hover:text-white hover:bg-[#615FFF15] duration-150 text-[#90A1B9] w-full"
           >
             <svg
@@ -310,7 +276,7 @@ export default function BlogPost() {
                 .map((p) => (
                   <li key={p.id ?? p.slug}>
                     <Link
-                      to={`/blog/${p.slug}`}
+                      href={`/blog/${p.slug}`}
                       className="px-3 py-1.5 rounded text-[12px] flex items-center gap-2 hover:text-white hover:bg-[#7888a01a] duration-150 truncate"
                     >
                       <span style={{ color: PURPLE }}>•</span>
@@ -346,7 +312,7 @@ export default function BlogPost() {
             <p className="text-[13px] rounded-md px-4 py-3 text-[#FF6B6B] bg-[#FF6B6B14] border border-[#FF6B6B33]">
               // {error}
             </p>
-            <Link to="/blog" className="text-[13px] underline" style={{ color: PURPLE }}>
+            <Link href="/blog" className="text-[13px] underline" style={{ color: PURPLE }}>
               ← Return to all articles
             </Link>
           </div>
@@ -393,7 +359,7 @@ export default function BlogPost() {
             {/* Bottom navigation */}
             <div className="mt-8 pt-6 border-t border-[#1E293B] flex items-center justify-between">
               <Link
-                to="/blog"
+                href="/blog"
                 className="text-[13px] inline-flex items-center gap-2 px-4 py-2 rounded-lg
                   transition-all duration-150 border border-[#90a1b955] bg-[#0F172B]
                   hover:border-[#615FFF] hover:text-white hover:bg-[#615FFF11]"

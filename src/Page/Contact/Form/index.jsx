@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useEffect, useMemo, useState } from "react";
 import countryList from "react-select-country-list";
 import { AsYouType, getCountryCallingCode } from "libphonenumber-js";

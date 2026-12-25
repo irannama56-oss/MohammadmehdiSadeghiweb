@@ -1,3 +1,5 @@
+"use client";
+
 import React, { useState } from "react";
 import SubjectBox from "./SubjectBox";
 import Bio from "./Bio";

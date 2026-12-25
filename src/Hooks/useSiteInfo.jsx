@@ -1,3 +1,5 @@
+"use client";
+
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 
 
@@ -30,8 +32,12 @@ function mergeOverDefaults(base, incoming) {
   return next;
 }
 
-export function SiteInfoProvider({ children }) {
-  const [site, setSite] = useState(SITE_DEFAULTS);
+export function SiteInfoProvider({ children, initialSite = null }) {
+  const [site, setSite] = useState(() =>
+    initialSite && typeof initialSite === "object"
+      ? mergeOverDefaults(SITE_DEFAULTS, initialSite)
+      : SITE_DEFAULTS,
+  );
 
   useEffect(() => {
     let alive = true;

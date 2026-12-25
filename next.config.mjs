@@ -1,0 +1,110 @@
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  reactStrictMode: true,
+  images: {
+    unoptimized: true,
+  },
+  async redirects() {
+    return [
+      {
+        source: "/projects",
+        destination: "/project",
+        permanent: true,
+      },
+      {
+        source: "/blog/stop-guessing-at-responsive-bugs",
+        destination: "/blog",
+        permanent: true,
+      },
+      {
+        source: "/blog/react-strictmode-cleanup-bug",
+        destination: "/blog",
+        permanent: true,
+      },
+    ];
+  },
+  async rewrites() {
+    return [
+      {
+        source: "/fonts/:path*",
+        destination: "/Projects/Web-Project/konkortimer-dist/fonts/:path*",
+      },
+      {
+        source: "/Projects/Web-Project/Sabz-Learn/server/users",
+        destination: "/api/sabz/users",
+      },
+      {
+        source: "/Projects/Web-Project/Sabz-Learn/server/comments",
+        destination: "/api/sabz/comments",
+      },
+      {
+        source: "/Projects/Web-Project/Sabz-Learn/courses",
+        destination: "/Projects/Web-Project/Sabz-Learn/index.html",
+      },
+      {
+        source: "/Projects/Web-Project/Sabz-Learn/courses/:slug",
+        destination: "/Projects/Web-Project/Sabz-Learn/index.html",
+      },
+      {
+        source: "/Projects/Web-Project/Sabz-Learn/login",
+        destination: "/Projects/Web-Project/Sabz-Learn/index.html",
+      },
+      {
+        source: "/Projects/Web-Project/Sabz-Learn/register",
+        destination: "/Projects/Web-Project/Sabz-Learn/index.html",
+      },
+    ];
+  },
+  async headers() {
+    return [
+      {
+        source: "/assets/(music|Music)/:file",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Access-Control-Allow-Methods", value: "GET, OPTIONS" },
+          { key: "Access-Control-Allow-Headers", value: "Range, Content-Type" },
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+        ],
+      },
+      {
+        source: "/assets/(music|Music)/:file\\.(mp3|wav|ogg|m4a)",
+        headers: [{ key: "Cache-Control", value: "public, max-age=86400" }],
+      },
+      {
+        source: "/assets/Fonts/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=31536000, immutable" },
+        ],
+      },
+      {
+        source: "/assets/(Images|previews)/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=86400",
+          },
+        ],
+      },
+      {
+        source: "/(favicon.*|apple-touch-icon.*|site\\.webmanifest)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=86400, stale-while-revalidate=604800",
+          },
+        ],
+      },
+      {
+        source: "/Projects/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=604800, stale-while-revalidate=86400",
+          },
+        ],
+      },
+    ];
+  },
+};
+
+export default nextConfig;

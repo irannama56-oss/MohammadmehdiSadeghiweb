@@ -1,18 +1,21 @@
+"use client";
+
 import React, { useState, useEffect } from "react";
-import { Link, useLocation } from "react-router-dom";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useActiveNav } from "../../Hooks/useActiveNav";
 import { useSiteInfo } from "../../Hooks/useSiteInfo";
 
 export default function Header() {
   const { isActive } = useActiveNav();
   const site = useSiteInfo();
-  const location = useLocation();
+  const pathname = usePathname();
   const brand = site?.brand || "Mohammad-Mehdi-Sadeghi";
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     setMenuOpen(false);
-  }, [location.pathname]);
+  }, [pathname]);
 
   const closeMobileMenu = () => setMenuOpen(false);
 
@@ -24,8 +27,6 @@ export default function Header() {
     { to: "/contact", key: "contact", label: "Contact-me" },
   ];
 
-  /* the last entry (Contact-me) is rendered on the right edge; the rest sit
-     in the middle group */
   const middleLinks = links.slice(0, links.length - 1);
 
   return (
@@ -33,7 +34,7 @@ export default function Header() {
       <div className="relative w-full h-[58px] flex items-center justify-between px-3 sm:px-6 md:px-0 border-b-[1px] border-[#90a1b977]">
         <div className="flex items-center h-full min-w-0">
           <Link
-            to="/"
+            href="/"
             className="text-[13px] sm:text-[15px] md:text-[16px] text-[#90A1B9] py-[16px] px-3 sm:px-5 md:px-5 lg:px-6 md:w-60 lg:w-[344px] xl:w-[416px] 2xl:w-[513px] shrink-0 md:border-r-[1px] md:border-[#90a1b977] truncate max-w-[200px] sm:max-w-[280px] md:max-w-none"
           >
             {brand}
@@ -60,7 +61,7 @@ export default function Header() {
                         ? "border-b-[#FFB86A] text-white"
                         : "border-b-transparent"
                     }`}
-                    to={link.to}
+                    href={link.to}
                   >
                     {link.label}
                   </Link>
@@ -78,7 +79,7 @@ export default function Header() {
                   ? "border-b-[#FFB86A] text-white"
                   : "border-b-transparent"
               }`}
-              to="/contact"
+              href="/contact"
             >
               Contact-me
             </Link>
@@ -115,7 +116,7 @@ export default function Header() {
                         ? "text-white bg-[#7888a033] border-l-4 border-l-[#FFB86A]"
                         : ""
                     }`}
-                    to={link.to}
+                    href={link.to}
                     onClick={closeMobileMenu}
                   >
                     {link.label}

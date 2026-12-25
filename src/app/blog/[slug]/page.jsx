@@ -1,0 +1,109 @@
+import { notFound } from "next/navigation";
+import BlogPost from "../../../Page/Blog/Post";
+import { getServerBlogPost, getServerBlogPosts } from "../../../lib/server-data";
+
+const ORIGIN = "https://mohammad-mehdi-sadeghi.vercel.app";
+
+export const revalidate = 60;
+
+export async function generateStaticParams() {
+  const posts = await getServerBlogPosts().catch(() => []);
+  return posts.map((p) => ({ slug: p.slug }));
+}
+
+export async function generateMetadata({ params }) {
+  const { slug } = await params;
+  const post = await getServerBlogPost(slug).catch(() => null);
+  if (!post) {
+    return {
+      title: "Article Not Found | Mohammad Mehdi Sadeghi",
+      robots: { index: false, follow: true },
+    };
+  }
+  const title = post.title.length > 42
+    ? `${post.title.slice(0, 40).trimEnd()}… | M. M. Sadeghi`
+    : `${post.title} | Mohammad Mehdi Sadeghi`;
+  const image = post.cover
+    ? post.cover.startsWith("http")
+      ? post.cover
+      : `${ORIGIN}${post.cover.startsWith("/") ? "" : "/"}${post.cover}`
+    : `${ORIGIN}/og-preview.png`;
+
+  return {
+    title,
+    description: post.excerpt || post.title,
+    alternates: { canonical: `${ORIGIN}/blog/${post.slug}` },
+    openGraph: {
+      type: "article",
+      title: post.title,
+      description: post.excerpt || post.title,
+      url: `${ORIGIN}/blog/${post.slug}`,
+      publishedTime: post.date || undefined,
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: post.title,
+      description: post.excerpt || post.title,
+      images: [image],
+    },
+  };
+}
+
+export default async function BlogPostPage({ params }) {
+  const { slug } = await params;
+  const [post, allPosts] = await Promise.all([
+    getServerBlogPost(slug).catch(() => null),
+    getServerBlogPosts().catch(() => []),
+  ]);
+
+  if (!post) notFound();
+
+  const image = post.cover
+    ? post.cover.startsWith("http")
+      ? post.cover
+      : `${ORIGIN}${post.cover.startsWith("/") ? "" : "/"}${post.cover}`
+    : `${ORIGIN}/og-preview.png`;
+
+  const schema = [
+    {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: post.title,
+      description: post.excerpt || "",
+      image,
+      datePublished: post.date || undefined,
+      author: { "@id": `${ORIGIN}/#person` },
+      publisher: { "@id": `${ORIGIN}/#person` },
+      mainEntityOfPage: {
+        "@type": "WebPage",
+        "@id": `${ORIGIN}/blog/${post.slug}`,
+      },
+      keywords: Array.isArray(post.tags) ? post.tags.join(", ") : "",
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${ORIGIN}/` },
+        { "@type": "ListItem", position: 2, name: "Blog", item: `${ORIGIN}/blog` },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: post.title,
+          item: `${ORIGIN}/blog/${post.slug}`,
+        },
+      ],
+    },
+  ];
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+      />
+      <BlogPost initialPost={post} initialAllPosts={allPosts} />
+    </>
+  );
+}

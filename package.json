@@ -4,19 +4,20 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "postbuild": "node scripts/prerender-meta.mjs",
+    "dev": "next dev",
+    "build": "next build",
     "lint": "eslint .",
-    "preview": "vite preview",
-    "start": "node server.js"
+    "start": "next start"
   },
   "dependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
     "@tailwindcss/vite": "^4.2.4",
     "adm-zip": "^0.6.0",
     "express": "^5.2.1",
     "libphonenumber-js": "^1.13.9",
     "multer": "^2.3.0",
+    "next": "^16.5.3",
+    "postcss": "^8.5.35",
     "postgres": "^3.4.9",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",

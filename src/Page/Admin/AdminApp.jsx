@@ -1,3 +1,5 @@
+"use client";
+
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import { AdminAuthProvider } from "../../Hooks/useAdminAuth";
 import ErrorBoundary from "../../Components/ErrorBoundary";

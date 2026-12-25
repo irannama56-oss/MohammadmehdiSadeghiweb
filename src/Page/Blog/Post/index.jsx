@@ -240,6 +240,55 @@ const KEY_LINKS = [
   { href: "/contact", label: "Contact", desc: "Start a conversation or collaborate on a project" },
 ];
 
+function FaqItem({ item, idx, isOpen, onToggle }) {
+  const panelId = `faq-panel-${idx}`;
+  return (
+    <div
+      className={`rounded-xl border transition-colors duration-200 overflow-hidden ${
+        isOpen
+          ? "border-[#615FFF] bg-[#0B152B] shadow-[0_0_24px_-12px_rgba(97,95,255,0.65)]"
+          : "border-[#1E293B] bg-[#081224] hover:border-[#314158]"
+      }`}
+    >
+      <button
+        type="button"
+        onClick={onToggle}
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-[#615FFF] focus-visible:ring-inset"
+      >
+        <span className={`text-[14px] sm:text-[15px] font-semibold leading-6 transition-colors duration-200 ${isOpen ? "text-white" : "text-[#E2E8F0]"}`}>
+          {item.question}
+        </span>
+        <span
+          aria-hidden="true"
+          className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 font-mono text-[16px] leading-none transition-all duration-300 ${
+            isOpen
+              ? "border-[#00D5BE66] bg-[#00D5BE18] text-[#00D5BE] rotate-45"
+              : "border-[#615FFF44] bg-[#615FFF14] text-[#8F8DFF] rotate-0"
+          }`}
+        >
+          +
+        </span>
+      </button>
+      <div
+        id={panelId}
+        className="grid transition-[grid-template-rows,opacity] duration-300 ease-out"
+        style={{
+          gridTemplateRows: isOpen ? "1fr" : "0fr",
+          opacity: isOpen ? 1 : 0,
+        }}
+      >
+        <div className="overflow-hidden">
+          <p className="px-5 pb-4 pt-1 text-[13px] sm:text-[14px] leading-7 text-[#90A1B9] border-t border-[#1E293B]/60">
+            {item.answer}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function BlogPost({ initialPost = null, initialAllPosts = null }) {
   const params = useParams();
   const slug = Array.isArray(params?.slug) ? params.slug[0] : params?.slug || initialPost?.slug || "";
@@ -252,6 +301,7 @@ export default function BlogPost({ initialPost = null, initialAllPosts = null })
   const [error, setError] = useState("");
   const [outlineOpen, setOutlineOpen] = useState(true);
   const [otherPostsOpen, setOtherPostsOpen] = useState(true);
+  const [openFaq, setOpenFaq] = useState(-1);
 
   useEffect(() => {
     if (!slug) return;
@@ -565,20 +615,13 @@ export default function BlogPost({ initialPost = null, initialAllPosts = null })
                 </h2>
                 <div className="flex flex-col gap-3">
                   {faqItems.map((item, idx) => (
-                    <details
+                    <FaqItem
                       key={idx}
-                      className="rounded-xl border border-[#1E293B] bg-[#081224] p-4 group open:border-[#615FFF]"
-                    >
-                      <summary className="cursor-pointer list-none text-white text-[14px] sm:text-[15px] font-semibold flex items-center justify-between gap-4">
-                        <span>{item.question}</span>
-                        <span className="text-[#615FFF] font-mono text-[16px] shrink-0 group-open:rotate-45 transition-transform">
-                          +
-                        </span>
-                      </summary>
-                      <p className="mt-3 text-[13px] sm:text-[14px] leading-7 text-[#90A1B9]">
-                        {item.answer}
-                      </p>
-                    </details>
+                      item={item}
+                      idx={idx}
+                      isOpen={openFaq === idx}
+                      onToggle={() => setOpenFaq((prev) => (prev === idx ? -1 : idx))}
+                    />
                   ))}
                 </div>
               </section>

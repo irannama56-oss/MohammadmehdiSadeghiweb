@@ -64,7 +64,7 @@ let pendingPromise = null;
 function fetchSkillsOnce() {
   if (cachedSkills) return Promise.resolve(cachedSkills);
   if (!pendingPromise) {
-    pendingPromise = fetch(`/api/skills?t=${Date.now()}`, { cache: "no-store" })
+    pendingPromise = fetch("/api/skills")
       .then((res) => res.json())
       .then((data) => {
         if (Array.isArray(data.skills) && data.skills.length > 0) {

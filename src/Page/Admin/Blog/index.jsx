@@ -203,7 +203,7 @@ export default function BlogPage() {
       {/* On the serverless deploy the store is PER-INSTANCE and temporary, so a
           post written here disappears on the next deploy unless it ships in
           public/api/blog.json. Say so instead of letting it look permanent. */}
-      {import.meta.env.PROD && (
+      {process.env.NODE_ENV === "production" && (
         <p className="text-[10px] text-[#FFB86A99]">
           // heads-up: on the serverless deployment this store is temporary — posts added
           here are live immediately but reset on the next deploy. Commit them to

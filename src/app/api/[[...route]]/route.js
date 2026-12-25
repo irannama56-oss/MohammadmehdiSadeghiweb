@@ -56,18 +56,20 @@ async function dispatch(request, context) {
     }
   }
 
+  const clientIp =
+    headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
+    headers["x-real-ip"] ||
+    "";
+
   const req = {
     method,
     url: `${url.pathname}${url.search}`,
     headers,
     query,
     body,
-    socket: {
-      remoteAddress:
-        headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
-        headers["x-real-ip"] ||
-        "",
-    },
+    ip: clientIp,
+    connection: { remoteAddress: clientIp },
+    socket: { remoteAddress: clientIp },
   };
 
   let statusCode = 200;

@@ -45,6 +45,7 @@ export default defineConfig([
       'src/lib/server-data.js',
       'src/lib/musicUrl.js',
       'src/Hooks/useAdminAuth.jsx',
+      'src/Page/Admin/Blog/index.jsx',
       'next.config.mjs',
       'postcss.config.mjs',
       'scripts/**/*.{js,mjs}',

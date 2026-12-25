@@ -36,7 +36,7 @@ export default function Typewriter({
   onDone,
   ...rest
 }) {
-  const [shown, setShown] = useState(() => (isInstantEnv() ? text.length : 0));
+  const [shown, setShown] = useState(text.length);
   const doneRef = useRef(onDone);
 
   // Keep the latest onDone without retriggering the typing effect.

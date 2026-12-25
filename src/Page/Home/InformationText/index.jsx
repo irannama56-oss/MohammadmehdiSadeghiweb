@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useCallback } from "react";
-import Typewriter from "../../../Components/Typewriter";
+import React from "react";
 import useClickTrack from "../../../Hooks/useClickTrack";
 import { useSiteInfo } from "../../../Hooks/useSiteInfo";
 
@@ -10,35 +9,12 @@ const purple = "#615FFF";
 const turquoise = "#00D5BE";
 const pink = "#FFA1AD";
 
-const isBotOrReducedMotion = () => {
-  if (typeof window === "undefined" || typeof navigator === "undefined") return false;
-  return Boolean(
-    navigator.webdriver ||
-    /Lighthouse|Googlebot|bingbot|crawler|spider/i.test(navigator.userAgent || "") ||
-    window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
-  );
-};
-
 export default function InformationText() {
-  const [step, setStep] = useState(() => (isBotOrReducedMotion() ? 3 : 1));
   const { withTracking } = useClickTrack();
   const site = useSiteInfo();
   const github = site?.github || "https://github.com/MohammadMehdiSadeghi";
 
-  const handleStep1Done = useCallback(() => {
-    setStep((prev) => Math.max(prev, 2));
-  }, []);
-
-  const handleStep2Done = useCallback(() => {
-    setStep((prev) => Math.max(prev, 3));
-  }, []);
-
   return (
-    /* min-w-0: a flex item defaults to min-width:auto, so its intrinsic
-       (max-content) width — the name at 58px, ~800px — pushed the row past
-       the viewport and gave the whole page a horizontal scrollbar. Allowing
-       it to shrink lets the name wrap instead; xl:min-w-[800px] below still
-       keeps it on one line once there is room for it. */
     <div className="w-full lg:w-auto min-w-0 flex flex-col gap-8 sm:gap-12 lg:gap-20 xl:gap-28 text-center lg:text-left items-center lg:items-start">
       <div>
         <ul className="flex min-h-[160px] sm:min-h-[180px] flex-col gap-2.5 sm:gap-4 items-center lg:items-start">
@@ -46,29 +22,17 @@ export default function InformationText() {
             <p
               style={{ color: gray }}
               className="text-[13px] sm:text-[16px]"
-              data-typed={step >= 2 ? "done" : "typing"}
+              data-typed="done"
             >
-              <Typewriter
-                text="Hi all. I am"
-                speed={45}
-                cursor={step === 1}
-                onDone={handleStep1Done}
-              />
+              Hi all. I am
             </p>
           </li>
           <li>
             <h1
               className="text-white xl:min-w-[800px] text-[26px] sm:text-[38px] md:text-[46px] lg:text-[54px] xl:text-[58px] leading-tight"
-              data-typed={step >= 3 ? "done" : "typing"}
+              data-typed="done"
             >
-              {step >= 2 && (
-                <Typewriter
-                  text="Mohammad Mehdi Sadeghi"
-                  speed={50}
-                  cursor={step === 2}
-                  onDone={handleStep2Done}
-                />
-              )}
+              Mohammad Mehdi Sadeghi
             </h1>
           </li>
           <li>
@@ -76,13 +40,8 @@ export default function InformationText() {
               style={{ color: purple }}
               className="text-[16px] sm:text-[20px] md:text-[24px] lg:text-[28px]"
             >
-              {step >= 3 && (
-                <Typewriter
-                  text="> Full-stack developer"
-                  speed={45}
-                  cursor={true}
-                />
-              )}
+              {"> Full-stack developer"}
+              <span className="ti-cursor" aria-hidden="true" />
             </p>
           </li>
         </ul>

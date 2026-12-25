@@ -444,9 +444,14 @@ function err(status, message) {
 
 // ── Provider ──
 export function AdminAuthProvider({ children }) {
-  const [token, setToken] = useState(
-    () => localStorage.getItem(TOKEN_KEY) || "",
-  );
+  const [token, setToken] = useState(() => {
+    if (typeof window === "undefined") return "";
+    try {
+      return localStorage.getItem(TOKEN_KEY) || "";
+    } catch {
+      return "";
+    }
+  });
   const [valid, setValid] = useState(false);
   const [checking, setChecking] = useState(true);
 

@@ -7,7 +7,7 @@
    only place unpublished posts are visible.
    ════════════════════════════════════════════════════════════════════ */
 
-import { listData } from "./_data.js";
+import { BUNDLED } from "./_data.js";
 import { readTimeFrom } from "./_readtime.js";
 import { dbConfigured, pgListBlogPosts } from "./_pg.js";
 
@@ -16,7 +16,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: "method not allowed" });
   }
 
-  const bundledRaw = await listData("blog.json").catch(() => []);
+  const bundledRaw = BUNDLED["blog.json"];
   const bundledList = Array.isArray(bundledRaw)
     ? bundledRaw
     : Array.isArray(bundledRaw?.posts)
@@ -36,7 +36,8 @@ export default async function handler(req, res) {
     all = all.map((dbPost) => {
       const b = dbPost?.slug ? bundledBySlug.get(dbPost.slug) : null;
       if (!b) return dbPost;
-      if (b.updatedAt && (!dbPost.updatedAt || String(b.updatedAt) > String(dbPost.updatedAt))) {
+      const dbUpdated = dbPost.updatedAt || dbPost.updated_at || "";
+      if (b.updatedAt && (!dbUpdated || String(b.updatedAt) > String(dbUpdated))) {
         return { ...dbPost, ...b };
       }
       return {
@@ -46,7 +47,7 @@ export default async function handler(req, res) {
         coverAlt: dbPost.coverAlt || b.coverAlt || "",
         directAnswer: dbPost.directAnswer || b.directAnswer || "",
         faq: Array.isArray(dbPost.faq) && dbPost.faq.length > 0 ? dbPost.faq : b.faq || [],
-        updatedAt: dbPost.updatedAt || b.updatedAt || dbPost.date,
+        updatedAt: dbUpdated || b.updatedAt || dbPost.date,
       };
     });
   }

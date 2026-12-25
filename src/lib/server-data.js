@@ -132,7 +132,7 @@ export const getServerBlogPosts = cache(async () => {
   return cachedLoad(
     "blog:posts",
     async () => {
-      const bundledRaw = await listData("blog.json").catch(() => BUNDLED["blog.json"]);
+      const bundledRaw = BUNDLED["blog.json"];
       const bundledList = Array.isArray(bundledRaw)
         ? bundledRaw
         : Array.isArray(bundledRaw?.posts)
@@ -150,11 +150,12 @@ export const getServerBlogPosts = cache(async () => {
         all = bundledList;
       } else {
         /* Merge structured SEO fields (cover, directAnswer, faq, updatedAt) from
-           the bundled post when the bundled version is strictly newer. */
+           the git-tracked BUNDLED blog.json when it is strictly newer than the DB row. */
         all = all.map((dbPost) => {
           const b = dbPost?.slug ? bundledBySlug.get(dbPost.slug) : null;
           if (!b) return dbPost;
-          if (b.updatedAt && (!dbPost.updatedAt || String(b.updatedAt) > String(dbPost.updatedAt))) {
+          const dbUpdated = dbPost.updatedAt || dbPost.updated_at || "";
+          if (b.updatedAt && (!dbUpdated || String(b.updatedAt) > String(dbUpdated))) {
             return { ...dbPost, ...b };
           }
           return {
@@ -164,7 +165,7 @@ export const getServerBlogPosts = cache(async () => {
             coverAlt: dbPost.coverAlt || b.coverAlt || "",
             directAnswer: dbPost.directAnswer || b.directAnswer || "",
             faq: Array.isArray(dbPost.faq) && dbPost.faq.length > 0 ? dbPost.faq : b.faq || [],
-            updatedAt: dbPost.updatedAt || b.updatedAt || dbPost.date,
+            updatedAt: dbUpdated || b.updatedAt || dbPost.date,
           };
         });
       }

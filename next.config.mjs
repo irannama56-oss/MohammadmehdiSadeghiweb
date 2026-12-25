@@ -31,7 +31,7 @@ const nextConfig = {
     return [
       {
         source: "/fonts/:path*",
-        destination: "/Projects/Web-Project/konkortimer-dist/fonts/:path*",
+        destination: "/Projects/Mini-Project/Study-Timer/fonts/:path*",
       },
       {
         source: "/Projects/Web-Project/Sabz-Learn/server/users",
@@ -103,7 +103,7 @@ const nextConfig = {
         headers: [
           {
             key: "Cache-Control",
-            value: "public, max-age=604800, stale-while-revalidate=86400",
+            value: "public, max-age=2592000, stale-while-revalidate=86400",
           },
         ],
       },

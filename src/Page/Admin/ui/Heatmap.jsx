@@ -1,13 +1,10 @@
 /**
- * Hourly Traffic Heatmap — 7 rows (days) x 24 columns (hours).
- * data: { "YYYY-MM-DD": { "0": count, "1": count, ... } }
- * OR data: [{ date: "YYYY-MM-DD", hours: { "0": n, ... } }]
+ * Hourly Traffic Heatmap — 7 rows (days) x 24 columns (hours) with crisp labels.
  */
 export default function Heatmap({ data, maxVal }) {
   const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const hours = Array.from({ length: 24 }, (_, i) => i);
 
-  // Normalize data into a consistent format
   let grid = [];
   if (Array.isArray(data)) {
     grid = data;
@@ -18,7 +15,6 @@ export default function Heatmap({ data, maxVal }) {
     }));
   }
 
-  // Find max value for color scaling
   const max = maxVal || Math.max(1, ...grid.flatMap((d) => Object.values(d.hours || {}).map(Number)));
 
   function getColor(value) {
@@ -32,7 +28,7 @@ export default function Heatmap({ data, maxVal }) {
 
   if (grid.length === 0) {
     return (
-      <p className="text-[11px] text-[#68768C] text-center py-4">
+      <p className="text-[12px] text-[#68768C] text-center py-4">
         // no heatmap data available
       </p>
     );
@@ -40,57 +36,62 @@ export default function Heatmap({ data, maxVal }) {
 
   return (
     <div className="w-full overflow-x-auto">
-      <div className="min-w-[600px]">
+      <div className="min-w-[640px]">
         {/* Hour labels */}
-        <div className="flex mb-1.5">
-          <div className="w-10 shrink-0" />
+        <div className="flex mb-2">
+          <div className="w-12 shrink-0" />
           {hours.map((h) => (
             <div
               key={h}
-              className="flex-1 text-center text-[7px] text-[#4B576D] tabular-nums"
+              className="flex-1 text-center text-[10px] text-[#90A1B9] tabular-nums"
             >
-              {h % 3 === 0 ? `${h}` : ""}
+              {h % 2 === 0 ? `${String(h).padStart(2, "0")}` : ""}
             </div>
           ))}
         </div>
         {/* Grid */}
-        {grid.map((day, di) => (
-          <div key={di} className="flex items-center gap-0.5 mb-0.5">
-            <span className="w-10 text-[9px] text-[#68768C] shrink-0 pr-1 text-right">
-              {days[di % 7]}
-            </span>
-            {hours.map((h) => {
-              const val = Number(day.hours?.[h]) || 0;
-              return (
-                <div
-                  key={h}
-                  className="flex-1 aspect-square rounded-[2px] cursor-default group relative"
-                  style={{ background: getColor(val) }}
-                  title={`${days[di % 7]} ${h}:00 — ${val} visits`}
-                >
-                  {val > 0 && (
-                    <div className="absolute -top-8 left-1/2 -translate-x-1/2 hidden group-hover:block z-50">
-                      <div className="bg-[#0E1528] border border-[#314158] rounded px-2 py-1 text-[9px] text-white whitespace-nowrap">
-                        {val} visits
+        {grid.map((day, di) => {
+          const dayLabel = day.date
+            ? new Date(`${day.date}T00:00:00`).toLocaleDateString("en-US", { weekday: "short" })
+            : days[di % 7];
+          return (
+            <div key={di} className="flex items-center gap-1 mb-1">
+              <span className="w-12 text-[11px] text-[#90A1B9] shrink-0 pr-1.5 text-right">
+                {dayLabel}
+              </span>
+              {hours.map((h) => {
+                const val = Number(day.hours?.[h]) || 0;
+                return (
+                  <div
+                    key={h}
+                    className="flex-1 aspect-square rounded-[3px] cursor-default group relative"
+                    style={{ background: getColor(val) }}
+                    title={`${day.date || dayLabel} ${String(h).padStart(2, "0")}:00 — ${val} visits`}
+                  >
+                    {val > 0 && (
+                      <div className="absolute -top-9 left-1/2 -translate-x-1/2 hidden group-hover:block z-50">
+                        <div className="bg-[#081224] border border-[#314158] rounded px-2.5 py-1 text-[11px] text-white font-medium whitespace-nowrap shadow-xl">
+                          {val} visits
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-        ))}
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          );
+        })}
         {/* Legend */}
         <div className="flex items-center gap-2 mt-3 justify-end">
-          <span className="text-[8px] text-[#4B576D]">less</span>
+          <span className="text-[10px] text-[#90A1B9]">less</span>
           {[0, 0.25, 0.5, 0.75, 1].map((pct, i) => (
             <div
               key={i}
-              className="w-3 h-3 rounded-[2px]"
+              className="w-3.5 h-3.5 rounded-[3px]"
               style={{ background: getColor(max * pct) }}
             />
           ))}
-          <span className="text-[8px] text-[#4B576D]">more</span>
+          <span className="text-[10px] text-[#90A1B9]">more</span>
         </div>
       </div>
     </div>

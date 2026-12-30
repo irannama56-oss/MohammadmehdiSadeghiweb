@@ -184,6 +184,45 @@ export default function UrlInspectorDrawer({ page, onClose, onDeleteVisit, onDel
             </div>
           </div>
 
+          {/* Google Search Console metrics for this URL (when connected) */}
+          {(page.gscPosition !== null && page.gscPosition !== undefined) || (page.gscQueries?.length > 0) ? (
+            <div className="rounded-lg border border-[#00D5BE44] bg-[#00D5BE0a] p-4 flex flex-col gap-3">
+              <p className="text-[12px] text-[#00D5BE] font-medium">google-search-console</p>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+                <div className="rounded bg-[#081224] p-2.5">
+                  <p className="text-[18px] font-bold text-white tabular-nums">{page.gscClicks ?? 0}</p>
+                  <p className="text-[10px] text-[#90A1B9]">GSC clicks</p>
+                </div>
+                <div className="rounded bg-[#081224] p-2.5">
+                  <p className="text-[18px] font-bold text-[#38BDF8] tabular-nums">{page.gscImpressions ?? 0}</p>
+                  <p className="text-[10px] text-[#90A1B9]">impressions</p>
+                </div>
+                <div className="rounded bg-[#081224] p-2.5">
+                  <p className="text-[18px] font-bold text-[#4ADE80] tabular-nums">{page.gscCtr ?? 0}%</p>
+                  <p className="text-[10px] text-[#90A1B9]">avg CTR</p>
+                </div>
+                <div className="rounded bg-[#081224] p-2.5">
+                  <p className="text-[18px] font-bold text-[#FFB86A] tabular-nums">
+                    {page.gscPosition ? `#${page.gscPosition}` : "—"}
+                  </p>
+                  <p className="text-[10px] text-[#90A1B9]">avg position</p>
+                </div>
+              </div>
+              {page.gscQueries?.length > 0 && (
+                <div className="flex flex-col gap-1.5">
+                  {page.gscQueries.map((q, i) => (
+                    <div key={i} className="flex items-center justify-between gap-3 px-3 py-1.5 rounded bg-[#081224] border border-[#1E293B] text-[11px]">
+                      <span className="text-white truncate">{q.query}</span>
+                      <span className="text-[#90A1B9] shrink-0 tabular-nums">
+                        {q.clicks} clicks · {q.impressions} imp · {q.ctr}% · #{q.position}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          ) : null}
+
           {/* Per-URL Trend */}
           <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4">
             <p className="text-[12px] text-white font-medium mb-3">url-trend</p>

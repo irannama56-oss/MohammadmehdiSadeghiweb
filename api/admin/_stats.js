@@ -1,7 +1,8 @@
 import fsp from "node:fs/promises";
 import { requireAuth, readStore, writeStore, withLock, storePath, dstr, daysAgo, pad } from "../_lib.js";
 import { BUNDLED } from "../_data.js";
-import { dbConfigured, pgListBlogPosts, kvDel } from "../_pg.js";
+import { dbConfigured, pgListBlogPosts, pgListProjects, kvDel } from "../_pg.js";
+import { fetchGscData } from "../_gsc.js";
 import { formatCountryStats, getCountryName } from "../_country.js";
 import { normalizePath, classifyPageType } from "../_ua.js";
 
@@ -255,6 +256,52 @@ async function handleDelete(req, res) {
     return res.json({ ok: true, mode: "click" });
   }
 
+  // ── Reset/delete a single click summary item (e.g. one project or button) ──
+  if (mode === "clicksummary") {
+    const tType = String(body.targetType || "").trim();
+    const tId = String(body.targetId || "").trim();
+    if (!tType || !tId) {
+      return res.status(400).json({ error: "targetType and targetId are required" });
+    }
+    const key = `${tType}::${tId}`;
+    await withLock("clicks", async () => {
+      const clicks = await readStore("clicks.json", { events: [], summary: {} });
+      if (clicks.summary && typeof clicks.summary === "object") {
+        delete clicks.summary[key];
+      }
+      if (Array.isArray(clicks.events)) {
+        clicks.events = clicks.events.filter(
+          (ev) => !(ev && ev.targetType === tType && ev.targetId === tId),
+        );
+      }
+      await writeStore("clicks.json", clicks);
+    });
+    return res.json({ ok: true, mode: "clickSummary", targetId: tId });
+  }
+
+  // ── Delete a single search term (utm_term) from storage ──
+  if (mode === "term") {
+    const term = String(body.term || "").trim();
+    if (!term) return res.status(400).json({ error: "term is required" });
+    await withLock("visits", async () => {
+      const visits = await readStore("visits.json", { days: {} });
+      if (visits.days && typeof visits.days === "object") {
+        for (const day of Object.values(visits.days)) {
+          if (day?.searchTerms && Object.prototype.hasOwnProperty.call(day.searchTerms, term)) {
+            delete day.searchTerms[term];
+          }
+        }
+      }
+      if (Array.isArray(visits.recentVisits)) {
+        for (const rv of visits.recentVisits) {
+          if (rv && rv.q === term) delete rv.q;
+        }
+      }
+      await writeStore("visits.json", visits);
+    });
+    return res.json({ ok: true, mode: "term", term });
+  }
+
   return res.status(400).json({ error: "invalid delete mode" });
 }
 
@@ -324,6 +371,34 @@ async function loadPublishedArticles() {
   return (Array.isArray(all) ? all : [])
     .filter((p) => p && p.slug && p.published !== false)
     .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+}
+
+async function loadAllProjects() {
+  const readBundled = (key) => {
+    const raw = BUNDLED[key];
+    return Array.isArray(raw) ? raw : Array.isArray(raw?.projects) ? raw.projects : [];
+  };
+  let web = readBundled("projects.json");
+  let mini = readBundled("mini-projects.json");
+  if (dbConfigured()) {
+    const [dbWeb, dbMini] = await Promise.all([
+      pgListProjects("web").catch(() => null),
+      pgListProjects("mini").catch(() => null),
+    ]);
+    if (Array.isArray(dbWeb) && dbWeb.length > 0) web = dbWeb;
+    if (Array.isArray(dbMini) && dbMini.length > 0) mini = dbMini;
+  }
+  const mapRow = (p, type) => ({
+    title: String(p?.title || "").trim(),
+    id: String(p?.title || "").toLowerCase().trim().replace(/\s+/g, "-"),
+    type,
+    url: String(p?.url || "").trim().replace(/^\.\.\//, "/"),
+    category: Array.isArray(p?.category) ? p.category : [],
+  });
+  return [
+    ...web.filter((p) => p && p.title).map((p) => mapRow(p, "web")),
+    ...mini.filter((p) => p && p.title).map((p) => mapRow(p, "mini")),
+  ];
 }
 
 function dateRangeKeys(fromStr, toStr) {
@@ -409,11 +484,12 @@ export default async function handler(req, res) {
 
   res.setHeader("Cache-Control", "no-store");
 
-  const [visitsRaw, onlineRaw, clicksRaw, articles] = await Promise.all([
+  const [visitsRaw, onlineRaw, clicksRaw, articles, allProjects] = await Promise.all([
     readStore("visits.json", { days: {} }),
     readStore("online.json", {}),
     readStore("clicks.json", { events: [], summary: {} }),
     loadPublishedArticles(),
+    loadAllProjects(),
   ]);
 
   const visits = visitsRaw && typeof visitsRaw === "object" ? visitsRaw : { days: {} };
@@ -432,6 +508,9 @@ export default async function handler(req, res) {
   const fromParam = String(req.query?.from || "").trim();
   const toParam = String(req.query?.to || "").trim();
   const activeRange = buildRangeInfo(rangeParam, fromParam, toParam, allDayKeys, today);
+
+  // Fetch real Google Search Console data if service account env vars are configured
+  const gscData = await fetchGscData(activeRange.from, activeRange.to);
 
   /* Global per-day totals & unique sets */
   const dayTotals = {};
@@ -890,6 +969,7 @@ export default async function handler(req, res) {
 
       const organicVisits = (srcMap.Google || 0) + (srcMap.Bing || 0) + (srcMap.DuckDuckGo || 0) + (srcMap.Yahoo || 0) + (srcMap.Yandex || 0) + (srcMap["Brave Search"] || 0) + (srcMap.Ecosia || 0);
       const aiVisits = (srcMap.ChatGPT || 0) + (srcMap.Perplexity || 0) + (srcMap.Claude || 0) + (srcMap.Gemini || 0) + (srcMap.Copilot || 0);
+      const gscRow = gscData.pageMap?.[p] || null;
 
       return {
         path: p,
@@ -909,6 +989,11 @@ export default async function handler(req, res) {
         ctr: views > 0 ? Math.round((clicksCount / views) * 1000) / 10 : 0,
         organicVisits,
         aiVisits,
+        gscClicks: gscRow ? gscRow.clicks : null,
+        gscImpressions: gscRow ? gscRow.impressions : null,
+        gscCtr: gscRow ? gscRow.ctr : null,
+        gscPosition: gscRow ? gscRow.position : null,
+        gscQueries: gscRow?.topQueries || [],
         topCountry: countriesList[0]?.code || "",
         topCountryName: countriesList[0]?.name || "",
         topSource: sourcesList[0]?.name || "",
@@ -930,6 +1015,58 @@ export default async function handler(req, res) {
     .sort((a, b) => b.views - a.views || b.clicks - a.clicks || a.path.localeCompare(b.path));
 
   const articlePages = pages.filter((row) => row.type === "Article");
+
+  /* ── Per-project CTR & click performance ── */
+  const projectPageViews = (pathTotals["/project"] || 0) + (pathTotals["/projects"] || 0);
+  const projectClickSummaryById = new Map();
+  let totalProjectClicksAll = 0;
+  for (const e of clickSummary) {
+    if (e?.targetType === "project") {
+      const k = String(e.targetId || "").toLowerCase();
+      projectClickSummaryById.set(k, e);
+      totalProjectClicksAll += Number(e.total) || 0;
+    }
+  }
+  const projectsPerf = allProjects
+    .map((proj) => {
+      const summaryEntry = projectClickSummaryById.get(proj.id);
+      const allTimeClicks = Number(summaryEntry?.total) || 0;
+      let rangeProjectClicks = 0;
+      if (summaryEntry?.daily && typeof summaryEntry.daily === "object") {
+        for (const [dk, c] of Object.entries(summaryEntry.daily)) {
+          if (activeRange.mode === "all" || activeKeySet.has(dk)) {
+            rangeProjectClicks += Number(c) || 0;
+          }
+        }
+      }
+      const urlPath = proj.url.startsWith("/") ? normalizePath(proj.url) : "";
+      const gscRow = urlPath ? gscData.pageMap?.[urlPath] || null : null;
+      return {
+        id: proj.id,
+        title: proj.title,
+        type: proj.type,
+        url: proj.url,
+        category: proj.category,
+        clicks: rangeProjectClicks,
+        allTimeClicks,
+        todayClicks: Number(summaryEntry?.today) || 0,
+        weekClicks: Number(summaryEntry?.week) || 0,
+        sharePct:
+          totalProjectClicksAll > 0
+            ? Math.round((allTimeClicks / totalProjectClicksAll) * 1000) / 10
+            : 0,
+        ctr:
+          projectPageViews > 0
+            ? Math.round((rangeProjectClicks / projectPageViews) * 1000) / 10
+            : 0,
+        gscClicks: gscRow ? gscRow.clicks : null,
+        gscImpressions: gscRow ? gscRow.impressions : null,
+        gscCtr: gscRow ? gscRow.ctr : null,
+        gscPosition: gscRow ? gscRow.position : null,
+        lastSeen: summaryEntry?.lastSeen || "",
+      };
+    })
+    .sort((a, b) => b.clicks - a.clicks || b.allTimeClicks - a.allTimeClicks || a.title.localeCompare(b.title));
 
   /* ── Search & AI channels ── */
   const channels = toSortedList(rangeChannelsMap, 0, 10);
@@ -989,10 +1126,6 @@ export default async function handler(req, res) {
     unique: p.unique,
   }));
 
-  const gscConnected = Boolean(
-    process.env.GOOGLE_SEARCH_CONSOLE_CREDENTIALS || process.env.GSC_SERVICE_ACCOUNT_JSON,
-  );
-
   res.json({
     range: {
       mode: activeRange.mode,
@@ -1006,6 +1139,7 @@ export default async function handler(req, res) {
       uniqueDelta: rangeUniqueDelta,
       avgEngagementSec,
       clicks: rangeClicks,
+      projectPageViews,
       newVisitors: rangeNewVisitors,
       returningVisitors: rangeReturning,
       organicTotal,
@@ -1050,6 +1184,7 @@ export default async function handler(req, res) {
     topPaths,
     pages,
     articles: articlePages,
+    projectsPerf,
     channels,
     sources,
     searchSources,
@@ -1073,8 +1208,17 @@ export default async function handler(req, res) {
     clickTrend,
     recentClicks,
     gscStatus: {
-      connected: gscConnected,
-      siteUrl: "https://mohammad-mehdi-sadeghi.vercel.app/",
+      connected: gscData.connected,
+      siteUrl: gscData.siteUrl,
+      error: gscData.error || "",
+    },
+    gsc: {
+      connected: gscData.connected,
+      siteUrl: gscData.siteUrl,
+      error: gscData.error || "",
+      summary: gscData.summary,
+      queries: gscData.queries || [],
+      pages: gscData.pages || [],
     },
     buttonAnalytics: {
       totalClicks: buttonTotalClicks,

@@ -1,124 +1,147 @@
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import { useAdminAuth } from "../../../Hooks/useAdminAuth";
-import { BarChart, LineChart } from "../ui/Charts";
+import { BarChart } from "../ui/Charts";
+import DonutChart from "../ui/DonutChart";
+import Heatmap from "../ui/Heatmap";
 import AnimatedCounter from "../ui/AnimatedCounter";
+import DualLineChart from "./DualLineChart";
+import UrlInspectorDrawer from "./UrlInspectorDrawer";
+import {
+  CHANNEL_COLORS,
+  TYPE_STYLES,
+  channelBadgeClass,
+  downloadCsv,
+  formatClock,
+  formatDuration,
+  formatHour,
+  formatMonth,
+  formatRelativeTime,
+  formatShortDate,
+} from "./helpers";
 
 const RANGES = [
-  { key: "24h", label: "24h", color: "#4ADE80" },
-  { key: "7d", label: "week", color: "#615FFF" },
-  { key: "30d", label: "month", color: "#C27AFF" },
-  { key: "90d", label: "3-months", color: "#FFB86A" },
-  { key: "180d", label: "6-months", color: "#FF6B6B" },
-  { key: "12m", label: "year", color: "#FFD166" },
-  { key: "all", label: "all-time", color: "#90A1B9" },
+  { key: "24h", label: "24h" },
+  { key: "7d", label: "7d" },
+  { key: "30d", label: "30d" },
+  { key: "90d", label: "90d" },
+  { key: "180d", label: "6m" },
+  { key: "12m", label: "1y" },
+  { key: "all", label: "all" },
+  { key: "custom", label: "custom" },
 ];
 
+const TABS = [
+  { key: "overview", label: "Overview" },
+  { key: "pages", label: "Pages & URLs" },
+  { key: "articles", label: "Articles" },
+  { key: "acquisition", label: "Search & Sources" },
+  { key: "visitors", label: "Visitors Log" },
+  { key: "interactions", label: "Clicks & Events" },
+];
 
+const PAGE_TYPES = ["All", "Article", "Home", "Blog", "Projects", "About", "Contact", "Demo", "Other"];
 
-const statIcons = {
-  today: (
-    <svg className="w-3.5 h-3.5 text-[#FFB86A]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-    </svg>
-  ),
-  week: (
-    <svg className="w-3.5 h-3.5 text-[#C27AFF]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-    </svg>
-  ),
-  month: (
-    <svg className="w-3.5 h-3.5 text-[#615FFF]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-    </svg>
-  ),
-  year: (
-    <svg className="w-3.5 h-3.5 text-[#4ADE80]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="12" r="9" />
-      <circle cx="12" cy="12" r="5" />
-      <circle cx="12" cy="12" r="1" />
-    </svg>
-  ),
-  total: (
-    <svg className="w-3.5 h-3.5 text-[#90A1B9]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-      <path strokeLinecap="round" strokeLinejoin="round" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-    </svg>
-  ),
-  country: (
-    <svg className="w-3.5 h-3.5 text-[#38BDF8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-      <circle cx="12" cy="12" r="9" />
-      <path strokeLinecap="round" strokeLinejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a15.3 15.3 0 014 9 15.3 15.3 0 01-4 9 15.3 15.3 0 01-4-9 15.3 15.3 0 014-9z" />
-    </svg>
-  ),
-};
-
-function StatCard({ label, value, accent, icon, delta, small }) {
-  const isPositive = delta && delta > 0;
-  const isNegative = delta && delta < 0;
-
+function DeltaBadge({ value }) {
+  if (value === undefined || value === null || value === 0) return null;
+  const pos = value > 0;
   return (
-    <div
-      className={`rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5 flex flex-col gap-2 relative overflow-hidden group hover:border-[#314158] transition-all duration-300 ${
-        small ? "" : ""
+    <span
+      className={`text-[9px] font-semibold px-1.5 py-0.5 rounded tabular-nums shrink-0 ${
+        pos ? "text-[#4ADE80] bg-[#4ADE8015]" : "text-[#FF6B6B] bg-[#FF6B6B15]"
       }`}
     >
-      {/* subtle glow on hover */}
+      {pos ? "↑" : "↓"} {Math.abs(value)}%
+    </span>
+  );
+}
+
+function KpiCard({ label, value, display, sub, accent = "#fff", delta }) {
+  return (
+    <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 flex flex-col gap-1.5 relative overflow-hidden group hover:border-[#314158] transition-colors">
       <div
-        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none"
+        className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
         style={{
-          background: `radial-gradient(ellipse at 50% 0%, ${accent || "#615FFF"}10 0%, transparent 70%)`,
+          background: `radial-gradient(ellipse at 50% 0%, ${accent}14 0%, transparent 70%)`,
         }}
       />
-      <div className="flex items-center justify-between relative z-10">
-        <p className="text-[10px] text-[#68768C] uppercase tracking-wider">
-          // {label}
-        </p>
-        {icon && <span className="shrink-0">{icon}</span>}
-      </div>
+      <p className="text-[10px] text-[#68768C] uppercase tracking-wider relative z-10">
+        // {label}
+      </p>
       <div className="flex items-end gap-2 relative z-10">
         <p
-          className="text-[22px] sm:text-[26px] font-bold tabular-nums leading-none"
-          style={{ color: accent || "#fff" }}
+          className="text-[22px] sm:text-[24px] font-bold tabular-nums leading-none"
+          style={{ color: accent }}
         >
-          <AnimatedCounter value={value} />
+          {display !== undefined ? display : <AnimatedCounter value={Number(value) || 0} />}
         </p>
-        {delta !== undefined && delta !== null && (
-          <span
-            className={`text-[9px] font-semibold px-1.5 py-0.5 rounded mb-0.5 ${
-              isPositive
-                ? "text-[#4ADE80] bg-[#4ADE8015]"
-                : isNegative
-                  ? "text-[#FF6B6B] bg-[#FF6B6B15]"
-                  : "text-[#68768C] bg-[#68768C15]"
-            }`}
-          >
-            {isPositive ? "↑" : isNegative ? "↓" : "—"}{" "}
-            {Math.abs(delta)}%
-          </span>
-        )}
+        <DeltaBadge value={delta} />
       </div>
+      {sub && <p className="text-[10px] text-[#4B576D] relative z-10 truncate">{sub}</p>}
     </div>
   );
 }
 
-function formatChartDate(d) {
-  if (!d) return "";
-  const [, m, day] = (d || "").split("-");
-  return m && day ? `${m}/${day}` : d;
+function MiniSparkline({ data = [], color = "#615FFF" }) {
+  const w = 72;
+  const h = 22;
+  const vals = data.map((d) => Number(d?.total) || 0);
+  const max = Math.max(1, ...vals);
+  if (vals.length < 2) return <span className="text-[10px] text-[#4B576D]">—</span>;
+  const pts = vals
+    .map((v, i) => {
+      const x = (i / (vals.length - 1)) * w;
+      const y = h - 2 - (v / max) * (h - 4);
+      return `${x.toFixed(1)},${y.toFixed(1)}`;
+    })
+    .join(" ");
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} className="block" aria-hidden="true">
+      <polyline
+        fill="none"
+        stroke={color}
+        strokeWidth="1.6"
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        points={pts}
+      />
+    </svg>
+  );
 }
 
-function formatChartMonth(m) {
-  if (!m) return "";
-  const [, mm] = (m || "").split("-");
-  const names = [
-    "Jan", "Feb", "Mar", "Apr", "May", "Jun",
-    "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-  ];
-  return names[parseInt(mm, 10) - 1] || m;
-}
-
-function formatChartHour(h) {
-  const m = /\s(\d{2}:\d{2})$/.exec(h || "");
-  return m ? m[1] : h;
+function HorizontalBars({ items = [], color = "#615FFF", empty = "no data recorded yet", renderName }) {
+  if (!items || items.length === 0) {
+    return <p className="text-[11px] text-[#68768C] py-4">// {empty}</p>;
+  }
+  const max = items[0]?.total || 1;
+  return (
+    <div className="flex flex-col gap-2.5">
+      {items.map((item, i) => {
+        const pct = Math.max(4, ((Number(item.total) || 0) / max) * 100);
+        return (
+          <div key={item.code || item.name || item.label || i} className="flex items-center gap-2.5 group">
+            <span className="text-[9px] text-[#4B576D] w-4 text-right tabular-nums shrink-0">
+              {String(i + 1).padStart(2, "0")}
+            </span>
+            <div className="w-28 sm:w-36 truncate text-[11px] text-[#90A1B9] group-hover:text-white transition-colors shrink-0">
+              {renderName ? renderName(item) : item.name || item.label}
+            </div>
+            <div className="flex-1 h-2 rounded-full bg-[#020618] overflow-hidden">
+              <div
+                className="h-full rounded-full transition-all duration-500"
+                style={{ width: `${pct}%`, background: color }}
+              />
+            </div>
+            <div className="flex items-center gap-1.5 shrink-0 text-right min-w-[54px] justify-end">
+              <span className="text-[11px] text-white font-medium tabular-nums">{item.total}</span>
+              {item.percentage !== undefined && (
+                <span className="text-[9px] text-[#4B576D] tabular-nums">{item.percentage}%</span>
+              )}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
 }
 
 export default function StatsPage() {
@@ -129,19 +152,42 @@ export default function StatsPage() {
   const [range, setRange] = useState("7d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
+  const [tab, setTab] = useState("overview");
   const [lastUpdate, setLastUpdate] = useState(null);
-  const [countryTab, setCountryTab] = useState("all");
+  const [showUnique, setShowUnique] = useState(true);
+  const [countryTab, setCountryTab] = useState("range");
+  const [liveExpanded, setLiveExpanded] = useState(false);
+
+  // Pages table filters & sort
+  const [pageQuery, setPageQuery] = useState("");
+  const [pageType, setPageType] = useState("All");
+  const [pageSort, setPageSort] = useState("views");
+  const [pageSortDir, setPageSortDir] = useState("desc");
+
+  // Visitors log filters
+  const [logQuery, setLogQuery] = useState("");
+  const [logChannel, setLogChannel] = useState("All");
+  const [logDevice, setLogDevice] = useState("All");
+  const [logOnlyArticles, setLogOnlyArticles] = useState(false);
+
+  // URL Inspector drawer
+  const [selectedPath, setSelectedPath] = useState(null);
 
   const load = useCallback(
-    async (showLoading) => {
+    async (showLoading = false) => {
       if (showLoading) setLoading(true);
       setError("");
       try {
-        const qs =
-          customFrom && customTo && customFrom <= customTo
-            ? `?from=${encodeURIComponent(customFrom)}&to=${encodeURIComponent(customTo)}`
-            : "";
-        const res = await authFetch(`/api/admin/stats${qs}`);
+        const params = new URLSearchParams();
+        if (range === "custom" && customFrom && customTo && customFrom <= customTo) {
+          params.set("from", customFrom);
+          params.set("to", customTo);
+        } else if (range !== "custom") {
+          params.set("range", range);
+        } else {
+          params.set("range", "7d");
+        }
+        const res = await authFetch(`/api/admin/stats?${params.toString()}`);
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || "Failed to load analytics");
         setData(json);
@@ -152,61 +198,345 @@ export default function StatsPage() {
         setLoading(false);
       }
     },
-    [authFetch, customFrom, customTo],
+    [authFetch, range, customFrom, customTo],
   );
 
   useEffect(() => {
     load(true);
-    const interval = setInterval(() => load(false), 15000);
+    const interval = setInterval(() => {
+      if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
+      load(false);
+    }, 20000);
     return () => clearInterval(interval);
-  }, [load, customFrom, customTo]);
+  }, [load]);
 
-  function formatLastUpdate() {
-    if (!lastUpdate) return "";
-    return lastUpdate.toLocaleTimeString("en-US", {
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
+  const selectedPage = useMemo(() => {
+    if (!selectedPath || !data?.pages) return null;
+    return data.pages.find((p) => p.path === selectedPath) || null;
+  }, [selectedPath, data]);
+
+  const filteredPages = useMemo(() => {
+    const list = Array.isArray(data?.pages) ? data.pages : [];
+    const q = pageQuery.trim().toLowerCase();
+    return list
+      .filter((p) => {
+        if (pageType !== "All" && p.type !== pageType) return false;
+        if (!q) return true;
+        return (
+          p.path.toLowerCase().includes(q) ||
+          String(p.title || "").toLowerCase().includes(q) ||
+          String(p.topSource || "").toLowerCase().includes(q) ||
+          String(p.topCountryName || "").toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => {
+        const av = Number(a[pageSort]) || 0;
+        const bv = Number(b[pageSort]) || 0;
+        return pageSortDir === "asc" ? av - bv : bv - av;
+      });
+  }, [data, pageQuery, pageType, pageSort, pageSortDir]);
+
+  const filteredVisits = useMemo(() => {
+    const list = Array.isArray(data?.recentVisits) ? data.recentVisits : [];
+    const q = logQuery.trim().toLowerCase();
+    return list.filter((rv) => {
+      if (logOnlyArticles && rv.type !== "Article") return false;
+      if (logDevice !== "All" && rv.device !== logDevice) return false;
+      if (logChannel === "Search") {
+        if (rv.channel !== "Organic Search" && rv.channel !== "AI Search") return false;
+      } else if (logChannel !== "All" && rv.channel !== logChannel) {
+        return false;
+      }
+      if (!q) return true;
+      return (
+        rv.path.toLowerCase().includes(q) ||
+        String(rv.title || "").toLowerCase().includes(q) ||
+        String(rv.source || "").toLowerCase().includes(q) ||
+        String(rv.countryName || "").toLowerCase().includes(q) ||
+        String(rv.country || "").toLowerCase().includes(q) ||
+        String(rv.browser || "").toLowerCase().includes(q) ||
+        String(rv.refHost || "").toLowerCase().includes(q)
+      );
     });
-  }
+  }, [data, logQuery, logChannel, logDevice, logOnlyArticles]);
+
+  const toggleSort = (field) => {
+    if (pageSort === field) {
+      setPageSortDir((d) => (d === "desc" ? "asc" : "desc"));
+    } else {
+      setPageSort(field);
+      setPageSortDir("desc");
+    }
+  };
+
+  const exportPagesCsv = () => {
+    downloadCsv(
+      `url-performance-${range}.csv`,
+      ["URL", "Type", "Title", "Views", "Unique", "Share %", "Entries", "Avg Time (s)", "Clicks", "CTR %", "Organic", "AI Search", "Top Country", "Top Source"],
+      filteredPages.map((p) => [
+        p.path,
+        p.type,
+        p.title,
+        p.views,
+        p.unique,
+        p.sharePct,
+        p.entries,
+        p.avgTimeSec,
+        p.clicks,
+        p.ctr,
+        p.organicVisits,
+        p.aiVisits,
+        p.topCountry,
+        p.topSource,
+      ]),
+    );
+  };
+
+  const exportVisitsCsv = () => {
+    downloadCsv(
+      `visitor-log-${range}.csv`,
+      ["Time", "URL", "Type", "Article Title", "Country", "Source", "Channel", "Referrer Host", "Device", "Browser", "OS", "Entry", "Returning", "Engaged (s)", "Visitor ID"],
+      filteredVisits.map((rv) => [
+        rv.time,
+        rv.path,
+        rv.type,
+        rv.title,
+        rv.country,
+        rv.source,
+        rv.channel,
+        rv.refHost,
+        rv.device,
+        rv.browser,
+        rv.os,
+        rv.isEntry ? "yes" : "no",
+        rv.isReturning ? "yes" : "no",
+        rv.engagedSec,
+        rv.visitorId || rv.sessionId,
+      ]),
+    );
+  };
+
+  const chartSeries = useMemo(() => {
+    if (!data) return { points: [], fmt: formatShortDate, isBar: false };
+    switch (range) {
+      case "24h":
+        return {
+          points: (data.hourly24 || []).map((d) => ({
+            label: d.hour,
+            value: d.total,
+            secondary: d.unique,
+          })),
+          fmt: formatHour,
+          isBar: false,
+        };
+      case "30d":
+        return {
+          points: (data.last30Days || []).map((d) => ({
+            label: d.date,
+            value: d.total,
+            secondary: d.unique,
+          })),
+          fmt: formatShortDate,
+          isBar: false,
+        };
+      case "90d":
+        return {
+          points: (data.last90Days || []).map((d) => ({
+            label: d.date,
+            value: d.total,
+            secondary: d.unique,
+          })),
+          fmt: formatShortDate,
+          isBar: false,
+        };
+      case "180d":
+        return {
+          points: (data.last180Days || []).map((d) => ({
+            label: d.date,
+            value: d.total,
+            secondary: d.unique,
+          })),
+          fmt: formatShortDate,
+          isBar: false,
+        };
+      case "12m":
+        return {
+          points: (data.monthly || []).map((d) => ({
+            label: d.month,
+            value: d.total,
+            secondary: d.unique,
+          })),
+          fmt: formatMonth,
+          isBar: true,
+        };
+      case "all":
+        return {
+          points: (data.yearly || []).map((d) => ({
+            label: d.year,
+            value: d.total,
+            secondary: d.unique,
+          })),
+          fmt: (y) => y,
+          isBar: true,
+        };
+      case "custom":
+        return {
+          points: (data.custom?.days || []).map((d) => ({
+            label: d.date,
+            value: d.total,
+            secondary: d.unique,
+          })),
+          fmt: formatShortDate,
+          isBar: false,
+        };
+      case "7d":
+      default:
+        return {
+          points: (data.last7Days || []).map((d) => ({
+            label: d.date,
+            value: d.total,
+            secondary: d.unique,
+          })),
+          fmt: formatShortDate,
+          isBar: false,
+        };
+    }
+  }, [data, range]);
+
+  const articlesTotalViews = useMemo(
+    () => (data?.articles || []).reduce((s, a) => s + (Number(a.views) || 0), 0),
+    [data],
+  );
+
+  const channelDonutData = useMemo(() => {
+    const list = Array.isArray(data?.channels) ? data.channels : [];
+    return list.map((c) => ({
+      label: c.name,
+      value: c.total,
+      color: CHANNEL_COLORS[c.name] || "#90A1B9",
+    }));
+  }, [data]);
+
+  const deviceDonutData = useMemo(() => {
+    const palette = { Mobile: "#00D5BE", Desktop: "#615FFF", Tablet: "#FFB86A", Unknown: "#4B576D" };
+    return (data?.devices || []).map((d) => ({
+      label: d.name,
+      value: d.total,
+      color: palette[d.name] || "#90A1B9",
+    }));
+  }, [data]);
+
+  const countryList =
+    countryTab === "today"
+      ? data?.todayCountries || []
+      : countryTab === "online"
+        ? data?.onlineCountries || []
+        : countryTab === "all"
+          ? data?.topCountries || []
+          : data?.rangeCountries || [];
 
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-5">
       {/* Header */}
       <div className="flex items-start justify-between flex-wrap gap-3">
         <div>
-          <p className="text-[#615FFF] text-[12px]">$ cat ./analytics/summary</p>
-          <h1 className="text-white text-[20px] mt-1">Site Analytics</h1>
+          <p className="text-[#615FFF] text-[12px]">$ analytics --mode=ga4+search</p>
+          <h1 className="text-white text-[20px] sm:text-[22px] font-semibold mt-0.5">
+            Analytics &amp; Search Hub
+          </h1>
           <p className="text-[#68768C] text-[11px] mt-1">
-            Real-time visitor analytics and performance metrics
+            Per-URL performance, article reads, acquisition channels, and real-time visitor log
           </p>
         </div>
-        <div className="flex items-center gap-3">
-          {lastUpdate && (
-            <span className="text-[9px] text-[#4B576D] tabular-nums">
-              updated {formatLastUpdate()}
+
+        <div className="flex items-center gap-2 flex-wrap">
+          {data?.gscStatus && (
+            <span
+              className={`text-[10px] px-2.5 py-1 rounded-full border ${
+                data.gscStatus.connected
+                  ? "text-[#4ADE80] border-[#4ADE8040] bg-[#4ADE8012]"
+                  : "text-[#FFB86A] border-[#FFB86A40] bg-[#FFB86A12]"
+              }`}
+            >
+              {data.gscStatus.connected ? "GSC Connected" : "On-Site Data Mode"}
             </span>
           )}
-          <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => load(false)}
+            className="text-[10px] px-2.5 py-1.5 rounded-md border border-[#314158] text-[#90A1B9] hover:text-white hover:border-[#615FFF] transition-colors cursor-pointer"
+          >
+            ↻ refresh
+          </button>
+          <div className="flex items-center gap-1.5 pl-1">
             <span className="relative flex h-2 w-2 shrink-0">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4ADE80] opacity-75" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-[#4ADE80]" />
             </span>
-            <span className="text-[10px] text-[#68768C]">live</span>
+            <span className="text-[10px] text-[#68768C] tabular-nums">
+              {lastUpdate
+                ? lastUpdate.toLocaleTimeString("en-US", {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    second: "2-digit",
+                    hour12: false,
+                  })
+                : "live"}
+            </span>
           </div>
         </div>
       </div>
 
+      {/* Global Range Bar */}
+      <div className="flex items-center justify-between flex-wrap gap-3 rounded-lg border border-[#1E293B] bg-[#0F172B] p-2.5">
+        <div className="flex items-center gap-1 flex-wrap">
+          {RANGES.map((r) => (
+            <button
+              key={r.key}
+              type="button"
+              onClick={() => setRange(r.key)}
+              className={`text-[11px] px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
+                range === r.key
+                  ? "bg-[#615FFF] text-white font-medium"
+                  : "text-[#90A1B9] hover:text-white hover:bg-[#1E293B]"
+              }`}
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+
+        {range === "custom" ? (
+          <div className="flex items-center gap-2 flex-wrap">
+            <input
+              type="date"
+              value={customFrom}
+              onChange={(e) => setCustomFrom(e.target.value)}
+              className="bg-[#020618] py-1 px-2 border border-[#314158] rounded-md text-[11px] text-[#90A1B9] [color-scheme:dark]"
+            />
+            <span className="text-[11px] text-[#4B576D]">→</span>
+            <input
+              type="date"
+              value={customTo}
+              onChange={(e) => setCustomTo(e.target.value)}
+              className="bg-[#020618] py-1 px-2 border border-[#314158] rounded-md text-[11px] text-[#90A1B9] [color-scheme:dark]"
+            />
+          </div>
+        ) : (
+          data?.range && (
+            <span className="text-[10px] text-[#68768C] px-2 tabular-nums">
+              {data.range.from} → {data.range.to}
+            </span>
+          )
+        )}
+      </div>
+
       {loading && !data && (
         <div className="flex flex-col gap-3">
-          <div className="h-10 w-48 rounded bg-[#1E293B] animate-pulse" />
+          <div className="h-12 rounded-lg bg-[#1E293B] animate-pulse" />
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
             {[1, 2, 3, 4].map((i) => (
-              <div
-                key={i}
-                className="h-24 rounded-lg bg-[#1E293B] animate-pulse"
-              />
+              <div key={i} className="h-24 rounded-lg bg-[#1E293B] animate-pulse" />
             ))}
           </div>
         </div>
@@ -220,358 +550,873 @@ export default function StatsPage() {
 
       {data && (
         <>
-          {/* Online Now Banner */}
-          <div className="rounded-lg border border-[#4ADE8055] bg-[#4ADE800d] p-4 flex items-center gap-3">
-            <span className="relative flex h-2.5 w-2.5 shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4ADE80] opacity-75" />
-              <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#4ADE80]" />
-            </span>
-            <p className="text-[12px] text-[#90A1B9]">
-              <span className="text-white text-[16px] font-bold">
-                <AnimatedCounter value={data.onlineNow} duration={600} />
-              </span>{" "}
-              {data.onlineNow === 1 ? "person" : "people"} on the site right
-              now
-            </p>
-          </div>
-
-          {/* Stat Cards Grid */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
-            <StatCard
-              label="today"
-              value={data.today}
-              accent="#FFB86A"
-              icon={statIcons.today}
-              delta={data.todayDelta}
-            />
-            <StatCard
-              label="this week"
-              value={data.last7Total}
-              accent="#C27AFF"
-              icon={statIcons.week}
-              delta={data.weekDelta}
-            />
-            <StatCard
-              label="this month"
-              value={data.thisMonth}
-              accent="#615FFF"
-              icon={statIcons.month}
-              delta={data.monthDelta}
-            />
-            <StatCard
-              label="this year"
-              value={data.thisYear}
-              accent="#4ADE80"
-              icon={statIcons.year}
-              delta={data.yearDelta}
-            />
-            <StatCard
-              label="countries"
-              value={data.totalCountriesCount || (data.topCountries?.length || 0)}
-              accent="#38BDF8"
-              icon={statIcons.country}
-            />
-          </div>
-
-          {/* Main Chart */}
-          <div>
-            {/* Main Chart */}
-            <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-6">
-              <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
-                <p className="text-white text-[13px] font-medium">
-                  visits-over-time
+          {/* Live Online Banner (expandable to see exact URLs!) */}
+          <div className="rounded-lg border border-[#4ADE8044] bg-[#4ADE800d] overflow-hidden">
+            <button
+              type="button"
+              onClick={() => setLiveExpanded((v) => !v)}
+              className="w-full px-4 py-3 flex items-center justify-between gap-3 cursor-pointer"
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <span className="relative flex h-2.5 w-2.5 shrink-0">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4ADE80] opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#4ADE80]" />
+                </span>
+                <p className="text-[12px] text-[#90A1B9] truncate">
+                  <span className="text-white text-[15px] font-bold tabular-nums">
+                    <AnimatedCounter value={data.onlineNow} duration={500} />
+                  </span>{" "}
+                  {data.onlineNow === 1 ? "visitor" : "visitors"} active right now
                 </p>
-                <div className="flex gap-1 rounded-md border border-[#1E293B] p-1 flex-wrap">
-                  {RANGES.map((r) => (
-                    <button
-                      key={r.key}
-                      onClick={() => setRange(r.key)}
-                      className={`text-[10px] px-2.5 py-1 rounded duration-150 ${
-                        range === r.key
-                          ? "bg-[#615FFF33] text-white"
-                          : "text-[#68768C] hover:text-white"
-                      }`}
-                    >
-                      {r.label}
-                    </button>
-                  ))}
-                  <button
-                    onClick={() => setRange("custom")}
-                    className={`text-[10px] px-2.5 py-1 rounded duration-150 ${
-                      range === "custom"
-                        ? "bg-[#615FFF33] text-white"
-                        : "text-[#68768C] hover:text-white"
-                    }`}
-                  >
-                    custom
-                  </button>
-                </div>
               </div>
+              {data.onlineVisitors?.length > 0 && (
+                <span className="text-[10px] text-[#4ADE80] shrink-0">
+                  {liveExpanded ? "hide ▲" : "inspect ▼"}
+                </span>
+              )}
+            </button>
 
-              {range === "custom" && (
-                <div className="flex items-center gap-2 flex-wrap mb-3">
-                  <input
-                    type="date"
-                    value={customFrom}
-                    onChange={(e) => setCustomFrom(e.target.value)}
-                    className="bg-[#020618] py-1.5 px-2 outline-[#314158] outline-1 rounded-md text-[11px] text-[#90A1B9] [color-scheme:dark]"
-                  />
-                  <span className="text-[11px] text-[#4B576D]">→</span>
-                  <input
-                    type="date"
-                    value={customTo}
-                    onChange={(e) => setCustomTo(e.target.value)}
-                    className="bg-[#020618] py-1.5 px-2 outline-[#314158] outline-1 rounded-md text-[11px] text-[#90A1B9] [color-scheme:dark]"
-                  />
-                  {data?.custom && (
-                    <span className="text-[10px] text-[#4B576D] tabular-nums">
-                      total: {data.custom.total}
+            {liveExpanded && data.onlineVisitors?.length > 0 && (
+              <div className="px-4 pb-3 border-t border-[#4ADE8022] pt-2.5 flex flex-col gap-1.5">
+                {data.onlineVisitors.map((v) => (
+                  <div
+                    key={v.id}
+                    className="flex items-center justify-between gap-2 flex-wrap text-[11px] px-3 py-2 rounded-md bg-[#081224]/80 border border-[#1E293B]"
+                  >
+                    <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                      <span className="text-[10px] font-mono text-[#38BDF8] bg-[#38BDF815] border border-[#38BDF833] px-1.5 py-0.5 rounded">
+                        {v.country}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedPath(v.path)}
+                        className="text-white hover:text-[#00D5BE] truncate max-w-[220px] cursor-pointer"
+                      >
+                        {v.path}
+                      </button>
+                      <span className={`text-[9px] px-1.5 py-0.5 rounded border ${channelBadgeClass(v.channel)}`}>
+                        {v.source}
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-[#68768C] tabular-nums">
+                      {v.device} · {v.browser} · {formatDuration(v.engagedSec || v.activeSec)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {/* Section Navigation Tabs */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 border-b border-[#1E293B]">
+            {TABS.map((t) => {
+              const active = tab === t.key;
+              return (
+                <button
+                  key={t.key}
+                  type="button"
+                  onClick={() => setTab(t.key)}
+                  className={`shrink-0 px-3.5 py-2 text-[12px] rounded-t-lg border-b-2 transition-colors cursor-pointer ${
+                    active
+                      ? "border-[#615FFF] text-white bg-[#615FFF14] font-medium"
+                      : "border-transparent text-[#90A1B9] hover:text-white hover:bg-[#1E293B]/60"
+                  }`}
+                >
+                  {t.label}
+                  {t.key === "articles" && data.articles?.length > 0 && (
+                    <span className="ml-1.5 text-[10px] px-1.5 py-0.5 rounded-full bg-[#00D5BE1A] text-[#00D5BE]">
+                      {data.articles.length}
                     </span>
                   )}
-                </div>
-              )}
-
-              {range === "24h" && (
-                <LineChart
-                  data={(data.hourly24 || []).map((d) => ({
-                    label: d.hour,
-                    value: d.total,
-                  }))}
-                  formatLabel={formatChartHour}
-                  color="#4ADE80"
-                />
-              )}
-              {range === "7d" && (
-                <LineChart
-                  data={(data.last7Days || []).map((d) => ({
-                    label: d.date,
-                    value: d.total,
-                  }))}
-                  formatLabel={formatChartDate}
-                  color="#615FFF"
-                  showValues
-                />
-              )}
-              {range === "30d" && (
-                <LineChart
-                  data={(data.last30Days || []).map((d) => ({
-                    label: d.date,
-                    value: d.total,
-                  }))}
-                  formatLabel={formatChartDate}
-                  color="#C27AFF"
-                />
-              )}
-              {range === "90d" && (
-                <LineChart
-                  data={(data.last90Days || []).map((d) => ({
-                    label: d.date,
-                    value: d.total,
-                  }))}
-                  formatLabel={formatChartDate}
-                  color="#FFB86A"
-                />
-              )}
-              {range === "180d" && (
-                <LineChart
-                  data={(data.last180Days || []).map((d) => ({
-                    label: d.date,
-                    value: d.total,
-                  }))}
-                  formatLabel={formatChartDate}
-                  color="#FF6B6B"
-                />
-              )}
-              {range === "12m" && (
-                <BarChart
-                  data={(data.monthly || []).map((d) => ({
-                    label: d.month,
-                    value: d.total,
-                  }))}
-                  formatLabel={formatChartMonth}
-                  color="#FFB86A"
-                />
-              )}
-              {range === "all" && (
-                <BarChart
-                  data={(data.yearly || []).map((d) => ({
-                    label: d.year,
-                    value: d.total,
-                  }))}
-                  formatLabel={(y) => y}
-                  color="#90A1B9"
-                />
-              )}
-              {range === "custom" && (
-                data.custom && data.custom.days && data.custom.days.length ? (
-                  <LineChart
-                    data={data.custom.days.map((d) => ({
-                      label: d.date,
-                      value: d.total,
-                    }))}
-                    formatLabel={formatChartDate}
-                    color="#615FFF"
-                    showValues={data.custom.days.length <= 14}
-                  />
-                ) : (
-                  <p className="text-[11px] text-[#68768C] py-8 text-center">
-                    // pick a from/to date range
-                  </p>
-                )
-              )}
-            </div>
+                  {t.key === "pages" && data.pages?.length > 0 && (
+                    <span className="ml-1.5 text-[10px] text-[#68768C]">
+                      {data.pages.length}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
           </div>
 
-          {/* Grid of Top Pages and Geographic Distribution */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* Top Pages */}
-            <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between mb-4">
-                  <p className="text-white text-[13px] font-medium">top-pages</p>
-                  <span className="text-[10px] text-[#4B576D]">
-                    {data.topPaths?.length || 0} pages
-                  </span>
-                </div>
-                {!data.topPaths || data.topPaths.length === 0 ? (
-                  <p className="text-[11px] text-[#68768C] py-4">
-                    // no visits recorded yet
-                  </p>
-                ) : (
-                  <div className="flex flex-col gap-2.5">
-                    {data.topPaths.map((p, i) => {
-                      const max = data.topPaths[0].total || 1;
-                      const pct = Math.max(4, (p.total / max) * 100);
-                      return (
-                        <div
-                          key={p.path}
-                          className="flex items-center gap-3 group"
-                        >
-                          <span className="text-[9px] text-[#4B576D] w-5 text-right tabular-nums shrink-0">
-                            {String(i + 1).padStart(2, "0")}
-                          </span>
-                          <span className="text-[11px] text-[#90A1B9] w-28 sm:w-36 truncate shrink-0 group-hover:text-white transition-colors">
-                            {p.path}
-                          </span>
-                          <div className="flex-1 h-2.5 rounded-full bg-[#020618] overflow-hidden">
-                            <div
-                              className="h-full rounded-full transition-all duration-700 ease-out"
-                              style={{
-                                width: `${pct}%`,
-                                background: `linear-gradient(90deg, #615FFF, #615FFF${Math.round(128 + pct * 1.27).toString(16)})`,
-                              }}
-                            />
-                          </div>
-                          <span className="text-[11px] text-white w-10 text-right shrink-0 tabular-nums font-medium">
-                            {p.total}
-                          </span>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+          {/* ══════════════════ TAB 1: OVERVIEW ══════════════════ */}
+          {tab === "overview" && (
+            <div className="flex flex-col gap-5">
+              {/* 8 KPI Cards */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <KpiCard
+                  label="views"
+                  value={data.range?.views}
+                  accent="#615FFF"
+                  delta={data.range?.delta}
+                  sub={`all-time: ${data.totalAllTime || 0}`}
+                />
+                <KpiCard
+                  label="unique visitors"
+                  value={data.range?.unique}
+                  accent="#00D5BE"
+                  delta={data.range?.uniqueDelta}
+                  sub={`all-time: ${data.totalUnique || 0}`}
+                />
+                <KpiCard
+                  label="avg engagement"
+                  display={formatDuration(data.range?.avgEngagementSec)}
+                  accent="#C27AFF"
+                  sub="active visible time"
+                />
+                <KpiCard
+                  label="search & ai share"
+                  display={`${data.range?.organicSharePct || 0}%`}
+                  accent="#4ADE80"
+                  sub={`${data.range?.organicTotal || 0} search/AI arrivals`}
+                />
+                <KpiCard
+                  label="new / returning"
+                  display={`${data.range?.newVisitors || 0} / ${data.range?.returningVisitors || 0}`}
+                  accent="#FFB86A"
+                  sub="entry sessions"
+                />
+                <KpiCard
+                  label="article views"
+                  value={articlesTotalViews}
+                  accent="#38BDF8"
+                  sub={`${data.articles?.length || 0} published articles`}
+                />
+                <KpiCard
+                  label="interactions"
+                  value={data.range?.clicks}
+                  accent="#FFD166"
+                  sub={`total recorded: ${data.totalClicks || 0}`}
+                />
+                <KpiCard
+                  label="countries"
+                  value={data.rangeCountries?.length || data.totalCountriesCount || 0}
+                  accent="#90A1B9"
+                  sub={`all-time: ${data.totalCountriesCount || 0}`}
+                />
               </div>
-            </div>
 
-            {/* Visitors by Country */}
-            <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-6 flex flex-col justify-between">
-              <div>
-                <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
-                  <div className="flex items-center gap-2">
-                    <svg className="w-4 h-4 text-[#38BDF8]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
-                      <circle cx="12" cy="12" r="9" />
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M3.6 9h16.8M3.6 15h16.8M12 3a15.3 15.3 0 014 9 15.3 15.3 0 01-4 9 15.3 15.3 0 01-4-9 15.3 15.3 0 014-9z" />
-                    </svg>
-                    <p className="text-white text-[13px] font-medium">visitors-by-country</p>
+              {/* Dual-series Main Chart */}
+              <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                <div className="flex items-center justify-between flex-wrap gap-3 mb-4">
+                  <div>
+                    <p className="text-white text-[13px] font-medium">traffic-trend</p>
+                    <p className="text-[10px] text-[#68768C]">
+                      Hover any point to inspect exact views &amp; unique visitors
+                    </p>
                   </div>
-                  <div className="flex gap-1 rounded-md border border-[#1E293B] p-0.5">
-                    {[
-                      { key: "all", label: "all-time" },
-                      { key: "today", label: "today" },
-                      { key: "online", label: "live" },
-                    ].map((t) => (
+                  <div className="flex items-center gap-3 text-[11px]">
+                    <span className="flex items-center gap-1.5 text-[#90A1B9]">
+                      <span className="w-2.5 h-0.5 bg-[#615FFF] inline-block" />
+                      Views
+                    </span>
+                    {!chartSeries.isBar && (
                       <button
-                        key={t.key}
-                        onClick={() => setCountryTab(t.key)}
-                        className={`text-[10px] px-2 py-0.5 rounded duration-150 ${
-                          countryTab === t.key
-                            ? "bg-[#38BDF822] text-[#38BDF8]"
-                            : "text-[#68768C] hover:text-white"
+                        type="button"
+                        onClick={() => setShowUnique((v) => !v)}
+                        className={`flex items-center gap-1.5 px-2 py-0.5 rounded border transition-colors cursor-pointer ${
+                          showUnique
+                            ? "border-[#00D5BE55] text-[#00D5BE] bg-[#00D5BE12]"
+                            : "border-[#314158] text-[#68768C]"
                         }`}
                       >
-                        {t.label}
+                        <span className="w-2.5 h-0.5 bg-[#00D5BE] inline-block" />
+                        Unique
+                      </button>
+                    )}
+                  </div>
+                </div>
+
+                {chartSeries.isBar ? (
+                  <BarChart
+                    data={chartSeries.points.map((d) => ({ label: d.label, value: d.value }))}
+                    formatLabel={chartSeries.fmt}
+                    color="#615FFF"
+                    height={210}
+                  />
+                ) : (
+                  <DualLineChart
+                    data={chartSeries.points}
+                    formatLabel={chartSeries.fmt}
+                    showSecondary={showUnique && range !== "24h"}
+                    height={220}
+                  />
+                )}
+              </div>
+
+              {/* Top Pages + Acquisition Channels */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <p className="text-white text-[13px] font-medium">top-pages</p>
+                    <button
+                      type="button"
+                      onClick={() => setTab("pages")}
+                      className="text-[10px] text-[#615FFF] hover:text-[#00D5BE] cursor-pointer"
+                    >
+                      view all →
+                    </button>
+                  </div>
+                  {(data.pages || []).length === 0 ? (
+                    <p className="text-[11px] text-[#68768C] py-4">// no page visits yet</p>
+                  ) : (
+                    <div className="flex flex-col gap-2">
+                      {data.pages.slice(0, 8).map((p) => (
+                        <button
+                          key={p.path}
+                          type="button"
+                          onClick={() => setSelectedPath(p.path)}
+                          className="w-full text-left px-3 py-2 rounded-md bg-[#081224] border border-[#1E293B] hover:border-[#615FFF] transition-colors flex items-center justify-between gap-3 cursor-pointer"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-2">
+                              <span
+                                className={`text-[9px] px-1.5 py-0.5 rounded border shrink-0 ${
+                                  TYPE_STYLES[p.type] || TYPE_STYLES.Other
+                                }`}
+                              >
+                                {p.type}
+                              </span>
+                              <span className="text-[11px] text-white truncate">
+                                {p.title || p.path}
+                              </span>
+                            </div>
+                            {p.title && (
+                              <p className="text-[10px] text-[#68768C] truncate mt-0.5">{p.path}</p>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-3 shrink-0 text-right tabular-nums">
+                            <div>
+                              <p className="text-[12px] text-white font-semibold">{p.views}</p>
+                              <p className="text-[9px] text-[#00D5BE]">{p.unique} uniq</p>
+                            </div>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <p className="text-white text-[13px] font-medium">acquisition-channels</p>
+                    <button
+                      type="button"
+                      onClick={() => setTab("acquisition")}
+                      className="text-[10px] text-[#615FFF] hover:text-[#00D5BE] cursor-pointer"
+                    >
+                      details →
+                    </button>
+                  </div>
+                  {channelDonutData.length === 0 ? (
+                    <p className="text-[11px] text-[#68768C] py-8 text-center">
+                      // source tracking starts filling on new arrivals
+                    </p>
+                  ) : (
+                    <DonutChart data={channelDonutData} size={156} thickness={22} />
+                  )}
+                </div>
+              </div>
+
+              {/* Countries + Devices & Browsers */}
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                  <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
+                    <p className="text-white text-[13px] font-medium">visitors-by-country</p>
+                    <div className="flex gap-1 rounded-md border border-[#1E293B] p-0.5">
+                      {[
+                        { key: "range", label: "range" },
+                        { key: "today", label: "today" },
+                        { key: "online", label: "live" },
+                        { key: "all", label: "all" },
+                      ].map((t) => (
+                        <button
+                          key={t.key}
+                          type="button"
+                          onClick={() => setCountryTab(t.key)}
+                          className={`text-[10px] px-2 py-0.5 rounded cursor-pointer ${
+                            countryTab === t.key
+                              ? "bg-[#38BDF822] text-[#38BDF8]"
+                              : "text-[#68768C] hover:text-white"
+                          }`}
+                        >
+                          {t.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <HorizontalBars
+                    items={countryList.slice(0, 8)}
+                    color="#38BDF8"
+                    empty="no country data for this filter"
+                    renderName={(c) => (
+                      <span className="flex items-center gap-1.5">
+                        <span className="text-[9px] font-mono text-[#38BDF8] bg-[#38BDF815] border border-[#38BDF833] px-1 rounded">
+                          {c.code}
+                        </span>
+                        <span className="truncate">{c.name}</span>
+                      </span>
+                    )}
+                  />
+                </div>
+
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5 flex flex-col gap-4">
+                  <p className="text-white text-[13px] font-medium">devices-and-browsers</p>
+                  {deviceDonutData.length === 0 ? (
+                    <p className="text-[11px] text-[#68768C] py-6 text-center">
+                      // device data starts filling on new visits
+                    </p>
+                  ) : (
+                    <>
+                      <DonutChart data={deviceDonutData} size={126} thickness={18} />
+                      <div className="border-t border-[#1E293B] pt-3">
+                        <p className="text-[10px] text-[#68768C] uppercase mb-2">// top browsers</p>
+                        <HorizontalBars items={(data.browsers || []).slice(0, 4)} color="#FFB86A" />
+                      </div>
+                    </>
+                  )}
+                </div>
+              </div>
+
+              {/* Traffic Heatmap */}
+              <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                <p className="text-white text-[13px] font-medium mb-3">hourly-activity-heatmap (last 7 days)</p>
+                <Heatmap data={data.heatmap || []} />
+              </div>
+            </div>
+          )}
+
+          {/* ══════════════════ TAB 2: PAGES & URLs (GSC STYLE) ══════════════════ */}
+          {tab === "pages" && (
+            <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] overflow-hidden">
+              <div className="p-4 border-b border-[#1E293B] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-2 flex-wrap flex-1">
+                  <input
+                    type="text"
+                    placeholder="Filter URLs, article titles, source, country..."
+                    value={pageQuery}
+                    onChange={(e) => setPageQuery(e.target.value)}
+                    className="w-full sm:w-72 bg-[#020618] py-1.5 px-3 rounded-md border border-[#314158] text-[11px] text-white placeholder:text-[#68768C] outline-none focus:border-[#615FFF]"
+                  />
+                  <div className="flex items-center gap-1 flex-wrap">
+                    {PAGE_TYPES.map((pt) => (
+                      <button
+                        key={pt}
+                        type="button"
+                        onClick={() => setPageType(pt)}
+                        className={`text-[10px] px-2 py-1 rounded border cursor-pointer transition-colors ${
+                          pageType === pt
+                            ? "bg-[#615FFF22] border-[#615FFF] text-white"
+                            : "bg-[#081224] border-[#1E293B] text-[#68768C] hover:text-white"
+                        }`}
+                      >
+                        {pt}
                       </button>
                     ))}
                   </div>
                 </div>
+                <button
+                  type="button"
+                  onClick={exportPagesCsv}
+                  className="shrink-0 text-[10px] px-3 py-1.5 rounded-md border border-[#314158] text-[#90A1B9] hover:text-white hover:border-[#00D5BE] cursor-pointer"
+                >
+                  ↓ export CSV
+                </button>
+              </div>
 
-                {/* Country List */}
-                {(() => {
-                  const list =
-                    countryTab === "today"
-                      ? data.todayCountries || []
-                      : countryTab === "online"
-                        ? data.onlineCountries || []
-                        : data.topCountries || [];
-
-                  if (!list || list.length === 0) {
-                    return (
-                      <p className="text-[11px] text-[#68768C] py-6 text-center">
-                        // no country data recorded for this view yet
-                      </p>
-                    );
-                  }
-
-                  const max = list[0]?.total || 1;
-
-                  return (
-                    <div className="flex flex-col gap-2.5">
-                      {list.slice(0, 8).map((c, i) => {
-                        const pct = Math.max(4, (c.total / max) * 100);
-                        return (
-                          <div
-                            key={c.code}
-                            className="flex items-center gap-3 group"
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[780px]">
+                  <thead>
+                    <tr className="border-b border-[#1E293B] text-[10px] uppercase tracking-wider text-[#68768C] bg-[#081224]">
+                      <th className="py-2.5 px-4 font-medium">Page / URL</th>
+                      <th className="py-2.5 px-3 font-medium">Trend</th>
+                      {[
+                        ["views", "Views"],
+                        ["unique", "Unique"],
+                        ["entries", "Entries"],
+                        ["avgTimeSec", "Avg Time"],
+                        ["clicks", "Clicks"],
+                        ["ctr", "CTR"],
+                        ["deltaPct", "Delta"],
+                      ].map(([key, label]) => (
+                        <th key={key} className="py-2.5 px-3 font-medium text-right">
+                          <button
+                            type="button"
+                            onClick={() => toggleSort(key)}
+                            className="inline-flex items-center gap-1 hover:text-white cursor-pointer"
                           >
-                            <span className="text-[9px] text-[#4B576D] w-5 text-right tabular-nums shrink-0">
-                              {String(i + 1).padStart(2, "0")}
+                            <span>{label}</span>
+                            {pageSort === key && (
+                              <span className="text-[#615FFF]">{pageSortDir === "desc" ? "↓" : "↑"}</span>
+                            )}
+                          </button>
+                        </th>
+                      ))}
+                      <th className="py-2.5 px-3 font-medium">Top Source / Geo</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredPages.length === 0 ? (
+                      <tr>
+                        <td colSpan={10} className="py-10 text-center text-[11px] text-[#68768C]">
+                          // no URLs match this filter
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredPages.map((p) => (
+                        <tr
+                          key={p.path}
+                          onClick={() => setSelectedPath(p.path)}
+                          className="border-b border-[#1E293B]/70 hover:bg-[#615FFF0f] cursor-pointer transition-colors"
+                        >
+                          <td className="py-3 px-4 max-w-[300px]">
+                            <div className="flex items-center gap-2 mb-0.5">
+                              <span
+                                className={`text-[9px] px-1.5 py-0.5 rounded border shrink-0 ${
+                                  TYPE_STYLES[p.type] || TYPE_STYLES.Other
+                                }`}
+                              >
+                                {p.type}
+                              </span>
+                              <span className="text-[11px] text-white font-medium truncate">
+                                {p.title || p.path}
+                              </span>
+                            </div>
+                            {p.title && (
+                              <p className="text-[10px] text-[#68768C] truncate">{p.path}</p>
+                            )}
+                          </td>
+                          <td className="py-3 px-3">
+                            <MiniSparkline data={p.trend} color={p.type === "Article" ? "#00D5BE" : "#615FFF"} />
+                          </td>
+                          <td className="py-3 px-3 text-right text-[12px] text-white font-semibold tabular-nums">
+                            {p.views}
+                            <span className="block text-[9px] text-[#4B576D] font-normal">
+                              {p.sharePct}%
                             </span>
-                            <span className="text-[10px] font-mono text-[#38BDF8] bg-[#38BDF815] border border-[#38BDF833] px-1.5 py-0.5 rounded shrink-0">
-                              {c.code}
-                            </span>
-                            <div className="flex items-center gap-1.5 w-28 sm:w-36 truncate shrink-0">
-                              <span className="text-[11px] text-[#90A1B9] truncate group-hover:text-white transition-colors">
-                                {c.name}
+                          </td>
+                          <td className="py-3 px-3 text-right text-[11px] text-[#00D5BE] tabular-nums">
+                            {p.unique}
+                          </td>
+                          <td className="py-3 px-3 text-right text-[11px] text-[#90A1B9] tabular-nums">
+                            {p.entries}
+                          </td>
+                          <td className="py-3 px-3 text-right text-[11px] text-[#C27AFF] tabular-nums">
+                            {formatDuration(p.avgTimeSec)}
+                          </td>
+                          <td className="py-3 px-3 text-right text-[11px] text-[#FFB86A] tabular-nums">
+                            {p.clicks}
+                          </td>
+                          <td className="py-3 px-3 text-right text-[11px] text-[#90A1B9] tabular-nums">
+                            {p.ctr}%
+                          </td>
+                          <td className="py-3 px-3 text-right">
+                            <DeltaBadge value={p.deltaPct} />
+                            {!p.deltaPct && <span className="text-[10px] text-[#4B576D]">—</span>}
+                          </td>
+                          <td className="py-3 px-3 text-[10px] text-[#90A1B9] whitespace-nowrap">
+                            {p.topSource || "—"}
+                            {p.topCountry ? (
+                              <span className="ml-1.5 text-[9px] font-mono text-[#38BDF8]">
+                                {p.topCountry}
                               </span>
-                            </div>
-                            <div className="flex-1 h-2.5 rounded-full bg-[#020618] overflow-hidden">
-                              <div
-                                className="h-full rounded-full transition-all duration-700 ease-out"
-                                style={{
-                                  width: `${pct}%`,
-                                  background: `linear-gradient(90deg, #38BDF8, #818CF8)`,
-                                }}
-                              />
-                            </div>
-                            <div className="flex items-center justify-end gap-1.5 shrink-0 text-right">
-                              <span className="text-[11px] text-white tabular-nums font-medium">
-                                {c.total}
-                              </span>
-                              <span className="text-[9px] text-[#4B576D] tabular-nums">
-                                ({c.percentage}%)
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                })()}
+                            ) : null}
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <div className="px-4 py-2.5 bg-[#081224] text-[10px] text-[#68768C] flex items-center justify-between flex-wrap gap-2">
+                <span>Click any row to open full URL Inspector (sources, countries, devices &amp; visitors)</span>
+                <span className="tabular-nums">{filteredPages.length} URLs</span>
               </div>
             </div>
-          </div>
+          )}
+
+          {/* ══════════════════ TAB 3: ARTICLES ══════════════════ */}
+          {tab === "articles" && (
+            <div className="flex flex-col gap-4">
+              {(!data.articles || data.articles.length === 0) ? (
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-8 text-center text-[12px] text-[#68768C]">
+                  // no published blog articles found
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                  {data.articles.map((art) => (
+                    <button
+                      key={art.path}
+                      type="button"
+                      onClick={() => setSelectedPath(art.path)}
+                      className="text-left rounded-xl border border-[#1E293B] bg-[#0F172B] hover:border-[#00D5BE] transition-colors overflow-hidden flex flex-col cursor-pointer"
+                    >
+                      <div className="flex gap-3 p-4 border-b border-[#1E293B]">
+                        {art.cover ? (
+                          <img
+                            src={art.cover}
+                            alt=""
+                            className="w-24 h-16 rounded-lg object-cover shrink-0 border border-[#314158]"
+                          />
+                        ) : (
+                          <div className="w-24 h-16 rounded-lg bg-[#081224] border border-[#314158] shrink-0 flex items-center justify-center text-[#00D5BE] text-[10px]">
+                            article
+                          </div>
+                        )}
+                        <div className="min-w-0 flex-1">
+                          <div className="flex items-center justify-between gap-2 mb-1">
+                            <span className="text-[10px] text-[#00D5BE]">
+                              {art.publishedAt ? art.publishedAt.slice(0, 10) : "published"}
+                            </span>
+                            <DeltaBadge value={art.deltaPct} />
+                          </div>
+                          <h3 className="text-white text-[13px] font-semibold leading-snug line-clamp-2">
+                            {art.title || art.path}
+                          </h3>
+                          <p className="text-[10px] text-[#68768C] truncate mt-0.5">{art.path}</p>
+                        </div>
+                      </div>
+
+                      <div className="p-4 flex flex-col gap-3">
+                        <div className="grid grid-cols-4 gap-2 text-center">
+                          <div className="rounded bg-[#081224] p-2">
+                            <p className="text-[15px] font-bold text-white tabular-nums">{art.views}</p>
+                            <p className="text-[9px] text-[#68768C]">views</p>
+                          </div>
+                          <div className="rounded bg-[#081224] p-2">
+                            <p className="text-[15px] font-bold text-[#00D5BE] tabular-nums">{art.unique}</p>
+                            <p className="text-[9px] text-[#68768C]">readers</p>
+                          </div>
+                          <div className="rounded bg-[#081224] p-2">
+                            <p className="text-[14px] font-bold text-[#C27AFF] tabular-nums">
+                              {formatDuration(art.avgTimeSec)}
+                            </p>
+                            <p className="text-[9px] text-[#68768C]">avg read</p>
+                          </div>
+                          <div className="rounded bg-[#081224] p-2">
+                            <p className="text-[15px] font-bold text-[#4ADE80] tabular-nums">
+                              {(art.organicVisits || 0) + (art.aiVisits || 0)}
+                            </p>
+                            <p className="text-[9px] text-[#68768C]">search/ai</p>
+                          </div>
+                        </div>
+                        <div className="flex items-center justify-between text-[10px] text-[#68768C]">
+                          <span>
+                            {art.topSource ? `top source: ${art.topSource}` : "no external source yet"}
+                            {art.topCountry ? ` · ${art.topCountry}` : ""}
+                          </span>
+                          <span className="text-[#615FFF]">inspect →</span>
+                        </div>
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ══════════════════ TAB 4: SEARCH & SOURCES ══════════════════ */}
+          {tab === "acquisition" && (
+            <div className="flex flex-col gap-4">
+              {/* Honest GSC status notice */}
+              <div className="rounded-lg border border-[#FFB86A44] bg-[#FFB86A0d] p-4 flex items-start justify-between gap-3 flex-wrap">
+                <div className="min-w-0">
+                  <p className="text-[12px] text-[#FFB86A] font-medium">
+                    Search Console API status: {data.gscStatus?.connected ? "Connected" : "Not connected yet"}
+                  </p>
+                  <p className="text-[11px] text-[#90A1B9] mt-1 leading-relaxed">
+                    Below are <strong>100% real</strong> on-site Organic Search, AI engine referrals (Google, Bing, ChatGPT, Perplexity, Claude, etc.), landing pages, and UTM campaigns tracked directly from visitors. Keyword impressions &amp; average ranking positions require connecting Google Search Console API credentials.
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                  <p className="text-white text-[13px] font-medium mb-4">channels-breakdown</p>
+                  {channelDonutData.length === 0 ? (
+                    <p className="text-[11px] text-[#68768C] py-6 text-center">// no acquisition events yet</p>
+                  ) : (
+                    <DonutChart data={channelDonutData} size={160} thickness={22} />
+                  )}
+                </div>
+
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                  <p className="text-white text-[13px] font-medium mb-4">search-and-ai-referrals</p>
+                  <HorizontalBars
+                    items={data.searchSources || []}
+                    color="#00D5BE"
+                    empty="no organic search or AI referrals recorded in this range yet"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                  <p className="text-white text-[13px] font-medium mb-4">all-traffic-sources</p>
+                  <HorizontalBars items={data.sources || []} color="#615FFF" />
+                </div>
+
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                  <p className="text-white text-[13px] font-medium mb-4">referring-domains</p>
+                  <HorizontalBars items={data.referrers || []} color="#FFB86A" empty="no external referrer domains yet" />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                  <p className="text-white text-[13px] font-medium mb-4">top-landing-pages</p>
+                  <HorizontalBars
+                    items={[...(data.pages || [])]
+                      .filter((p) => p.entries > 0)
+                      .sort((a, b) => b.entries - a.entries)
+                      .slice(0, 8)
+                      .map((p) => ({ name: p.title || p.path, total: p.entries }))}
+                    color="#38BDF8"
+                    empty="no entry sessions recorded yet"
+                  />
+                </div>
+
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5 flex flex-col gap-4">
+                  <div>
+                    <p className="text-white text-[13px] font-medium mb-3">utm-campaigns</p>
+                    <HorizontalBars items={data.campaigns || []} color="#FFD166" empty="no UTM campaigns used yet" />
+                  </div>
+                  {(data.searchTerms || []).length > 0 && (
+                    <div className="border-t border-[#1E293B] pt-3">
+                      <p className="text-white text-[13px] font-medium mb-3">utm-terms</p>
+                      <HorizontalBars items={data.searchTerms} color="#C27AFF" />
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* ══════════════════ TAB 5: VISITORS LOG ══════════════════ */}
+          {tab === "visitors" && (
+            <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] overflow-hidden">
+              <div className="p-4 border-b border-[#1E293B] flex flex-col sm:flex-row sm:items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-2 flex-wrap flex-1">
+                  <input
+                    type="text"
+                    placeholder="Search URL, country, source, browser..."
+                    value={logQuery}
+                    onChange={(e) => setLogQuery(e.target.value)}
+                    className="w-full sm:w-64 bg-[#020618] py-1.5 px-3 rounded-md border border-[#314158] text-[11px] text-white placeholder:text-[#68768C] outline-none focus:border-[#615FFF]"
+                  />
+                  <select
+                    value={logChannel}
+                    onChange={(e) => setLogChannel(e.target.value)}
+                    className="bg-[#020618] py-1.5 px-2.5 rounded-md border border-[#314158] text-[11px] text-[#90A1B9] outline-none cursor-pointer"
+                  >
+                    <option value="All">All Channels</option>
+                    <option value="Search">Organic &amp; AI Search</option>
+                    <option value="Direct">Direct</option>
+                    <option value="Social">Social</option>
+                    <option value="Referral">Referral</option>
+                    <option value="Internal">Internal Nav</option>
+                  </select>
+                  <select
+                    value={logDevice}
+                    onChange={(e) => setLogDevice(e.target.value)}
+                    className="bg-[#020618] py-1.5 px-2.5 rounded-md border border-[#314158] text-[11px] text-[#90A1B9] outline-none cursor-pointer"
+                  >
+                    <option value="All">All Devices</option>
+                    <option value="Mobile">Mobile</option>
+                    <option value="Desktop">Desktop</option>
+                    <option value="Tablet">Tablet</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => setLogOnlyArticles((v) => !v)}
+                    className={`text-[10px] px-2.5 py-1.5 rounded-md border cursor-pointer ${
+                      logOnlyArticles
+                        ? "border-[#00D5BE] bg-[#00D5BE18] text-[#00D5BE]"
+                        : "border-[#314158] bg-[#081224] text-[#90A1B9]"
+                    }`}
+                  >
+                    Articles only
+                  </button>
+                </div>
+                <button
+                  type="button"
+                  onClick={exportVisitsCsv}
+                  className="shrink-0 text-[10px] px-3 py-1.5 rounded-md border border-[#314158] text-[#90A1B9] hover:text-white hover:border-[#00D5BE] cursor-pointer"
+                >
+                  ↓ export CSV
+                </button>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse min-w-[820px]">
+                  <thead>
+                    <tr className="border-b border-[#1E293B] text-[10px] uppercase tracking-wider text-[#68768C] bg-[#081224]">
+                      <th className="py-2.5 px-4 font-medium">Time</th>
+                      <th className="py-2.5 px-3 font-medium">URL / Article</th>
+                      <th className="py-2.5 px-3 font-medium">Country</th>
+                      <th className="py-2.5 px-3 font-medium">Source</th>
+                      <th className="py-2.5 px-3 font-medium">Device / Browser</th>
+                      <th className="py-2.5 px-3 font-medium">Flags</th>
+                      <th className="py-2.5 px-3 font-medium text-right">Time / ID</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {filteredVisits.length === 0 ? (
+                      <tr>
+                        <td colSpan={7} className="py-10 text-center text-[11px] text-[#68768C]">
+                          // individual visit log fills automatically as new visitors arrive
+                        </td>
+                      </tr>
+                    ) : (
+                      filteredVisits.slice(0, 120).map((rv, i) => (
+                        <tr
+                          key={`${rv.time}-${i}`}
+                          className="border-b border-[#1E293B]/60 hover:bg-[#615FFF0c] text-[11px]"
+                        >
+                          <td className="py-2.5 px-4 text-[#90A1B9] whitespace-nowrap tabular-nums">
+                            {formatClock(rv.time)}
+                            <span className="block text-[9px] text-[#4B576D]">
+                              {formatRelativeTime(rv.time)}
+                            </span>
+                          </td>
+                          <td className="py-2.5 px-3 max-w-[260px]">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedPath(rv.path)}
+                              className="text-left hover:text-[#00D5BE] transition-colors cursor-pointer max-w-full"
+                            >
+                              <span className="block text-white truncate">{rv.title || rv.path}</span>
+                              {rv.title && (
+                                <span className="block text-[9px] text-[#68768C] truncate">{rv.path}</span>
+                              )}
+                            </button>
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap">
+                            <span className="text-[10px] font-mono text-[#38BDF8] bg-[#38BDF815] border border-[#38BDF833] px-1.5 py-0.5 rounded">
+                              {rv.country}
+                            </span>
+                            <span className="ml-1.5 text-[10px] text-[#68768C]">{rv.countryName}</span>
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap">
+                            <span className={`text-[10px] px-1.5 py-0.5 rounded border ${channelBadgeClass(rv.channel)}`}>
+                              {rv.source}
+                            </span>
+                            {rv.refHost && (
+                              <span className="block text-[9px] text-[#4B576D] mt-0.5">{rv.refHost}</span>
+                            )}
+                          </td>
+                          <td className="py-2.5 px-3 text-[#90A1B9] whitespace-nowrap text-[10px]">
+                            {rv.device} · {rv.browser}
+                            <span className="block text-[#4B576D]">{rv.os}</span>
+                          </td>
+                          <td className="py-2.5 px-3 whitespace-nowrap">
+                            <div className="flex items-center gap-1">
+                              {rv.isEntry && (
+                                <span className="text-[9px] text-[#FFB86A] bg-[#FFB86A15] border border-[#FFB86A33] px-1.5 py-0.5 rounded">
+                                  entry
+                                </span>
+                              )}
+                              {rv.isReturning && (
+                                <span className="text-[9px] text-[#4ADE80] bg-[#4ADE8015] border border-[#4ADE8033] px-1.5 py-0.5 rounded">
+                                  return
+                                </span>
+                              )}
+                              {!rv.isEntry && !rv.isReturning && (
+                                <span className="text-[9px] text-[#4B576D]">nav</span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-2.5 px-3 text-right whitespace-nowrap tabular-nums text-[10px]">
+                            <span className="text-[#C27AFF]">
+                              {rv.engagedSec > 0 ? formatDuration(rv.engagedSec) : "—"}
+                            </span>
+                            <span className="block text-[#4B576D] font-mono">
+                              #{rv.visitorId || rv.sessionId || "anon"}
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
+              <div className="px-4 py-2.5 bg-[#081224] text-[10px] text-[#68768C] flex items-center justify-between flex-wrap gap-2">
+                <span>Anonymous hashed visitor IDs (privacy-safe, max 300 rolling entries)</span>
+                <span className="tabular-nums">{filteredVisits.length} matched</span>
+              </div>
+            </div>
+          )}
+
+          {/* ══════════════════ TAB 6: CLICKS & EVENTS ══════════════════ */}
+          {tab === "interactions" && (
+            <div className="flex flex-col gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <KpiCard label="total clicks" value={data.totalClicks} accent="#FFB86A" />
+                <KpiCard label="today clicks" value={data.todayClicks} accent="#4ADE80" />
+                <KpiCard label="7d clicks" value={data.weekClicks} accent="#615FFF" />
+                <KpiCard label="tracked types" value={data.clicksByType?.length || 0} accent="#00D5BE" />
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                  <p className="text-white text-[13px] font-medium mb-4">top-clicked-items</p>
+                  <HorizontalBars
+                    items={(data.topClickItems || []).map((c) => ({
+                      name: c.targetLabel || c.targetId,
+                      total: c.total || 0,
+                    }))}
+                    color="#FFB86A"
+                    empty="no clicks recorded yet"
+                  />
+                </div>
+                <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                  <p className="text-white text-[13px] font-medium mb-4">clicks-by-type</p>
+                  <HorizontalBars
+                    items={(data.clicksByType || []).map((c) => ({ name: c.type, total: c.total }))}
+                    color="#00D5BE"
+                    empty="no click types yet"
+                  />
+                </div>
+              </div>
+
+              <div className="rounded-lg border border-[#1E293B] bg-[#0F172B] p-4 sm:p-5">
+                <p className="text-white text-[13px] font-medium mb-3">recent-interactions</p>
+                {!data.recentClicks || data.recentClicks.length === 0 ? (
+                  <p className="text-[11px] text-[#68768C] py-4">// no recent interactions yet</p>
+                ) : (
+                  <div className="flex flex-col gap-1.5 max-h-[360px] overflow-y-auto">
+                    {data.recentClicks.map((ev, i) => (
+                      <div
+                        key={i}
+                        className="flex items-center justify-between gap-3 px-3 py-2 rounded-md bg-[#081224] border border-[#1E293B] text-[11px]"
+                      >
+                        <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                          <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-[#615FFF1A] text-[#A5B4FC] border border-[#615FFF33] shrink-0">
+                            {ev.targetType || "click"}
+                          </span>
+                          <span className="text-white truncate">{ev.targetLabel || ev.targetId}</span>
+                          <button
+                            type="button"
+                            onClick={() => setSelectedPath(ev.path || "/")}
+                            className="text-[10px] text-[#68768C] hover:text-[#00D5BE] cursor-pointer"
+                          >
+                            {ev.path || "/"}
+                          </button>
+                        </div>
+                        <span className="text-[10px] text-[#4B576D] shrink-0 tabular-nums">
+                          {formatRelativeTime(ev.time)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
         </>
       )}
+
+      {/* Per-URL Inspector Slide-Over Drawer */}
+      <UrlInspectorDrawer page={selectedPage} onClose={() => setSelectedPath(null)} />
     </div>
   );
 }

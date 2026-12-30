@@ -1,11 +1,148 @@
-import { requireAuth } from "../_lib.js";
-import {
-  readStore,
-  dstr,
-  daysAgo,
-  pad,
-} from "../_lib.js";
-import { formatCountryStats } from "../_country.js";
+import { requireAuth, readStore, dstr, daysAgo, pad } from "../_lib.js";
+import { BUNDLED } from "../_data.js";
+import { dbConfigured, pgListBlogPosts } from "../_pg.js";
+import { formatCountryStats, getCountryName } from "../_country.js";
+import { normalizePath, classifyPageType } from "../_ua.js";
+
+const pctDelta = (cur, prev) =>
+  prev <= 0 ? (cur > 0 ? 100 : 0) : Math.round(((cur - prev) / prev) * 100);
+
+const addMap = (target, source) => {
+  if (!source || typeof source !== "object") return;
+  for (const [k, v] of Object.entries(source)) {
+    const num = Number(v) || 0;
+    if (num > 0) target[k] = (target[k] || 0) + num;
+  }
+};
+
+const toSortedList = (map, total = 0, limit = 20) => {
+  const denom = total || Object.values(map).reduce((s, v) => s + (Number(v) || 0), 0);
+  return Object.entries(map)
+    .filter(([name, count]) => name && Number(count) > 0)
+    .map(([name, count]) => {
+      const n = Number(count);
+      return {
+        name,
+        total: n,
+        percentage: denom > 0 ? Math.round((n / denom) * 1000) / 10 : 0,
+      };
+    })
+    .sort((a, b) => b.total - a.total)
+    .slice(0, limit);
+};
+
+async function loadPublishedArticles() {
+  const bundledRaw = BUNDLED["blog.json"];
+  const bundledList = Array.isArray(bundledRaw)
+    ? bundledRaw
+    : Array.isArray(bundledRaw?.posts)
+      ? bundledRaw.posts
+      : [];
+  const bundledBySlug = new Map(
+    bundledList.filter((p) => p && p.slug).map((p) => [p.slug, p]),
+  );
+
+  let all = null;
+  if (dbConfigured()) {
+    all = await pgListBlogPosts().catch(() => null);
+  }
+  if (!Array.isArray(all) || all.length === 0) {
+    all = bundledList;
+  } else {
+    const seen = new Set();
+    all = all.map((dbPost) => {
+      if (dbPost?.slug) seen.add(dbPost.slug);
+      const b = dbPost?.slug ? bundledBySlug.get(dbPost.slug) : null;
+      if (!b) return dbPost;
+      const dbUp = dbPost.updatedAt || dbPost.updated_at || "";
+      if (b.updatedAt && (!dbUp || String(b.updatedAt) > String(dbUp))) {
+        return { ...dbPost, ...b };
+      }
+      return { ...b, ...dbPost, cover: dbPost.cover || b.cover || "" };
+    });
+    for (const b of bundledList) {
+      if (b && b.slug && b.published !== false && !seen.has(b.slug)) {
+        all.push(b);
+      }
+    }
+  }
+
+  return (Array.isArray(all) ? all : [])
+    .filter((p) => p && p.slug && p.published !== false)
+    .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+}
+
+function dateRangeKeys(fromStr, toStr) {
+  const out = [];
+  const start = new Date(`${fromStr}T00:00:00`);
+  const end = new Date(`${toStr}T00:00:00`);
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) || start > end) {
+    return out;
+  }
+  // Guard against absurd ranges (> 730 days)
+  const cur = new Date(start);
+  let guard = 0;
+  while (cur <= end && guard < 730) {
+    out.push(dstr(cur));
+    cur.setDate(cur.getDate() + 1);
+    guard++;
+  }
+  return out;
+}
+
+function buildRangeInfo(rangeParam, fromParam, toParam, allDayKeys, today) {
+  const todayKey = dstr(today);
+  const validDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(String(s || ""));
+
+  if (validDate(fromParam) && validDate(toParam) && fromParam <= toParam) {
+    const keys = dateRangeKeys(fromParam, toParam);
+    const prevEnd = new Date(`${fromParam}T00:00:00`);
+    prevEnd.setDate(prevEnd.getDate() - 1);
+    const prevStart = new Date(prevEnd);
+    prevStart.setDate(prevStart.getDate() - Math.max(0, keys.length - 1));
+    return {
+      mode: "custom",
+      keys,
+      prevKeys: dateRangeKeys(dstr(prevStart), dstr(prevEnd)),
+      from: fromParam,
+      to: toParam,
+    };
+  }
+
+  const daysWindow = (n) => {
+    const keys = [];
+    const prevKeys = [];
+    for (let i = n - 1; i >= 0; i--) keys.push(dstr(daysAgo(i)));
+    for (let i = n * 2 - 1; i >= n; i--) prevKeys.push(dstr(daysAgo(i)));
+    return { keys, prevKeys, from: keys[0], to: keys[keys.length - 1] };
+  };
+
+  switch (rangeParam) {
+    case "24h":
+      return { mode: "24h", keys: [todayKey], prevKeys: [dstr(daysAgo(1))], from: todayKey, to: todayKey };
+    case "30d":
+      return { mode: "30d", ...daysWindow(30) };
+    case "90d":
+      return { mode: "90d", ...daysWindow(90) };
+    case "180d":
+      return { mode: "180d", ...daysWindow(180) };
+    case "12m":
+      return { mode: "12m", ...daysWindow(365) };
+    case "all": {
+      const sorted = [...allDayKeys].sort();
+      return {
+        mode: "all",
+        keys: sorted,
+        prevKeys: [],
+        from: sorted[0] || todayKey,
+        to: sorted[sorted.length - 1] || todayKey,
+      };
+    }
+    case "7d":
+    default:
+      return { mode: "7d", ...daysWindow(7) };
+  }
+}
 
 export default async function handler(req, res) {
   if (req.method !== "GET") {
@@ -13,153 +150,228 @@ export default async function handler(req, res) {
   }
   if (requireAuth(req, res) === null) return;
 
-  const visits = await readStore("visits.json", { days: {} });
-  const days =
-    visits.days && typeof visits.days === "object" ? visits.days : {};
+  res.setHeader("Cache-Control", "no-store");
 
-  const dayTotals = {};
-  const pathTotals = {};
-  for (const [date, info] of Object.entries(days)) {
-    const total = typeof info === "object" ? info.total || 0 : Number(info) || 0;
-    dayTotals[date] = total;
-    if (typeof info === "object" && info.paths && typeof info.paths === "object") {
-      for (const [p, c] of Object.entries(info.paths)) {
-        pathTotals[p] = (pathTotals[p] || 0) + c;
-      }
-    }
-  }
+  const [visitsRaw, onlineRaw, clicksRaw, articles] = await Promise.all([
+    readStore("visits.json", { days: {} }),
+    readStore("online.json", {}),
+    readStore("clicks.json", { events: [], summary: {} }),
+    loadPublishedArticles(),
+  ]);
+
+  const visits = visitsRaw && typeof visitsRaw === "object" ? visitsRaw : { days: {} };
+  const days = visits.days && typeof visits.days === "object" ? visits.days : {};
+  const recentVisitsRaw = Array.isArray(visits.recentVisits) ? visits.recentVisits : [];
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-
-  const range = (n, keyFn) => {
-    const out = [];
-    for (let i = n - 1; i >= 0; i--) {
-      const d = new Date(today);
-      d.setDate(d.getDate() - i);
-      const key = keyFn(d);
-      out.push({ date: key, total: dayTotals[key] || 0 });
-    }
-    return out;
-  };
-
-  const last7 = range(7, dstr);
-  const last30 = range(30, dstr);
-
-  const monthTotals = {};
-  for (const [date, total] of Object.entries(dayTotals)) {
-    const m = date.slice(0, 7);
-    monthTotals[m] = (monthTotals[m] || 0) + total;
-  }
-  const last12Months = [];
-  for (let i = 11; i >= 0; i--) {
-    const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
-    const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-    last12Months.push({ month: key, total: monthTotals[key] || 0 });
-  }
-
-  const yearTotals = {};
-  for (const [date, total] of Object.entries(dayTotals)) {
-    const y = date.slice(0, 4);
-    yearTotals[y] = (yearTotals[y] || 0) + total;
-  }
-  const yearly = Object.entries(yearTotals)
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(([year, total]) => ({ year, total }));
-  if (!yearly.length) yearly.push({ year: String(today.getFullYear()), total: 0 });
-
-  const online = await readStore("online.json", {});
-  const nowSec = Math.floor(Date.now() / 1000);
-  let onlineNow = 0;
-  const onlineCountriesMap = {};
-  for (const val of Object.values(online)) {
-    const seen = typeof val === "object" && val !== null ? val.seen : Number(val);
-    if (nowSec - Number(seen) <= 60) {
-      onlineNow++;
-      const c = typeof val === "object" && val !== null && val.country ? val.country : "UNKNOWN";
-      onlineCountriesMap[c] = (onlineCountriesMap[c] || 0) + 1;
-    }
-  }
-
-  const totalAllTime = Object.values(dayTotals).reduce((s, v) => s + v, 0);
   const todayKey = dstr(today);
-  const todayTotal = dayTotals[todayKey] || 0;
   const yestKey = dstr(daysAgo(1));
-  const yesterdayTotal = dayTotals[yestKey] || 0;
-  const last7Total = last7.reduce((s, d) => s + d.total, 0);
-  const last30Total = last30.reduce((s, d) => s + d.total, 0);
-  const thisMonthKey = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`;
-  const thisMonthTotal = monthTotals[thisMonthKey] || 0;
-  const thisYearTotal = yearTotals[String(today.getFullYear())] || 0;
+  const nowSec = Math.floor(Date.now() / 1000);
+  const nowHour = new Date().getHours();
 
-  /* unique people (sessionIds) */
+  const allDayKeys = Object.keys(days);
+  const rangeParam = String(req.query?.range || "7d").toLowerCase();
+  const fromParam = String(req.query?.from || "").trim();
+  const toParam = String(req.query?.to || "").trim();
+  const activeRange = buildRangeInfo(rangeParam, fromParam, toParam, allDayKeys, today);
+
+  /* Global per-day totals & unique sets */
+  const dayTotals = {};
   const dayVisitorSets = {};
+  const monthTotals = {};
+  const monthUniqueSets = {};
+  const yearTotals = {};
+  const yearUniqueSets = {};
+  const allCountriesMap = {};
+  const todayCountriesMap = {};
+  let totalAllTime = 0;
+
   for (const [date, info] of Object.entries(days)) {
-    if (info && typeof info === "object" && Array.isArray(info.visitors)) {
-      dayVisitorSets[date] = new Set(info.visitors.map(String));
+    const isObj = info && typeof info === "object";
+    const total = isObj ? Number(info.total) || 0 : Number(info) || 0;
+    dayTotals[date] = total;
+    totalAllTime += total;
+
+    const m = date.slice(0, 7);
+    const y = date.slice(0, 4);
+    monthTotals[m] = (monthTotals[m] || 0) + total;
+    yearTotals[y] = (yearTotals[y] || 0) + total;
+
+    if (isObj && Array.isArray(info.visitors)) {
+      const set = new Set(info.visitors.map(String));
+      dayVisitorSets[date] = set;
+      if (!monthUniqueSets[m]) monthUniqueSets[m] = new Set();
+      if (!yearUniqueSets[y]) yearUniqueSets[y] = new Set();
+      for (const id of set) {
+        monthUniqueSets[m].add(id);
+        yearUniqueSets[y].add(id);
+      }
+    }
+    if (isObj && info.countries) {
+      addMap(allCountriesMap, info.countries);
+      if (date === todayKey) addMap(todayCountriesMap, info.countries);
     }
   }
-  const uniqueOn = (dates) => {
+
+  const uniqueOn = (keys) => {
     const s = new Set();
-    for (const d of dates) {
-      const set = dayVisitorSets[d];
+    for (const k of keys) {
+      const set = dayVisitorSets[k];
       if (set) for (const id of set) s.add(id);
     }
     return s.size;
   };
-  const datesBetween = (n) => {
+
+  /* Time-series builder for every range */
+  const buildSeries = (n) => {
     const out = [];
-    for (let i = n - 1; i >= 0; i--) out.push(dstr(daysAgo(i)));
+    for (let i = n - 1; i >= 0; i--) {
+      const key = dstr(daysAgo(i));
+      out.push({
+        date: key,
+        total: dayTotals[key] || 0,
+        unique: dayVisitorSets[key]?.size || 0,
+      });
+    }
     return out;
   };
-  const todayUnique = uniqueOn([todayKey]);
-  const yesterdayUnique = uniqueOn([dstr(daysAgo(1))]);
-  const last7Unique = uniqueOn(datesBetween(7));
-  const last30Unique = uniqueOn(datesBetween(30));
-  const allTimeUnique = uniqueOn(Object.keys(dayVisitorSets));
-  const thisMonthUnique = uniqueOn(
-    Object.keys(dayVisitorSets).filter((d) => d.startsWith(thisMonthKey))
-  );
-  const thisYearUnique = uniqueOn(
-    Object.keys(dayVisitorSets).filter((d) =>
-      d.startsWith(String(today.getFullYear()))
-    )
-  );
 
-  const topPaths = Object.entries(pathTotals)
-    .sort(([, a], [, b]) => b - a)
-    .slice(0, 8)
-    .map(([path, total]) => ({ path, total }));
+  // Real rolling 24h series built from yesterday + today's hourly buckets
+  const hourly24 = [];
+  for (let offset = 23; offset >= 0; offset--) {
+    const dt = new Date();
+    dt.setMinutes(0, 0, 0);
+    dt.setHours(nowHour - offset);
+    const dk = dstr(dt);
+    const hKey = String(dt.getHours()).padStart(2, "0");
+    const dayObj = days[dk];
+    const hMap = dayObj && typeof dayObj === "object" && dayObj.hours ? dayObj.hours : {};
+    const val = Number(hMap[hKey] ?? hMap[String(dt.getHours())]) || 0;
+    hourly24.push({
+      hour: `${dk} ${hKey}:00`,
+      total: val,
+      unique: val,
+    });
+  }
 
-  /* clicks */
-  const clicks = await readStore("clicks.json", { events: [], summary: {} });
+  const last7 = buildSeries(7);
+  const last30 = buildSeries(30);
+  const last90 = buildSeries(90);
+  const last180 = buildSeries(180);
+
+  const last12Months = [];
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(today.getFullYear(), today.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+    last12Months.push({
+      month: key,
+      total: monthTotals[key] || 0,
+      unique: monthUniqueSets[key]?.size || 0,
+    });
+  }
+
+  const yearly = Object.entries(yearTotals)
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([year, total]) => ({
+      year,
+      total,
+      unique: yearUniqueSets[year]?.size || 0,
+    }));
+  if (!yearly.length) yearly.push({ year: String(today.getFullYear()), total: 0, unique: 0 });
+
+  const customDays =
+    activeRange.mode === "custom"
+      ? activeRange.keys.map((k) => ({
+          date: k,
+          total: dayTotals[k] || 0,
+          unique: dayVisitorSets[k]?.size || 0,
+        }))
+      : null;
+
+  /* ── Online visitors (active within last 60s) ── */
+  const onlineCountriesMap = {};
+  const onlineVisitors = [];
+  if (onlineRaw && typeof onlineRaw === "object") {
+    for (const [sid, val] of Object.entries(onlineRaw)) {
+      const isObj = typeof val === "object" && val !== null;
+      const seen = Number(isObj ? val.seen : val);
+      if (!Number.isFinite(seen) || nowSec - seen > 60) continue;
+      const country = isObj && val.country ? String(val.country) : "UNKNOWN";
+      onlineCountriesMap[country] = (onlineCountriesMap[country] || 0) + 1;
+      onlineVisitors.push({
+        id: sid.slice(0, 8),
+        path: normalizePath(isObj ? val.path || "/" : "/"),
+        country,
+        countryName: getCountryName(country),
+        source: isObj && val.source ? String(val.source) : "Direct",
+        channel: isObj && val.channel ? String(val.channel) : "Direct",
+        device: isObj && val.device ? String(val.device) : "Unknown",
+        browser: isObj && val.browser ? String(val.browser) : "Unknown",
+        os: isObj && val.os ? String(val.os) : "Unknown",
+        engagedSec: isObj ? Number(val.engagedSec) || 0 : 0,
+        activeSec: isObj && val.startedAt ? Math.max(0, nowSec - Number(val.startedAt)) : 0,
+        secondsAgo: Math.max(0, nowSec - seen),
+      });
+    }
+  }
+  onlineVisitors.sort((a, b) => a.secondsAgo - b.secondsAgo);
+  const onlineNow = onlineVisitors.length;
+
+  /* ── Clicks & interactions ── */
+  const clicks = clicksRaw && typeof clicksRaw === "object" ? clicksRaw : { events: [], summary: {} };
   const clickEvents = Array.isArray(clicks.events) ? clicks.events : [];
   const clickSummary =
-    clicks.summary && typeof clicks.summary === "object"
-      ? Object.values(clicks.summary)
-      : [];
+    clicks.summary && typeof clicks.summary === "object" ? Object.values(clicks.summary) : [];
 
-  let totalClicks = 0,
-    todayClicks = 0,
-    weekClicks = 0;
+  const activeKeySet = new Set(activeRange.keys);
+  const pathClicksMap = {};
+  const pathClickItemsMap = {};
+  let rangeClicks = 0;
+  let totalClicks = 0;
+  let todayClicks = 0;
+  let weekClicks = 0;
+  const typeMap = {};
+
   for (const e of clickSummary) {
-    totalClicks += e.total || 0;
-    todayClicks += e.today || 0;
-    weekClicks += e.week || 0;
+    const t = e.targetType || "unknown";
+    totalClicks += Number(e.total) || 0;
+    todayClicks += Number(e.today) || 0;
+    weekClicks += Number(e.week) || 0;
+    typeMap[t] = (typeMap[t] || 0) + (Number(e.total) || 0);
+    if (e.daily && typeof e.daily === "object") {
+      for (const [dk, c] of Object.entries(e.daily)) {
+        if (activeKeySet.has(dk)) rangeClicks += Number(c) || 0;
+      }
+    }
   }
+
+  // Group click events by normalized path (for per-URL click counts, CTR & drilldown)
+  for (const ev of clickEvents) {
+    if (!ev || typeof ev !== "object") continue;
+    const dk = ev.time ? String(ev.time).slice(0, 10) : "";
+    if (activeRange.mode !== "all" && dk && !activeKeySet.has(dk)) continue;
+    const ep = normalizePath(ev.path || "/");
+    pathClicksMap[ep] = (pathClicksMap[ep] || 0) + 1;
+    if (!pathClickItemsMap[ep]) pathClickItemsMap[ep] = {};
+    const label = ev.targetLabel || ev.targetId || "interaction";
+    const k = `${ev.targetType || "click"}::${label}`;
+    if (!pathClickItemsMap[ep][k]) {
+      pathClickItemsMap[ep][k] = {
+        type: ev.targetType || "click",
+        label,
+        total: 0,
+      };
+    }
+    pathClickItemsMap[ep][k].total += 1;
+  }
+
   const topClickItems = [...clickSummary]
     .sort((a, b) => (b.total || 0) - (a.total || 0))
     .slice(0, 15);
-
-  const typeMap = {};
-  for (const e of clickSummary) {
-    const t = e.targetType || "unknown";
-    typeMap[t] = (typeMap[t] || 0) + (e.total || 0);
-  }
   const clicksByType = Object.entries(typeMap)
     .map(([type, total]) => ({ type, total }))
     .sort((a, b) => b.total - a.total);
-
   const clickTrend = [];
   for (let i = 6; i >= 0; i--) {
     const dk = dstr(daysAgo(i));
@@ -167,11 +379,11 @@ export default async function handler(req, res) {
     for (const e of clickSummary) dayTotal += (e.daily || {})[dk] || 0;
     clickTrend.push({ date: dk, total: dayTotal });
   }
-  const recentClicks = clickEvents.slice(-25).reverse();
+  const recentClicks = clickEvents.slice(-30).reverse();
 
-  /* button analytics */
+  /* Button analytics (backwards compatible) */
   const BUTTON_TYPES = new Set(["button", "submit", "filter"]);
-  const buttonPageFrom = (entry, targetId) => {
+  const buttonPageFrom = (entry, targetId = "") => {
     if (targetId.startsWith("tab-")) return "/about";
     if (targetId.startsWith("filter-")) return "/project";
     if (targetId.startsWith("contact-")) return "/about";
@@ -180,16 +392,9 @@ export default async function handler(req, res) {
     if (targetId.startsWith("404-")) return "/404";
     return entry.path || "/";
   };
-
-  const buttonEvents = clickEvents.filter((e) =>
-    BUTTON_TYPES.has(e.targetType || "")
-  );
   const buttonSummary = [];
-  let buttonTotalClicks = 0,
-    buttonTodayClicks = 0,
-    buttonWeekClicks = 0;
+  let buttonTotalClicks = 0, buttonTodayClicks = 0, buttonWeekClicks = 0;
   const buttonClicksByPage = {};
-
   for (const e of clickSummary) {
     if (!BUTTON_TYPES.has(e.targetType || "")) continue;
     const page = buttonPageFrom(e, e.targetId || "");
@@ -208,12 +413,9 @@ export default async function handler(req, res) {
     buttonClicksByPage[page] = (buttonClicksByPage[page] || 0) + (e.total || 0);
   }
   buttonSummary.sort((a, b) => (b.total || 0) - (a.total || 0));
-  const topButtons = buttonSummary.slice(0, 20);
-
   const clicksByPage = Object.entries(buttonClicksByPage)
     .map(([page, total]) => ({ page, total }))
     .sort((a, b) => b.total - a.total);
-
   const buttonTrend = [];
   for (let i = 6; i >= 0; i--) {
     const dk = dstr(daysAgo(i));
@@ -224,7 +426,8 @@ export default async function handler(req, res) {
     }
     buttonTrend.push({ date: dk, total: dayTotal });
   }
-  const buttonRecentClicks = buttonEvents
+  const buttonRecentClicks = clickEvents
+    .filter((e) => BUTTON_TYPES.has(e?.targetType || ""))
     .slice(-20)
     .reverse()
     .map((e) => ({
@@ -235,65 +438,376 @@ export default async function handler(req, res) {
       sessionId: e.sessionId || "",
     }));
 
-  /* deltas */
-  const pctDelta = (cur, prev) =>
-    prev <= 0 ? (cur > 0 ? 100 : 0) : Math.round(((cur - prev) / prev) * 100);
-  const todayDelta = pctDelta(todayTotal, yesterdayTotal);
-  let prev7Total = 0;
-  for (let i = 13; i >= 7; i--) prev7Total += dayTotals[dstr(daysAgo(i))] || 0;
-  const weekDelta = pctDelta(last7Total, prev7Total);
-  const prevMonthD = new Date(today.getFullYear(), today.getMonth() - 1, 1);
-  const prevMonthKey = `${prevMonthD.getFullYear()}-${pad(prevMonthD.getMonth() + 1)}`;
-  const monthDelta = pctDelta(thisMonthTotal, monthTotals[prevMonthKey] || 0);
-  const prevYearKey = String(today.getFullYear() - 1);
-  const yearDelta = pctDelta(thisYearTotal, yearTotals[prevYearKey] || 0);
+  /* ── Period-scoped aggregation across activeRange.keys ── */
+  const pathTotals = {};
+  const pathPrevTotals = {};
+  const pathUniqueSets = {};
+  const pathEntries = {};
+  const pathEngaged = {};
+  const pathSources = {};
+  const pathCountries = {};
+  const pathDevices = {};
+  const pathBrowsers = {};
+  const pathDaily = {};
 
-  /* country distribution */
-  const countryTotals = {};
-  const countryTodayTotals = {};
-  for (const [date, info] of Object.entries(days)) {
-    if (typeof info === "object" && info.countries && typeof info.countries === "object") {
-      for (const [c, count] of Object.entries(info.countries)) {
-        countryTotals[c] = (countryTotals[c] || 0) + (Number(count) || 0);
-        if (date === todayKey) {
-          countryTodayTotals[c] = (countryTodayTotals[c] || 0) + (Number(count) || 0);
-        }
+  const rangeCountriesMap = {};
+  const rangeSourcesMap = {};
+  const rangeChannelsMap = {};
+  const rangeDevicesMap = {};
+  const rangeBrowsersMap = {};
+  const rangeOsMap = {};
+  const rangeReferrersMap = {};
+  const rangeCampaignsMap = {};
+  const rangeSearchTermsMap = {};
+  let rangeViews = 0;
+  let rangeEngagedSec = 0;
+  let rangeNewVisitors = 0;
+  let rangeReturning = 0;
+
+  for (const dk of activeRange.keys) {
+    const info = days[dk];
+    if (!info || typeof info !== "object") continue;
+    rangeViews += Number(info.total) || 0;
+    rangeEngagedSec += Number(info.engagedSec) || 0;
+    rangeNewVisitors += Number(info.newVisitors) || 0;
+    rangeReturning += Number(info.returning) || 0;
+
+    addMap(rangeCountriesMap, info.countries);
+    addMap(rangeSourcesMap, info.sources);
+    addMap(rangeChannelsMap, info.channels);
+    addMap(rangeDevicesMap, info.devices);
+    addMap(rangeBrowsersMap, info.browsers);
+    addMap(rangeOsMap, info.os);
+    addMap(rangeReferrersMap, info.referrers);
+    addMap(rangeCampaignsMap, info.campaigns);
+    addMap(rangeSearchTermsMap, info.searchTerms);
+
+    if (info.paths && typeof info.paths === "object") {
+      for (const [rawP, count] of Object.entries(info.paths)) {
+        const p = normalizePath(rawP);
+        const c = Number(count) || 0;
+        if (c <= 0) continue;
+        pathTotals[p] = (pathTotals[p] || 0) + c;
+        if (!pathDaily[p]) pathDaily[p] = {};
+        pathDaily[p][dk] = (pathDaily[p][dk] || 0) + c;
+      }
+    }
+    if (info.entries && typeof info.entries === "object") {
+      for (const [rawP, c] of Object.entries(info.entries)) {
+        const p = normalizePath(rawP);
+        pathEntries[p] = (pathEntries[p] || 0) + (Number(c) || 0);
+      }
+    }
+    if (info.pathEngaged && typeof info.pathEngaged === "object") {
+      for (const [rawP, c] of Object.entries(info.pathEngaged)) {
+        const p = normalizePath(rawP);
+        pathEngaged[p] = (pathEngaged[p] || 0) + (Number(c) || 0);
+      }
+    }
+    if (info.pathUnique && typeof info.pathUnique === "object") {
+      for (const [rawP, arr] of Object.entries(info.pathUnique)) {
+        if (!Array.isArray(arr)) continue;
+        const p = normalizePath(rawP);
+        if (!pathUniqueSets[p]) pathUniqueSets[p] = new Set();
+        for (const id of arr) pathUniqueSets[p].add(String(id));
+      }
+    }
+    const mergeNested = (target, src) => {
+      if (!src || typeof src !== "object") return;
+      for (const [rawP, sub] of Object.entries(src)) {
+        const p = normalizePath(rawP);
+        if (!target[p]) target[p] = {};
+        addMap(target[p], sub);
+      }
+    };
+    mergeNested(pathSources, info.pathSources);
+    mergeNested(pathCountries, info.pathCountries);
+    mergeNested(pathDevices, info.pathDevices);
+    mergeNested(pathBrowsers, info.pathBrowsers);
+  }
+
+  let prevRangeViews = 0;
+  for (const dk of activeRange.prevKeys) {
+    const info = days[dk];
+    if (!info || typeof info !== "object") continue;
+    prevRangeViews += Number(info.total) || 0;
+    if (info.paths && typeof info.paths === "object") {
+      for (const [rawP, count] of Object.entries(info.paths)) {
+        const p = normalizePath(rawP);
+        pathPrevTotals[p] = (pathPrevTotals[p] || 0) + (Number(count) || 0);
       }
     }
   }
-  const topCountries = formatCountryStats(countryTotals, totalAllTime);
-  const todayCountries = formatCountryStats(countryTodayTotals, todayTotal);
+
+  const rangeUnique = uniqueOn(activeRange.keys);
+  const prevRangeUnique = uniqueOn(activeRange.prevKeys);
+  const rangeDelta = pctDelta(rangeViews, prevRangeViews);
+  const rangeUniqueDelta = pctDelta(rangeUnique, prevRangeUnique);
+  const avgEngagementSec =
+    rangeUnique > 0
+      ? Math.round(rangeEngagedSec / rangeUnique)
+      : rangeViews > 0
+        ? Math.round(rangeEngagedSec / rangeViews)
+        : 0;
+
+  /* ── Enrich recent individual visits (newest first) ── */
+  const articleByPath = new Map();
+  for (const a of articles) {
+    articleByPath.set(`/blog/${a.slug}`, a);
+  }
+
+  const recentVisits = [...recentVisitsRaw]
+    .reverse()
+    .map((rv) => {
+      const p = normalizePath(rv?.p || "/");
+      const art = articleByPath.get(p);
+      return {
+        time: rv?.t || "",
+        path: p,
+        title: art?.title || "",
+        type: classifyPageType(p),
+        country: rv?.c || "UNKNOWN",
+        countryName: getCountryName(rv?.c || "UNKNOWN"),
+        source: rv?.s || "Direct",
+        channel: rv?.ch || "Direct",
+        refHost: rv?.r || "",
+        device: rv?.d || "Unknown",
+        browser: rv?.b || "Unknown",
+        os: rv?.o || "Unknown",
+        sessionId: rv?.sid || "",
+        visitorId: rv?.uid || "",
+        isEntry: Boolean(rv?.e),
+        isReturning: Boolean(rv?.ret),
+        engagedSec: Number(rv?.eng) || 0,
+        campaign: rv?.camp || "",
+        term: rv?.q || "",
+      };
+    });
+
+  // Group recent visits & lastSeen by path
+  const pathLastSeen = {};
+  const pathRecentMap = {};
+  for (const rv of recentVisits) {
+    if (!pathLastSeen[rv.path] && rv.time) pathLastSeen[rv.path] = rv.time;
+    if (!pathRecentMap[rv.path]) pathRecentMap[rv.path] = [];
+    if (pathRecentMap[rv.path].length < 25) pathRecentMap[rv.path].push(rv);
+  }
+
+  /* ── Build Search Console-style per-URL Pages table ── */
+  const allKnownPaths = new Set([
+    ...Object.keys(pathTotals),
+    ...Object.keys(pathClicksMap),
+    ...articles.map((a) => `/blog/${a.slug}`),
+  ]);
+
+  const trendKeys =
+    activeRange.mode === "24h"
+      ? buildSeries(7).map((d) => d.date)
+      : activeRange.keys.length > 60
+        ? activeRange.keys.slice(-60)
+        : activeRange.keys;
+
+  const pages = [...allKnownPaths]
+    .map((p) => {
+      const views = pathTotals[p] || 0;
+      const prevViews = pathPrevTotals[p] || 0;
+      const unique = pathUniqueSets[p]?.size || 0;
+      const entries = pathEntries[p] || 0;
+      const clicksCount = pathClicksMap[p] || 0;
+      const engaged = pathEngaged[p] || 0;
+      const art = articleByPath.get(p);
+      const srcMap = pathSources[p] || {};
+      const cntMap = pathCountries[p] || {};
+      const devMap = pathDevices[p] || {};
+      const brMap = pathBrowsers[p] || {};
+      const sourcesList = toSortedList(srcMap, 0, 10);
+      const countriesList = formatCountryStats(
+        cntMap,
+        Object.values(cntMap).reduce((s, v) => s + (Number(v) || 0), 0),
+      ).slice(0, 10);
+      const devicesList = toSortedList(devMap, 0, 6);
+      const browsersList = toSortedList(brMap, 0, 8);
+      const topClicks = Object.values(pathClickItemsMap[p] || {})
+        .sort((a, b) => b.total - a.total)
+        .slice(0, 10);
+
+      const organicVisits = (srcMap.Google || 0) + (srcMap.Bing || 0) + (srcMap.DuckDuckGo || 0) + (srcMap.Yahoo || 0) + (srcMap.Yandex || 0) + (srcMap["Brave Search"] || 0) + (srcMap.Ecosia || 0);
+      const aiVisits = (srcMap.ChatGPT || 0) + (srcMap.Perplexity || 0) + (srcMap.Claude || 0) + (srcMap.Gemini || 0) + (srcMap.Copilot || 0);
+
+      return {
+        path: p,
+        type: classifyPageType(p),
+        title: art?.title || "",
+        cover: art?.cover || "",
+        slug: art?.slug || "",
+        publishedAt: art?.date || "",
+        views,
+        prevViews,
+        deltaPct: pctDelta(views, prevViews),
+        unique,
+        sharePct: rangeViews > 0 ? Math.round((views / rangeViews) * 1000) / 10 : 0,
+        entries,
+        avgTimeSec: unique > 0 ? Math.round(engaged / unique) : views > 0 ? Math.round(engaged / views) : 0,
+        clicks: clicksCount,
+        ctr: views > 0 ? Math.round((clicksCount / views) * 1000) / 10 : 0,
+        organicVisits,
+        aiVisits,
+        topCountry: countriesList[0]?.code || "",
+        topCountryName: countriesList[0]?.name || "",
+        topSource: sourcesList[0]?.name || "",
+        lastSeen: pathLastSeen[p] || "",
+        trend: trendKeys.map((dk) => ({
+          date: dk,
+          total: pathDaily[p]?.[dk] || 0,
+        })),
+        sources: sourcesList,
+        countries: countriesList,
+        devices: devicesList,
+        browsers: browsersList,
+        topClicks,
+        recentVisits: pathRecentMap[p] || [],
+      };
+    })
+    // Hide completely untouched non-article URLs; keep all published articles even at 0 views
+    .filter((row) => row.views > 0 || row.clicks > 0 || row.type === "Article")
+    .sort((a, b) => b.views - a.views || b.clicks - a.clicks || a.path.localeCompare(b.path));
+
+  const articlePages = pages.filter((row) => row.type === "Article");
+
+  /* ── Search & AI channels ── */
+  const channels = toSortedList(rangeChannelsMap, 0, 10);
+  const sources = toSortedList(rangeSourcesMap, 0, 20);
+  const referrers = toSortedList(rangeReferrersMap, 0, 20);
+  const campaigns = toSortedList(rangeCampaignsMap, 0, 15);
+  const searchTerms = toSortedList(rangeSearchTermsMap, 0, 15);
+  const searchEngineNames = new Set([
+    "Google", "Bing", "DuckDuckGo", "Yahoo", "Yandex", "Baidu", "Brave Search", "Ecosia", "Startpage", "Qwant",
+    "ChatGPT", "Perplexity", "Claude", "Gemini", "Copilot", "Phind", "You.com",
+  ]);
+  const searchSources = sources.filter((s) => searchEngineNames.has(s.name));
+  const organicTotal = (rangeChannelsMap["Organic Search"] || 0) + (rangeChannelsMap["AI Search"] || 0);
+  const totalAcq = Object.values(rangeChannelsMap).reduce((s, v) => s + (Number(v) || 0), 0);
+  const organicSharePct = totalAcq > 0 ? Math.round((organicTotal / totalAcq) * 1000) / 10 : 0;
+
+  /* ── Traffic heatmap (last 7 days × 24 hours) ── */
+  const heatmap = [];
+  for (let i = 6; i >= 0; i--) {
+    const dt = daysAgo(i);
+    const dk = dstr(dt);
+    const info = days[dk];
+    const rawHours = info && typeof info === "object" && info.hours ? info.hours : {};
+    const normHours = {};
+    for (let h = 0; h < 24; h++) {
+      normHours[h] = Number(rawHours[String(h).padStart(2, "0")] ?? rawHours[String(h)]) || 0;
+    }
+    heatmap.push({ date: dk, hours: normHours });
+  }
+
+  /* ── Headline cards & deltas ── */
+  const todayTotal = dayTotals[todayKey] || 0;
+  const yesterdayTotal = dayTotals[yestKey] || 0;
+  const last7Total = last7.reduce((s, d) => s + d.total, 0);
+  const last30Total = last30.reduce((s, d) => s + d.total, 0);
+  const thisMonthKey = `${today.getFullYear()}-${pad(today.getMonth() + 1)}`;
+  const thisMonthTotal = monthTotals[thisMonthKey] || 0;
+  const thisYearTotal = yearTotals[String(today.getFullYear())] || 0;
+  let prev7Total = 0;
+  for (let i = 13; i >= 7; i--) prev7Total += dayTotals[dstr(daysAgo(i))] || 0;
+  const prevMonthD = new Date(today.getFullYear(), today.getMonth() - 1, 1);
+  const prevMonthKey = `${prevMonthD.getFullYear()}-${pad(prevMonthD.getMonth() + 1)}`;
+
+  const topCountries = formatCountryStats(allCountriesMap, totalAllTime);
+  const rangeCountries = formatCountryStats(
+    rangeCountriesMap,
+    Object.values(rangeCountriesMap).reduce((s, v) => s + (Number(v) || 0), 0),
+  );
+  const todayCountries = formatCountryStats(todayCountriesMap, todayTotal);
   const onlineCountries = formatCountryStats(onlineCountriesMap, onlineNow);
 
+  const topPaths = pages.slice(0, 10).map((p) => ({
+    path: p.path,
+    title: p.title,
+    type: p.type,
+    total: p.views,
+    unique: p.unique,
+  }));
+
+  const gscConnected = Boolean(
+    process.env.GOOGLE_SEARCH_CONSOLE_CREDENTIALS || process.env.GSC_SERVICE_ACCOUNT_JSON,
+  );
+
   res.json({
+    range: {
+      mode: activeRange.mode,
+      from: activeRange.from,
+      to: activeRange.to,
+      views: rangeViews,
+      prevViews: prevRangeViews,
+      delta: rangeDelta,
+      unique: rangeUnique,
+      prevUnique: prevRangeUnique,
+      uniqueDelta: rangeUniqueDelta,
+      avgEngagementSec,
+      clicks: rangeClicks,
+      newVisitors: rangeNewVisitors,
+      returningVisitors: rangeReturning,
+      organicTotal,
+      organicSharePct,
+    },
     onlineNow,
+    onlineVisitors,
     onlineCountries,
     today: todayTotal,
-    todayUnique,
+    todayUnique: dayVisitorSets[todayKey]?.size || 0,
     yesterday: yesterdayTotal,
-    yesterdayUnique,
-    todayDelta,
-    weekDelta,
-    monthDelta,
-    yearDelta,
+    yesterdayUnique: dayVisitorSets[yestKey]?.size || 0,
+    todayDelta: pctDelta(todayTotal, yesterdayTotal),
+    weekDelta: pctDelta(last7Total, prev7Total),
+    monthDelta: pctDelta(thisMonthTotal, monthTotals[prevMonthKey] || 0),
+    yearDelta: pctDelta(thisYearTotal, yearTotals[String(today.getFullYear() - 1)] || 0),
+    hourly24,
     last7Days: last7,
     last7Total,
-    last7Unique,
+    last7Unique: uniqueOn(last7.map((d) => d.date)),
     last30Days: last30,
     last30Total,
-    last30Unique,
+    last30Unique: uniqueOn(last30.map((d) => d.date)),
+    last90Days: last90,
+    last180Days: last180,
     thisMonth: thisMonthTotal,
-    thisMonthUnique,
+    thisMonthUnique: monthUniqueSets[thisMonthKey]?.size || 0,
     thisYear: thisYearTotal,
-    thisYearUnique,
+    thisYearUnique: yearUniqueSets[String(today.getFullYear())]?.size || 0,
     monthly: last12Months,
     yearly,
+    custom: customDays
+      ? {
+          from: activeRange.from,
+          to: activeRange.to,
+          total: rangeViews,
+          days: customDays,
+        }
+      : null,
     totalAllTime,
-    totalUnique: allTimeUnique,
+    totalUnique: uniqueOn(allDayKeys),
     topPaths,
+    pages,
+    articles: articlePages,
+    channels,
+    sources,
+    searchSources,
+    referrers,
+    campaigns,
+    searchTerms,
+    devices: toSortedList(rangeDevicesMap, 0, 6),
+    browsers: toSortedList(rangeBrowsersMap, 0, 10),
+    os: toSortedList(rangeOsMap, 0, 10),
     topCountries,
+    rangeCountries,
     todayCountries,
     totalCountriesCount: topCountries.length,
+    heatmap,
+    recentVisits,
     totalClicks,
     todayClicks,
     weekClicks,
@@ -301,11 +815,15 @@ export default async function handler(req, res) {
     clicksByType,
     clickTrend,
     recentClicks,
+    gscStatus: {
+      connected: gscConnected,
+      siteUrl: "https://mohammad-mehdi-sadeghi.vercel.app/",
+    },
     buttonAnalytics: {
       totalClicks: buttonTotalClicks,
       todayClicks: buttonTodayClicks,
       weekClicks: buttonWeekClicks,
-      topButtons,
+      topButtons: buttonSummary.slice(0, 20),
       clicksByPage,
       clickTrend: buttonTrend,
       recentClicks: buttonRecentClicks,

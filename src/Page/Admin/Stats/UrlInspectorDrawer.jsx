@@ -43,20 +43,20 @@ function MiniBarList({ title, items = [], color = "#615FFF", emptyText = "no dat
   );
 }
 
-export default function UrlInspectorDrawer({ page, onClose }) {
+export default function UrlInspectorDrawer({ page, onClose, onDeleteVisit, onDeletePath, suspendEscape = false }) {
   useEffect(() => {
     if (!page) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKey = (e) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape" && !suspendEscape) onClose();
     };
     window.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prev;
       window.removeEventListener("keydown", onKey);
     };
-  }, [page, onClose]);
+  }, [page, onClose, suspendEscape]);
 
   if (!page) return null;
 
@@ -110,14 +110,26 @@ export default function UrlInspectorDrawer({ page, onClose }) {
               <span aria-hidden="true">↗</span>
             </a>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close inspector"
-            className="w-8 h-8 rounded-lg border border-[#314158] text-[#90A1B9] hover:text-white hover:border-[#615FFF] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
-          >
-            ×
-          </button>
+          <div className="flex items-center gap-2 shrink-0">
+            {onDeletePath && (
+              <button
+                type="button"
+                onClick={() => onDeletePath(page)}
+                title="Delete all recorded visits for this URL"
+                className="text-[10px] px-2.5 h-8 rounded-lg border border-[#FF6B6B55] text-[#FF6B6B] hover:bg-[#FF6B6B18] flex items-center gap-1 cursor-pointer transition-colors"
+              >
+                <span>delete URL</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close inspector"
+              className="w-8 h-8 rounded-lg border border-[#314158] text-[#90A1B9] hover:text-white hover:border-[#615FFF] flex items-center justify-center shrink-0 cursor-pointer transition-colors"
+            >
+              ×
+            </button>
+          </div>
         </div>
 
         {/* Scrollable body */}
@@ -260,9 +272,22 @@ export default function UrlInspectorDrawer({ page, onClose }) {
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-[#68768C] tabular-nums">
-                        {formatClock(rv.time)}
-                      </span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="text-[10px] text-[#68768C] tabular-nums">
+                          {formatClock(rv.time)}
+                        </span>
+                        {onDeleteVisit && (
+                          <button
+                            type="button"
+                            onClick={() => onDeleteVisit(rv)}
+                            title="Delete this visit entry"
+                            aria-label="Delete visit entry"
+                            className="w-6 h-6 rounded border border-[#314158] text-[#68768C] hover:text-[#FF6B6B] hover:border-[#FF6B6B66] hover:bg-[#FF6B6B14] flex items-center justify-center cursor-pointer transition-colors"
+                          >
+                            ×
+                          </button>
+                        )}
+                      </div>
                     </div>
                     <div className="flex items-center justify-between gap-2 text-[10px] text-[#68768C] flex-wrap">
                       <span>

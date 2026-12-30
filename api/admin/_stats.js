@@ -1,8 +1,262 @@
-import { requireAuth, readStore, dstr, daysAgo, pad } from "../_lib.js";
+import fsp from "node:fs/promises";
+import { requireAuth, readStore, writeStore, withLock, storePath, dstr, daysAgo, pad } from "../_lib.js";
 import { BUNDLED } from "../_data.js";
-import { dbConfigured, pgListBlogPosts } from "../_pg.js";
+import { dbConfigured, pgListBlogPosts, kvDel } from "../_pg.js";
 import { formatCountryStats, getCountryName } from "../_country.js";
 import { normalizePath, classifyPageType } from "../_ua.js";
+
+const VISIT_FILES = ["visits.json", "online.json", "clicks.json"];
+
+const dec = (obj, key, delta = 1) => {
+  if (!obj || typeof obj !== "object" || !key) return;
+  const next = (Number(obj[key]) || 0) - delta;
+  if (next <= 0) delete obj[key];
+  else obj[key] = next;
+};
+
+async function handleDelete(req, res) {
+  const body = req.body || {};
+  const mode = String(body.mode || "").toLowerCase();
+
+  // ── Wipe all analytics (visits, live presence, clicks) ──
+  if (mode === "all") {
+    const cleared = [];
+    for (const f of VISIT_FILES) {
+      try {
+        await fsp.unlink(storePath(f));
+        cleared.push(f);
+      } catch {
+        /* already gone */
+      }
+      await kvDel(f).catch(() => {});
+    }
+    return res.json({ ok: true, mode: "all", cleared });
+  }
+
+  // ── Delete a single visit entry & accurately adjust aggregates ──
+  if (mode === "visit") {
+    const target = body.visit || {};
+    const targetTime = String(target.time || "");
+    const targetPath = normalizePath(target.path || "/");
+    const targetSid = String(target.sessionId || "");
+    if (!targetTime) {
+      return res.status(400).json({ error: "visit.time is required" });
+    }
+
+    let removed = null;
+    await withLock("visits", async () => {
+      const visits = await readStore("visits.json", { days: {} });
+      if (!Array.isArray(visits.recentVisits)) visits.recentVisits = [];
+
+      const idx = visits.recentVisits.findIndex(
+        (rv) =>
+          rv &&
+          rv.t === targetTime &&
+          normalizePath(rv.p || "/") === targetPath &&
+          (!targetSid || String(rv.sid || "") === targetSid),
+      );
+      if (idx === -1) return;
+
+      removed = visits.recentVisits.splice(idx, 1)[0];
+      const dt = new Date(removed.t);
+      const primaryKey = !Number.isNaN(dt.getTime()) ? dstr(dt) : String(removed.t).slice(0, 10);
+      const fallbackKey = String(removed.t).slice(0, 10);
+      const dayKey = visits.days?.[primaryKey] ? primaryKey : visits.days?.[fallbackKey] ? fallbackKey : null;
+      const day = dayKey ? visits.days[dayKey] : null;
+
+      if (day && typeof day === "object") {
+        const p = normalizePath(removed.p || "/");
+        day.total = Math.max(0, (Number(day.total) || 0) - 1);
+        dec(day.paths, p);
+        if (!Number.isNaN(dt.getTime())) {
+          const hh = String(dt.getHours()).padStart(2, "0");
+          dec(day.hours, hh);
+        }
+        if (removed.c) dec(day.countries, removed.c);
+        if (removed.d) dec(day.devices, removed.d);
+        if (removed.b) dec(day.browsers, removed.b);
+        if (removed.o) dec(day.os, removed.o);
+
+        const eng = Number(removed.eng) || 0;
+        if (eng > 0) {
+          day.engagedSec = Math.max(0, (Number(day.engagedSec) || 0) - eng);
+          dec(day.pathEngaged, p, eng);
+        }
+
+        if (removed.e) {
+          dec(day.entries, p);
+          if (removed.ret) day.returning = Math.max(0, (Number(day.returning) || 0) - 1);
+          else day.newVisitors = Math.max(0, (Number(day.newVisitors) || 0) - 1);
+        }
+
+        if (removed.s && removed.s !== "Internal") {
+          dec(day.sources, removed.s);
+          dec(day.channels, removed.ch);
+          if (removed.r) dec(day.referrers, removed.r);
+          if (removed.camp) dec(day.campaigns, removed.camp);
+          if (removed.q) dec(day.searchTerms, removed.q);
+        }
+
+        dec(day.pathSources?.[p], removed.s);
+        dec(day.pathCountries?.[p], removed.c);
+        dec(day.pathDevices?.[p], removed.d);
+        dec(day.pathBrowsers?.[p], removed.b);
+
+        // Remove unique IDs only if no remaining visit from the same day shares them
+        const sameDayRemaining = visits.recentVisits.filter((rv) => {
+          if (!rv?.t) return false;
+          const rdt = new Date(rv.t);
+          const rk = !Number.isNaN(rdt.getTime()) ? dstr(rdt) : String(rv.t).slice(0, 10);
+          return rk === dayKey || String(rv.t).slice(0, 10) === dayKey;
+        });
+
+        if (removed.sid && Array.isArray(day.visitors)) {
+          const stillHasSid = sameDayRemaining.some((rv) => rv.sid === removed.sid);
+          if (!stillHasSid) day.visitors = day.visitors.filter((id) => id !== removed.sid);
+        }
+        if (removed.uid && Array.isArray(day.visitorIds)) {
+          const stillHasUid = sameDayRemaining.some((rv) => rv.uid === removed.uid);
+          if (!stillHasUid) day.visitorIds = day.visitorIds.filter((id) => id !== removed.uid);
+        }
+        const pathUid = removed.uid || removed.sid;
+        if (pathUid && Array.isArray(day.pathUnique?.[p])) {
+          const stillHasPathUid = sameDayRemaining.some(
+            (rv) => normalizePath(rv.p || "/") === p && (rv.uid || rv.sid) === pathUid,
+          );
+          if (!stillHasPathUid) {
+            day.pathUnique[p] = day.pathUnique[p].filter((id) => id !== pathUid);
+            if (day.pathUnique[p].length === 0) delete day.pathUnique[p];
+          }
+        }
+
+        if (day.total <= 0) {
+          delete visits.days[dayKey];
+        }
+      }
+
+      await writeStore("visits.json", visits);
+    });
+
+    if (!removed) {
+      return res.status(404).json({ error: "visit entry not found" });
+    }
+    return res.json({ ok: true, mode: "visit", path: targetPath });
+  }
+
+  // ── Delete all recorded visits & stats for a single URL ──
+  if (mode === "path") {
+    const targetPath = normalizePath(body.path || "");
+    if (!body.path || !targetPath) {
+      return res.status(400).json({ error: "path is required" });
+    }
+
+    let removedCount = 0;
+    await withLock("visits", async () => {
+      const visits = await readStore("visits.json", { days: {} });
+      if (!visits.days || typeof visits.days !== "object") return;
+
+      for (const [dk, day] of Object.entries(visits.days)) {
+        if (!day || typeof day !== "object") continue;
+        const pCount = Number(day.paths?.[targetPath]) || 0;
+        if (pCount > 0) {
+          removedCount += pCount;
+          day.total = Math.max(0, (Number(day.total) || 0) - pCount);
+          delete day.paths[targetPath];
+        }
+        if (day.entries) delete day.entries[targetPath];
+        const pEng = Number(day.pathEngaged?.[targetPath]) || 0;
+        if (pEng > 0) {
+          day.engagedSec = Math.max(0, (Number(day.engagedSec) || 0) - pEng);
+          delete day.pathEngaged[targetPath];
+        }
+        if (day.pathCountries?.[targetPath]) {
+          for (const [c, cnt] of Object.entries(day.pathCountries[targetPath])) {
+            dec(day.countries, c, Number(cnt) || 0);
+          }
+          delete day.pathCountries[targetPath];
+        }
+        if (day.pathSources?.[targetPath]) {
+          for (const [s, cnt] of Object.entries(day.pathSources[targetPath])) {
+            if (s !== "Internal") dec(day.sources, s, Number(cnt) || 0);
+          }
+          delete day.pathSources[targetPath];
+        }
+        if (day.pathDevices?.[targetPath]) {
+          for (const [d, cnt] of Object.entries(day.pathDevices[targetPath])) {
+            dec(day.devices, d, Number(cnt) || 0);
+          }
+          delete day.pathDevices[targetPath];
+        }
+        if (day.pathBrowsers?.[targetPath]) {
+          for (const [b, cnt] of Object.entries(day.pathBrowsers[targetPath])) {
+            dec(day.browsers, b, Number(cnt) || 0);
+          }
+          delete day.pathBrowsers[targetPath];
+        }
+        if (day.pathUnique) delete day.pathUnique[targetPath];
+
+        if (day.total <= 0) delete visits.days[dk];
+      }
+
+      if (Array.isArray(visits.recentVisits)) {
+        visits.recentVisits = visits.recentVisits.filter(
+          (rv) => normalizePath(rv?.p || "/") !== targetPath,
+        );
+      }
+
+      await writeStore("visits.json", visits);
+    });
+
+    return res.json({ ok: true, mode: "path", path: targetPath, removedCount });
+  }
+
+  // ── Delete a single click / interaction event ──
+  if (mode === "click") {
+    const target = body.click || {};
+    const tTime = String(target.time || "");
+    const tType = String(target.targetType || "");
+    const tId = String(target.targetId || "");
+    if (!tTime || !tType || !tId) {
+      return res.status(400).json({ error: "click.time, targetType and targetId are required" });
+    }
+
+    let removed = null;
+    await withLock("clicks", async () => {
+      const clicks = await readStore("clicks.json", { events: [], summary: {} });
+      if (!Array.isArray(clicks.events)) clicks.events = [];
+      const idx = clicks.events.findIndex(
+        (ev) => ev && ev.time === tTime && ev.targetType === tType && ev.targetId === tId,
+      );
+      if (idx === -1) return;
+      removed = clicks.events.splice(idx, 1)[0];
+
+      const key = `${tType}::${tId}`;
+      const s = clicks.summary?.[key];
+      if (s) {
+        s.total = Math.max(0, (Number(s.total) || 0) - 1);
+        const dt = new Date(removed.time);
+        const dk = !Number.isNaN(dt.getTime()) ? dstr(dt) : String(removed.time).slice(0, 10);
+        if (s.daily) dec(s.daily, dk);
+        let todayCount = 0;
+        let weekCount = 0;
+        for (let i = 0; i < 7; i++) {
+          const c = Number(s.daily?.[dstr(daysAgo(i))]) || 0;
+          if (i === 0) todayCount = c;
+          weekCount += c;
+        }
+        s.today = todayCount;
+        s.week = weekCount;
+        if (s.total <= 0) delete clicks.summary[key];
+      }
+      await writeStore("clicks.json", clicks);
+    });
+
+    if (!removed) return res.status(404).json({ error: "click event not found" });
+    return res.json({ ok: true, mode: "click" });
+  }
+
+  return res.status(400).json({ error: "invalid delete mode" });
+}
 
 const pctDelta = (cur, prev) =>
   prev <= 0 ? (cur > 0 ? 100 : 0) : Math.round(((cur - prev) / prev) * 100);
@@ -145,10 +399,13 @@ function buildRangeInfo(rangeParam, fromParam, toParam, allDayKeys, today) {
 }
 
 export default async function handler(req, res) {
+  if (requireAuth(req, res) === null) return;
+  if (req.method === "DELETE") {
+    return handleDelete(req, res);
+  }
   if (req.method !== "GET") {
     return res.status(405).json({ error: "method not allowed" });
   }
-  if (requireAuth(req, res) === null) return;
 
   res.setHeader("Cache-Control", "no-store");
 

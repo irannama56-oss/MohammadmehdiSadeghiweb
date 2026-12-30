@@ -18,8 +18,8 @@ export default function SecurityPage() {
     setMsg(null);
     setEnvHint(null);
 
-    if (next.length < 6) {
-      setMsg({ type: "err", text: "new password must be at least 6 characters" });
+    if (next.length < 12) {
+      setMsg({ type: "err", text: "new password must be at least 12 characters" });
       return;
     }
     if (next !== confirm) {
@@ -58,7 +58,7 @@ export default function SecurityPage() {
       <div>
         <h1 className="text-white text-[16px]">security</h1>
         <p className="text-[#68768C] text-[11px] mt-1">
-          change the admin password — hashed with SHA-256, never stored in plain text
+          change the admin password — hashed with salted scrypt, never stored in plain text
         </p>
       </div>
 
@@ -118,7 +118,7 @@ export default function SecurityPage() {
               to make this permanent, set this env var in Vercel → Settings → Environment Variables:
             </p>
             <code className="text-[10px] text-[#00D5BE] break-all">
-              VERCEL_ADMIN_PASSWORD_SHA256={envHint}
+              VERCEL_ADMIN_PASSWORD_HASH={envHint}
             </code>
           </div>
         )}

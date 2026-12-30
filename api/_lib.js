@@ -43,52 +43,25 @@ export function storeDurable() {
    - VERCEL_ADMIN_SECRET
    ──────────────────────────────────────────────────────────────────── */
 export const DEFAULT_ADMIN = {
-  username: process.env.VERCEL_ADMIN_USERNAME || "mohammad.m.sadeghi09@gmail.com",
-  password_sha256:
-    process.env.VERCEL_ADMIN_PASSWORD_SHA256 ||
-    "b5935771f43bbca6b350f841baa5ed7fb25fbaa8168ebdff549fa16295f46680",
+  username: "",
+  password_sha256: "",
 };
 
-/* Session tokens must survive across serverless invocations, so the HMAC
-   secret has to be STABLE and shared by every lambda.
+export const ADMIN_COOKIE = "admin_session";
 
-   /tmp is NOT shared between serverless instances (a secret written there
-   by one instance is invisible to the next), which is exactly what made the
-   live panel log in and then 401 on every request. So the fallback secret is
-   DERIVED deterministically from the effective password hash instead — same
-   input on every instance, same secret, no storage needed.
-
-   Preference order:
-     1. VERCEL_ADMIN_SECRET (env — set it in the dashboard for a
-        fully-secret, rotatable key)
-     2. deterministic derivation (works with zero configuration)
-
-   Note: with the derived secret, anyone holding this repo can forge a token
-   for the DEFAULT password — they could equally just log in with the default
-   password, so nothing new is exposed. Set VERCEL_ADMIN_SECRET (and
-   VERCEL_ADMIN_PASSWORD_SHA256) to make the panel's credentials fully
-   private and keep them across deployments. */
-/* Derived ONLY from values every lambda sees identically (deploy-time env,
-   or the baked-in default) — never from instance-local /tmp state, or two
-   instances would disagree and reject each other's tokens. */
-function derivedSecret() {
-  const basis =
-    process.env.VERCEL_ADMIN_PASSWORD_SHA256 || DEFAULT_ADMIN.password_sha256;
-  return crypto
-    .createHmac("sha256", "portfolio-admin-token-v1")
-    .update(String(basis))
-    .digest("hex");
-}
-
-/* The secret used to sign session tokens. */
+/* Fail-closed secret: read strictly from VERCEL_ADMIN_SECRET (never derived
+   from source-code literals or password hashes). */
 export function tokenSecret() {
-  return process.env.VERCEL_ADMIN_SECRET || derivedSecret();
+  return String(process.env.VERCEL_ADMIN_SECRET || "").trim();
 }
 
 const baseConfig = () => ({
-  username: process.env.VERCEL_ADMIN_USERNAME || DEFAULT_ADMIN.username,
-  password_sha256:
-    process.env.VERCEL_ADMIN_PASSWORD_SHA256 || DEFAULT_ADMIN.password_sha256,
+  username: String(process.env.VERCEL_ADMIN_USERNAME || "").trim(),
+  password_sha256: String(
+    process.env.VERCEL_ADMIN_PASSWORD_HASH ||
+      process.env.VERCEL_ADMIN_PASSWORD_SHA256 ||
+      "",
+  ).trim(),
   secret: tokenSecret(),
   token_version: Number(process.env.VERCEL_ADMIN_TOKEN_VERSION || 0),
 });
@@ -131,11 +104,10 @@ export async function loadConfig(force = false) {
     saved = await readJSON(path.join(DATA_DIR, "admin-auth.json"), null);
   }
   if (saved && typeof saved === "object") {
-    if (saved.password_sha256) pwd = String(saved.password_sha256);
+    if (saved.password_hash) pwd = String(saved.password_hash);
+    else if (saved.password_sha256) pwd = String(saved.password_sha256);
     if (saved.username) uname = String(saved.username);
     if (saved.token_version != null) ver = Number(saved.token_version);
-    /* a dashboard password change must also flip the derived secret so old
-       tokens die — deriving from the new hash does that automatically */
   }
   CFG = {
     username: uname,
@@ -148,14 +120,15 @@ export async function loadConfig(force = false) {
   return CFG;
 }
 
-/* Persist a new password hash + bump token_version so every previously
-   issued token is invalidated at once. */
-export async function saveAdminPassword(username, password_sha256) {
+/* Persist a new salted password hash. When bumpVersion is true (explicit
+   password change), every previously issued token is invalidated at once. */
+export async function saveAdminPassword(username, passwordHash, bumpVersion = true) {
   const cur = getConfig();
   const next = {
     username: username || cur.username,
-    password_sha256,
-    token_version: (cur.token_version || 0) + 1,
+    password_hash: passwordHash,
+    password_sha256: passwordHash,
+    token_version: bumpVersion ? (cur.token_version || 0) + 1 : cur.token_version || 0,
   };
   await writeJSON(path.join(DATA_DIR, "admin-auth.json"), next);
   if (dbConfigured()) await kvSet("admin_auth", next);
@@ -169,9 +142,35 @@ export async function saveAdminPassword(username, password_sha256) {
   return CFG;
 }
 
-/* sha256 helper shared by auth + password change */
+/* sha256 helper kept for legacy compatibility */
 export const sha256 = (s) =>
   crypto.createHash("sha256").update(String(s)).digest("hex");
+
+/* Salted scrypt password hashing (format: scrypt:<saltHex>:<keyHex>) */
+export function hashPassword(plain) {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const key = crypto.scryptSync(String(plain), salt, 64).toString("hex");
+  return `scrypt:${salt}:${key}`;
+}
+
+export function verifyPassword(plain, stored) {
+  const s = String(stored || "");
+  if (!s) return { valid: false, needsUpgrade: false };
+  if (s.startsWith("scrypt:")) {
+    const parts = s.split(":");
+    if (parts.length !== 3) return { valid: false, needsUpgrade: false };
+    const [, salt, keyHex] = parts;
+    if (!salt || !keyHex) return { valid: false, needsUpgrade: false };
+    try {
+      const derived = crypto.scryptSync(String(plain), salt, 64).toString("hex");
+      return { valid: timingSafeEq(derived, keyHex), needsUpgrade: false };
+    } catch {
+      return { valid: false, needsUpgrade: false };
+    }
+  }
+  const ok = timingSafeEq(s, sha256(plain));
+  return { valid: ok, needsUpgrade: ok };
+}
 
 /* ── JSON store with per-key serialization (parity with server.js) ── */
 const locks = new Map();
@@ -259,6 +258,7 @@ export function timingSafeEq(a, b) {
 
 export function issueToken(username) {
   const cfg = getConfig();
+  if (!cfg.secret) return "";
   const payloadB64 = b64url(
     JSON.stringify({
       u: username,
@@ -270,6 +270,49 @@ export function issueToken(username) {
     crypto.createHmac("sha256", String(cfg.secret)).update(payloadB64).digest()
   );
   return `${payloadB64}.${sig}`;
+}
+
+export function parseCookies(req) {
+  const raw = String(req.headers?.cookie || "");
+  const out = {};
+  if (!raw) return out;
+  for (const part of raw.split(";")) {
+    const idx = part.indexOf("=");
+    if (idx === -1) continue;
+    const k = part.slice(0, idx).trim();
+    const v = part.slice(idx + 1).trim();
+    if (k) out[k] = decodeURIComponent(v);
+  }
+  return out;
+}
+
+export function isHttpsReq(req) {
+  const proto = String(req.headers?.["x-forwarded-proto"] || "").toLowerCase();
+  return proto === "https" || process.env.NODE_ENV === "production";
+}
+
+export function setSessionCookie(req, res, token) {
+  const parts = [
+    `${ADMIN_COOKIE}=${encodeURIComponent(token)}`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Strict",
+    `Max-Age=${TOKEN_TTL}`,
+  ];
+  if (isHttpsReq(req)) parts.push("Secure");
+  res.setHeader("Set-Cookie", parts.join("; "));
+}
+
+export function clearSessionCookie(req, res) {
+  const parts = [
+    `${ADMIN_COOKIE}=`,
+    "Path=/",
+    "HttpOnly",
+    "SameSite=Strict",
+    "Max-Age=0",
+  ];
+  if (isHttpsReq(req)) parts.push("Secure");
+  res.setHeader("Set-Cookie", parts.join("; "));
 }
 
 export function verifyToken(token) {
@@ -295,8 +338,10 @@ export function verifyToken(token) {
 }
 
 export function getBearer(req) {
-  const m = /^Bearer\s+(.*)$/i.exec(req.headers.authorization || "");
-  return m ? m[1].trim() : null;
+  const m = /^Bearer\s+(.*)$/i.exec(req.headers?.authorization || "");
+  if (m && m[1].trim()) return m[1].trim();
+  const cookies = parseCookies(req);
+  return cookies[ADMIN_COOKIE] || null;
 }
 
 export function requireAuth(req, res) {

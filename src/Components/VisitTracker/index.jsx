@@ -83,11 +83,11 @@ const isBot = () => {
   );
 };
 
-function getAdminToken() {
+function isAdminFlag() {
   try {
-    return localStorage.getItem("admin_token") || "";
+    return localStorage.getItem("admin_logged_in") === "1" || Boolean(localStorage.getItem("admin_token"));
   } catch {
-    return "";
+    return false;
   }
 }
 
@@ -113,16 +113,13 @@ export default function VisitTracker() {
   // Record a page view (and mark visitor online) whenever the route changes
   useEffect(() => {
     if (isBot()) return;
-    const adminToken = getAdminToken();
     const sessionId = getSessionId();
-    if (adminToken) {
+    if (isAdminFlag()) {
       fetch("/api/admin/track", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${adminToken}`,
-        },
-        body: JSON.stringify({ path: pathname, sessionId, adminToken }),
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path: pathname, sessionId }),
       }).catch(() => {});
       return;
     }
@@ -146,10 +143,10 @@ export default function VisitTracker() {
 
   // Lightweight heartbeat + active engagement seconds on visibility/unload
   useEffect(() => {
-    if (isBot() || getAdminToken()) return;
+    if (isBot() || isAdminFlag()) return;
 
     const flushEngagement = (beacon = false) => {
-      if (getAdminToken()) return;
+      if (isAdminFlag()) return;
       const now = Date.now();
       const elapsed = lastBeatRef.current
         ? Math.min(120, Math.max(0, Math.round((now - lastBeatRef.current) / 1000)))

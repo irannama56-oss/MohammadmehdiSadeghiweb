@@ -1,16 +1,24 @@
 import {
   loadConfig,
+  saveAdminPassword,
   timingSafeEq,
-  sha256,
+  hashPassword,
+  verifyPassword,
   clientIP,
   rateCheck,
   rateFail,
   rateSuccess,
   issueToken,
+  setSessionCookie,
+  clearSessionCookie,
   TOKEN_TTL,
 } from "../_lib.js";
 
 export default async function handler(req, res) {
+  if (req.method === "DELETE") {
+    clearSessionCookie(req, res);
+    return res.json({ ok: true });
+  }
   if (req.method !== "POST") {
     return res.status(405).json({ error: "method not allowed" });
   }
@@ -32,17 +40,29 @@ export default async function handler(req, res) {
   }
 
   const validUser = timingSafeEq(cfg.username || "", username);
-  const validPass = timingSafeEq(cfg.password_sha256 || "", sha256(password));
-  if (!validUser || !validPass) {
+  const passCheck = verifyPassword(password, cfg.password_sha256);
+  if (!validUser || !passCheck.valid) {
     const k = `${clientIP(req)}::login`;
     await rateFail(k);
     await new Promise((r) => setTimeout(r, 250)); // brute-force slowdown
     return res.status(401).json({ error: "invalid username or password" });
   }
+
+  // Silently upgrade legacy SHA-256 hash to salted scrypt on successful login
+  if (passCheck.needsUpgrade) {
+    await saveAdminPassword(cfg.username, hashPassword(password), false).catch(() => {});
+  }
+
   const k = `${clientIP(req)}::login`;
   await rateSuccess(k);
+  const token = issueToken(username);
+  if (!token) {
+    return res.status(503).json({ error: "admin auth secret is missing" });
+  }
+
+  setSessionCookie(req, res, token);
   res.json({
-    token: issueToken(username),
+    ok: true,
     username,
     expires_in: TOKEN_TTL,
   });

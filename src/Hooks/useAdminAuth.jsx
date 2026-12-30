@@ -10,6 +10,7 @@ import {
 
 const AdminAuthContext = createContext(null);
 const TOKEN_KEY = "admin_token";
+const ADMIN_FLAG_KEY = "admin_logged_in";
 const MOCK_DB_KEY = "admin_mock_db";
 
 // ── Mock DB helpers ──
@@ -444,30 +445,31 @@ function err(status, message) {
 
 // ── Provider ──
 export function AdminAuthProvider({ children }) {
-  const [token, setToken] = useState(() => {
-    if (typeof window === "undefined") return "";
-    try {
-      return localStorage.getItem(TOKEN_KEY) || "";
-    } catch {
-      return "";
-    }
-  });
+  const [token, setToken] = useState(""); // dev-only fallback; production uses HttpOnly cookie
   const [valid, setValid] = useState(false);
   const [checking, setChecking] = useState(true);
 
   const logout = useCallback(() => {
-    localStorage.removeItem(TOKEN_KEY);
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(ADMIN_FLAG_KEY);
+    } catch {
+      /* ignore */
+    }
+    fetch("/api/admin/auth", {
+      method: "DELETE",
+      credentials: "same-origin",
+    }).catch(() => {});
     setToken("");
     setValid(false);
   }, []);
 
   const login = useCallback(async (username, password) => {
-    // Try real API first. Mock fallback is DEV-ONLY — never in production,
-    // otherwise a broken PHP backend would accept fake credentials.
     let res;
     try {
       res = await fetch("/api/admin/auth", {
         method: "POST",
+        credentials: "same-origin",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
@@ -479,11 +481,17 @@ export function AdminAuthProvider({ children }) {
       });
     }
     const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.token) {
+    if (!res.ok || (!data.ok && !data.token)) {
       throw new Error(data.error || "Sign in failed, please try again.");
     }
-    localStorage.setItem(TOKEN_KEY, data.token);
-    setToken(data.token);
+    try {
+      // Remove any legacy raw JWT from localStorage; keep only a non-secret flag for VisitTracker
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.setItem(ADMIN_FLAG_KEY, "1");
+    } catch {
+      /* ignore */
+    }
+    if (data.token && process.env.NODE_ENV !== "production") setToken(data.token);
     setValid(true);
     return data;
   }, []);
@@ -492,25 +500,33 @@ export function AdminAuthProvider({ children }) {
     let cancelled = false;
 
     async function check() {
-      if (!token) {
-        setValid(false);
-        setChecking(false);
-        return;
-      }
       setChecking(true);
       try {
         let res;
         try {
           res = await fetch("/api/admin/auth-check", {
-            headers: { Authorization: `Bearer ${token}` },
+            credentials: "same-origin",
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
           });
         } catch (e) {
           if (process.env.NODE_ENV === "production") throw e;
           res = await mockFetch("/api/admin/auth-check", {
-            headers: { Authorization: `Bearer ${token}` },
+            headers: token ? { Authorization: `Bearer ${token}` } : undefined,
           });
         }
-        if (!cancelled) setValid(res.ok);
+        if (!cancelled) {
+          setValid(res.ok);
+          try {
+            if (res.ok) {
+              localStorage.removeItem(TOKEN_KEY);
+              localStorage.setItem(ADMIN_FLAG_KEY, "1");
+            } else {
+              localStorage.removeItem(ADMIN_FLAG_KEY);
+            }
+          } catch {
+            /* ignore */
+          }
+        }
       } catch {
         if (!cancelled) setValid(false);
       } finally {
@@ -526,14 +542,14 @@ export function AdminAuthProvider({ children }) {
 
   const authFetch = useCallback(
     async (url, options = {}) => {
-      // Try real API first
       let res;
       try {
         res = await fetch(url, {
           ...options,
+          credentials: "same-origin",
           headers: {
             ...(options.headers || {}),
-            Authorization: `Bearer ${token}`,
+            ...(token ? { Authorization: `Bearer ${token}` } : {}),
           },
         });
         if (res.status === 401) {

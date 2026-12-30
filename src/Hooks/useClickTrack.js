@@ -48,11 +48,11 @@ export default function useClickTrack() {
     ({ targetType, targetId, targetLabel = "", referrer = "" }) => {
       if (!targetType || !targetId) return;
 
-      // If admin token is present, do not track clicks for admin
-      let adminToken = "";
+      // If admin session flag is present, do not track clicks for admin
       try {
-        adminToken = localStorage.getItem("admin_token") || "";
-        if (adminToken) return;
+        if (localStorage.getItem("admin_logged_in") === "1" || localStorage.getItem("admin_token")) {
+          return;
+        }
       } catch {
         /* ignore storage access error */
       }

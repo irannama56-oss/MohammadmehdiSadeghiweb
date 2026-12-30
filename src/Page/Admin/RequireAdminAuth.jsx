@@ -2,12 +2,8 @@ import { Navigate, useLocation } from "react-router-dom";
 import { useAdminAuth } from "../../Hooks/useAdminAuth";
 
 export default function RequireAdminAuth({ children }) {
-  const { token, valid, checking } = useAdminAuth();
+  const { valid, checking } = useAdminAuth();
   const location = useLocation();
-
-  if (!token) {
-    return <Navigate to="/admin/login" replace state={{ from: location.pathname }} />;
-  }
 
   if (checking) {
     return (

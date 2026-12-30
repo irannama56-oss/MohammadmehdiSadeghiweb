@@ -3,7 +3,7 @@ import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { useAdminAuth } from "../../../Hooks/useAdminAuth";
 
 export default function AdminLogin() {
-  const { token, valid, checking, login } = useAdminAuth();
+  const { valid, checking, login } = useAdminAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -13,7 +13,7 @@ export default function AdminLogin() {
   const [loading, setLoading] = useState(false);
 
   // already logged in with a valid session -> skip the login screen
-  if (token && valid && !checking) {
+  if (valid && !checking) {
     const redirectTo = location.state?.from || "/admin/stats";
     return <Navigate to={redirectTo} replace />;
   }

@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useMemo } from "react";
+import { useEffect, useState, useCallback, useMemo, useRef } from "react";
 import { useAdminAuth } from "../../../Hooks/useAdminAuth";
 import { BarChart } from "../ui/Charts";
 import DonutChart from "../ui/DonutChart";
@@ -161,7 +161,9 @@ export default function StatsPage() {
   const { authFetch } = useAdminAuth();
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
   const [error, setError] = useState("");
+  const abortRef = useRef(null);
   const [range, setRange] = useState("7d");
   const [customFrom, setCustomFrom] = useState("");
   const [customTo, setCustomTo] = useState("");
@@ -196,28 +198,61 @@ export default function StatsPage() {
   const [notice, setNotice] = useState("");
 
   const load = useCallback(
-    async (showLoading = false) => {
-      if (showLoading) setLoading(true);
-      setError("");
-      try {
-        const params = new URLSearchParams();
-        if (range === "custom" && customFrom && customTo && customFrom <= customTo) {
-          params.set("from", customFrom);
-          params.set("to", customTo);
-        } else if (range !== "custom") {
-          params.set("range", range);
-        } else {
-          params.set("range", "7d");
+    async (showLoading = false, force = false) => {
+      const params = new URLSearchParams();
+      if (range === "custom" && customFrom && customTo && customFrom <= customTo) {
+        params.set("from", customFrom);
+        params.set("to", customTo);
+      } else if (range !== "custom") {
+        params.set("range", range);
+      } else {
+        params.set("range", "7d");
+      }
+      const cacheKey = `admin_stats_v2:${params.toString()}`;
+      if (force) params.set("refresh", "1");
+
+      // Show instant cached snapshot while revalidating in the background
+      if (showLoading && !force) {
+        try {
+          const cached = sessionStorage.getItem(cacheKey);
+          if (cached) {
+            setData(JSON.parse(cached));
+            setLoading(false);
+          } else {
+            setLoading(true);
+          }
+        } catch {
+          setLoading(true);
         }
-        const res = await authFetch(`/api/admin/stats?${params.toString()}`);
+      }
+
+      if (abortRef.current) abortRef.current.abort();
+      const controller = new AbortController();
+      abortRef.current = controller;
+      setSyncing(true);
+      setError("");
+
+      try {
+        const res = await authFetch(`/api/admin/stats?${params.toString()}`, {
+          signal: controller.signal,
+        });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || "Failed to load analytics");
         setData(json);
         setLastUpdate(new Date());
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify(json));
+        } catch {
+          // ignore storage quota errors
+        }
       } catch (err) {
+        if (err?.name === "AbortError") return;
         setError(err.message || "Failed to load analytics");
       } finally {
-        setLoading(false);
+        if (abortRef.current === controller) {
+          setLoading(false);
+          setSyncing(false);
+        }
       }
     },
     [authFetch, range, customFrom, customTo],
@@ -228,8 +263,11 @@ export default function StatsPage() {
     const interval = setInterval(() => {
       if (typeof document !== "undefined" && document.visibilityState === "hidden") return;
       load(false);
-    }, 20000);
-    return () => clearInterval(interval);
+    }, 30000);
+    return () => {
+      clearInterval(interval);
+      if (abortRef.current) abortRef.current.abort();
+    };
   }, [load]);
 
   const selectedPage = useMemo(() => {
@@ -396,7 +434,14 @@ export default function StatsPage() {
       } else if (deletedMode === "term") {
         setNotice("Search term removed.");
       }
-      await load(false);
+      try {
+        for (const k of Object.keys(sessionStorage)) {
+          if (k.startsWith("admin_stats_v2:")) sessionStorage.removeItem(k);
+        }
+      } catch {
+        // ignore
+      }
+      await load(false, true);
     } catch (err) {
       setError(err.message || "Failed to delete analytics data");
     } finally {
@@ -623,10 +668,11 @@ export default function StatsPage() {
           )}
           <button
             type="button"
-            onClick={() => load(false)}
-            className="text-[10px] px-2.5 py-1.5 rounded-md border border-[#314158] text-[#90A1B9] hover:text-white hover:border-[#615FFF] transition-colors cursor-pointer"
+            onClick={() => load(false, true)}
+            disabled={syncing}
+            className="text-[10px] px-2.5 py-1.5 rounded-md border border-[#314158] text-[#90A1B9] hover:text-white hover:border-[#615FFF] transition-colors cursor-pointer disabled:opacity-60"
           >
-            ↻ refresh
+            {syncing ? "syncing..." : "↻ refresh"}
           </button>
           <button
             type="button"

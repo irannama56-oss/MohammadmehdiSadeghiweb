@@ -95,6 +95,8 @@ const baseConfig = () => ({
 
 let CFG = null;
 let CFG_LOADED = false;
+let CFG_LOADED_AT = 0;
+const CFG_TTL_MS = 60 * 1000;
 
 export function getConfig() {
   if (!CFG) CFG = baseConfig();
@@ -102,9 +104,12 @@ export function getConfig() {
 }
 
 /* Pull the dashboard-saved password hash and resolve the stable secret.
-   Re-runs whenever the effective password hash changes (env, or a dashboard
-   change on this instance) so tokens always match the current credentials. */
-export async function loadConfig() {
+   Cached briefly in memory (60s) so every /api/* request doesn't incur a
+   blocking Postgres round-trip; saveAdminPassword() refreshes immediately. */
+export async function loadConfig(force = false) {
+  if (!force && CFG && CFG_LOADED && Date.now() - CFG_LOADED_AT < CFG_TTL_MS) {
+    return CFG;
+  }
   const base = baseConfig();
   let pwd = base.password_sha256;
   let uname = base.username;
@@ -113,7 +118,14 @@ export async function loadConfig() {
      a cold start. Env vars still win over both (they are read in baseConfig). */
   let saved = null;
   if (dbConfigured()) {
-    saved = await kvGet("admin_auth", null);
+    try {
+      saved = await Promise.race([
+        kvGet("admin_auth", null),
+        new Promise((resolve) => setTimeout(() => resolve(null), 2500)),
+      ]);
+    } catch {
+      saved = null;
+    }
   }
   if (!saved || typeof saved !== "object") {
     saved = await readJSON(path.join(DATA_DIR, "admin-auth.json"), null);
@@ -132,6 +144,7 @@ export async function loadConfig() {
     token_version: ver,
   };
   CFG_LOADED = true;
+  CFG_LOADED_AT = Date.now();
   return CFG;
 }
 
@@ -152,6 +165,7 @@ export async function saveAdminPassword(username, password_sha256) {
     secret: tokenSecret(),
   };
   CFG_LOADED = true;
+  CFG_LOADED_AT = Date.now();
   return CFG;
 }
 

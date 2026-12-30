@@ -115,20 +115,48 @@ function sortByPriority(list) {
   return [...list].sort((a, b) => rank(a) - rank(b));
 }
 
+const projectListCache = new Map(); // type -> { ts, data }
+const PROJECT_CACHE_TTL_MS = 60 * 1000;
+
+async function withTimeout(promise, ms, fallback) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((resolve) => {
+        timer = setTimeout(() => resolve(fallback), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function getProjectList(name, type) {
+  const cached = projectListCache.get(type);
+  if (cached && Date.now() - cached.ts < PROJECT_CACHE_TTL_MS) {
+    return cached.data;
+  }
   const bundled = (await listData(name)) || [];
   const fileProjects = Array.isArray(bundled) ? bundled : [];
   const ordered = (list) => (type === "web" ? sortByPriority(list) : list);
+  let result = ordered(fileProjects);
+
   if (dbConfigured()) {
-    const rows = await pgListProjects(type);
-    if (rows && rows.length > 0) {
-      return ordered(mergeBundledStacks(rows, BUNDLED[name]));
-    } else if (fileProjects.length > 0) {
-      await pgReplaceProjects(type, fileProjects).catch(() => {});
-      return ordered(fileProjects);
+    const rows = await withTimeout(
+      pgListProjects(type).catch(() => null),
+      3500,
+      null,
+    );
+    if (Array.isArray(rows) && rows.length > 0) {
+      result = ordered(mergeBundledStacks(rows, BUNDLED[name]));
+    } else if (rows !== null && fileProjects.length > 0) {
+      // Only seed DB when Postgres actually responded empty (never on timeout)
+      pgReplaceProjects(type, fileProjects).catch(() => {});
     }
   }
-  return ordered(fileProjects);
+  projectListCache.set(type, { ts: Date.now(), data: result });
+  return result;
 }
 
 /* route path → handler(req, res) */

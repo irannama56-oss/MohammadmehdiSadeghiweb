@@ -8,6 +8,31 @@ import { normalizePath, classifyPageType } from "../_ua.js";
 
 const VISIT_FILES = ["visits.json", "online.json", "clicks.json"];
 
+/* In-memory caches to keep /admin/stats snappy even when Postgres is slow */
+const CATALOG_TTL_MS = 5 * 60 * 1000;
+const STATS_CACHE_TTL_MS = 10 * 1000;
+let articlesCache = { ts: 0, data: null };
+let projectsCache = { ts: 0, data: null };
+const statsResponseCache = new Map(); // cacheKey -> { ts, payload }
+
+async function withTimeout(promise, ms, fallback) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((resolve) => {
+        timer = setTimeout(() => resolve(fallback), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function clearStatsCache() {
+  statsResponseCache.clear();
+}
+
 const dec = (obj, key, delta = 1) => {
   if (!obj || typeof obj !== "object" || !key) return;
   const next = (Number(obj[key]) || 0) - delta;
@@ -16,6 +41,7 @@ const dec = (obj, key, delta = 1) => {
 };
 
 async function handleDelete(req, res) {
+  clearStatsCache();
   const body = req.body || {};
   const mode = String(body.mode || "").toLowerCase();
 
@@ -333,6 +359,9 @@ const toSortedList = (map, total = 0, limit = 20) => {
 };
 
 async function loadPublishedArticles() {
+  if (articlesCache.data && Date.now() - articlesCache.ts < CATALOG_TTL_MS) {
+    return articlesCache.data;
+  }
   const bundledRaw = BUNDLED["blog.json"];
   const bundledList = Array.isArray(bundledRaw)
     ? bundledRaw
@@ -345,7 +374,7 @@ async function loadPublishedArticles() {
 
   let all = null;
   if (dbConfigured()) {
-    all = await pgListBlogPosts().catch(() => null);
+    all = await withTimeout(pgListBlogPosts().catch(() => null), 2500, null);
   }
   if (!Array.isArray(all) || all.length === 0) {
     all = bundledList;
@@ -368,12 +397,17 @@ async function loadPublishedArticles() {
     }
   }
 
-  return (Array.isArray(all) ? all : [])
+  const out = (Array.isArray(all) ? all : [])
     .filter((p) => p && p.slug && p.published !== false)
     .sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  articlesCache = { ts: Date.now(), data: out };
+  return out;
 }
 
 async function loadAllProjects() {
+  if (projectsCache.data && Date.now() - projectsCache.ts < CATALOG_TTL_MS) {
+    return projectsCache.data;
+  }
   const readBundled = (key) => {
     const raw = BUNDLED[key];
     return Array.isArray(raw) ? raw : Array.isArray(raw?.projects) ? raw.projects : [];
@@ -382,8 +416,8 @@ async function loadAllProjects() {
   let mini = readBundled("mini-projects.json");
   if (dbConfigured()) {
     const [dbWeb, dbMini] = await Promise.all([
-      pgListProjects("web").catch(() => null),
-      pgListProjects("mini").catch(() => null),
+      withTimeout(pgListProjects("web").catch(() => null), 2500, null),
+      withTimeout(pgListProjects("mini").catch(() => null), 2500, null),
     ]);
     if (Array.isArray(dbWeb) && dbWeb.length > 0) web = dbWeb;
     if (Array.isArray(dbMini) && dbMini.length > 0) mini = dbMini;
@@ -395,10 +429,12 @@ async function loadAllProjects() {
     url: String(p?.url || "").trim().replace(/^\.\.\//, "/"),
     category: Array.isArray(p?.category) ? p.category : [],
   });
-  return [
+  const out = [
     ...web.filter((p) => p && p.title).map((p) => mapRow(p, "web")),
     ...mini.filter((p) => p && p.title).map((p) => mapRow(p, "mini")),
   ];
+  projectsCache = { ts: Date.now(), data: out };
+  return out;
 }
 
 function dateRangeKeys(fromStr, toStr) {
@@ -484,6 +520,18 @@ export default async function handler(req, res) {
 
   res.setHeader("Cache-Control", "no-store");
 
+  const rangeParam = String(req.query?.range || "7d").toLowerCase();
+  const fromParam = String(req.query?.from || "").trim();
+  const toParam = String(req.query?.to || "").trim();
+  const forceRefresh = req.query?.refresh === "1";
+  const cacheKey = `${rangeParam}|${fromParam}|${toParam}`;
+  if (!forceRefresh) {
+    const hit = statsResponseCache.get(cacheKey);
+    if (hit && Date.now() - hit.ts < STATS_CACHE_TTL_MS) {
+      return res.json(hit.payload);
+    }
+  }
+
   const [visitsRaw, onlineRaw, clicksRaw, articles, allProjects] = await Promise.all([
     readStore("visits.json", { days: {} }),
     readStore("online.json", {}),
@@ -504,9 +552,6 @@ export default async function handler(req, res) {
   const nowHour = new Date().getHours();
 
   const allDayKeys = Object.keys(days);
-  const rangeParam = String(req.query?.range || "7d").toLowerCase();
-  const fromParam = String(req.query?.from || "").trim();
-  const toParam = String(req.query?.to || "").trim();
   const activeRange = buildRangeInfo(rangeParam, fromParam, toParam, allDayKeys, today);
 
   // Fetch real Google Search Console data if service account env vars are configured
@@ -1126,7 +1171,7 @@ export default async function handler(req, res) {
     unique: p.unique,
   }));
 
-  res.json({
+  const payload = {
     range: {
       mode: activeRange.mode,
       from: activeRange.from,
@@ -1229,5 +1274,8 @@ export default async function handler(req, res) {
       clickTrend: buttonTrend,
       recentClicks: buttonRecentClicks,
     },
-  });
+  };
+  if (statsResponseCache.size > 16) statsResponseCache.clear();
+  statsResponseCache.set(cacheKey, { ts: Date.now(), payload });
+  res.json(payload);
 }

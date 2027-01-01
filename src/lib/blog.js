@@ -85,6 +85,7 @@ function splitTableRow(line) {
    - "img": In-content Image with URL, Alt text and optional Caption
    - "ul" / "ol": Bullet / Numbered lists
    - "quote": Callout quote box
+   - "code": Fenced code block ({ lang, text })
    - "table": Markdown comparison table ({ headers, rows })
 */
 export function parseBlocks(content) {
@@ -101,9 +102,34 @@ export function parseBlocks(content) {
   }
 
   const blocks = [];
-  const rawChunks = String(content || "").split(/\n{2,}/);
+  const rawText = String(content || "");
+  const codeRe = /```([\w+-]*)\r?\n([\s\S]*?)```/g;
+  const segments = [];
+  let lastIdx = 0;
+  let match;
+  while ((match = codeRe.exec(rawText)) !== null) {
+    if (match.index > lastIdx) {
+      segments.push({ kind: "md", text: rawText.slice(lastIdx, match.index) });
+    }
+    segments.push({
+      kind: "code",
+      lang: (match[1] || "").trim(),
+      text: match[2].replace(/\r?\n$/, ""),
+    });
+    lastIdx = match.index + match[0].length;
+  }
+  if (lastIdx < rawText.length) {
+    segments.push({ kind: "md", text: rawText.slice(lastIdx) });
+  }
 
-  for (const rawChunk of rawChunks) {
+  for (const seg of segments) {
+    if (seg.kind === "code") {
+      blocks.push({ type: "code", lang: seg.lang, text: seg.text });
+      continue;
+    }
+    const rawChunks = seg.text.split(/\n{2,}/);
+
+    for (const rawChunk of rawChunks) {
     const chunk = rawChunk.trim();
     if (!chunk) continue;
     const lines = chunk.split("\n").map((l) => l.trim()).filter(Boolean);
@@ -180,6 +206,7 @@ export function parseBlocks(content) {
       currentParagraph.push(line);
     }
     flushParagraph();
+    }
   }
   return blocks;
 }
@@ -210,6 +237,9 @@ export function blocksToMarkdown(blocks) {
       }
       if (b.type === "quote") {
         return `> ${b.text}`;
+      }
+      if (b.type === "code") {
+        return `\`\`\`${b.lang || ""}\n${b.text || ""}\n\`\`\``;
       }
       return b.text || "";
     })

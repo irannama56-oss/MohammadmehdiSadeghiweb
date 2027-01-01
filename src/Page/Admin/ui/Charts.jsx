@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 // data: [{ label: string, value: number }]
 export function LineChart({
@@ -9,11 +9,29 @@ export function LineChart({
   showValues = false,
 }) {
   const gradientId = useId();
-  const width = 680;
-  const padL = 36;
-  const padR = 18;
-  const padT = 24;
-  const padB = 26;
+  const containerRef = useRef(null);
+  const [width, setWidth] = useState(680);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return undefined;
+
+    const update = () => {
+      const next = Math.round(el.getBoundingClientRect().width);
+      if (next > 0) setWidth(Math.max(220, next));
+    };
+
+    update();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  const padL = 24;
+  const padR = 14;
+  const padT = 22;
+  const padB = 20;
   const max = Math.max(1, ...data.map((d) => d.value));
 
   const points = data.map((d, i) => {
@@ -37,11 +55,17 @@ export function LineChart({
   const step = Math.max(1, Math.ceil(data.length / 7));
 
   return (
-    <div className="w-full">
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto block">
+    <div ref={containerRef} className="w-full">
+      <svg
+        width={width}
+        height={height}
+        viewBox={`0 0 ${width} ${height}`}
+        className="w-full block"
+        style={{ height: `${height}px` }}
+      >
         <defs>
           <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.35" />
+            <stop offset="0%" stopColor={color} stopOpacity="0.22" />
             <stop offset="100%" stopColor={color} stopOpacity="0" />
           </linearGradient>
         </defs>
@@ -59,10 +83,19 @@ export function LineChart({
         ))}
 
         {areaPath && <path d={areaPath} fill={`url(#${gradientId})`} />}
-        {linePath && <path d={linePath} fill="none" stroke={color} strokeWidth="2.4" />}
+        {linePath && (
+          <path
+            d={linePath}
+            fill="none"
+            stroke={color}
+            strokeWidth="1.75"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        )}
 
         {points.map((p, i) => (
-          <circle key={i} cx={p.x} cy={p.y} r="3.2" fill={color} />
+          <circle key={i} cx={p.x} cy={p.y} r="2.5" fill={color} />
         ))}
 
         {showValues &&
@@ -70,20 +103,20 @@ export function LineChart({
             <text
               key={`v-${i}`}
               x={p.x}
-              y={Math.max(14, p.y - 9)}
+              y={Math.max(12, p.y - 8)}
               textAnchor="middle"
-              fontSize="12"
-              fontWeight="700"
-              fill="#F8FAFC"
+              fontSize="11"
+              fontWeight={p.value > 0 ? "600" : "400"}
+              fill={p.value > 0 ? "#E2E8F0" : "#64748B"}
               stroke="#0F172B"
-              strokeWidth="4"
+              strokeWidth="3"
               paintOrder="stroke fill"
             >
               {p.value}
             </text>
           ))}
       </svg>
-      <div className="flex justify-between mt-1.5 text-[11px] text-[#90A1B9]">
+      <div className="flex justify-between mt-1.5 text-[11px] text-[#68768C]">
         {points
           .filter((_, i) => i % step === 0 || i === points.length - 1)
           .map((p, i) => (

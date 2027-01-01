@@ -195,6 +195,25 @@ function Blocks({ content }) {
           );
         }
 
+        if (b.type === "code") {
+          return (
+            <div
+              key={i}
+              dir="ltr"
+              className="w-full rounded-xl overflow-hidden border border-[#1E293B] bg-[#081224] shadow-xl my-1"
+            >
+              {b.lang && (
+                <div className="px-4 py-2 border-b border-[#1E293B] bg-[#0F172B] text-[11px] uppercase tracking-wider text-[#90A1B9] font-mono">
+                  {b.lang}
+                </div>
+              )}
+              <pre className="p-4 overflow-x-auto text-[12.5px] sm:text-[13px] leading-6 text-[#E2E8F0] font-mono">
+                <code>{b.text}</code>
+              </pre>
+            </div>
+          );
+        }
+
         if (b.type === "ul" || b.type === "ol") {
           const Tag = b.type === "ul" ? "ul" : "ol";
           return (
